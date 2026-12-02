@@ -2322,31 +2322,260 @@ function buildS29DualLeafSvg(step: number, reducedMotion: boolean): string {
 }
 
 // ============================================================================
-// SLIDE 30 (Deck #36) — Copy-on-Write B-tree (ZFS / Btrfs): Path Copying & Snapshot O(1)
+// SLIDE 30 (Deck #36) — Bài toán Copy-on-Write: Hai "ác mộng" của ghi đè tại chỗ
 // ============================================================================
-function buildS36CowSvg(step: number, reducedMotion: boolean): string {
-  const showV2 = step >= 1;
-  const isSnapshot = step === 2;
-  const isCrash = step === 3;
+function buildS36ProblemSvg(step: number, crashActive: boolean, reducedMotion: boolean): string {
+  const showCrash = crashActive || step >= 1;
+  const showSnap = step >= 2;
+  const pulseCls = reducedMotion ? '' : 's36-flow';
 
-  const v1Op = step === 0 || isSnapshot || isCrash ? 1 : 0.45;
-  const v2Op = !showV2 ? 0 : isCrash ? 0.36 : 1;
+  return `
+  <svg class="s36-svg" viewBox="0 0 680 392" role="img" aria-label="Minh họa hai bài toán của B-tree ghi đè tại chỗ: mất điện gây torn write và sao lưu Snapshot 10 TB tốn O(N)">
+    <defs>
+      <marker id="s36p-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+      </marker>
+      <marker id="s36p-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
+      </marker>
+    </defs>
+
+    <!-- TOP PANEL: PROBLEM 1 — IN-PLACE SPLIT + POWER LOSS -->
+    <rect x="14" y="10" width="652" height="202" rx="7" fill="${showCrash ? '#FEF2F2' : '#F8FAFC'}" stroke="${showCrash ? '#DC2626' : '#CBD5E1'}" stroke-width="1.8"/>
+    <text x="30" y="34" fill="${showCrash ? '#991B1B' : '#004AAD'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      BÀI TOÁN 1 · GHI ĐÈ TẠI CHỖ (IN-PLACE SPLIT) KHI MẤT ĐIỆN
+    </text>
+    <rect x="498" y="18" width="154" height="24" rx="4" fill="${showCrash ? '#DC2626' : '#DBEAFE'}"/>
+    <text x="575" y="34" text-anchor="middle" fill="${showCrash ? '#FFFFFF' : '#1E40AF'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${showCrash ? '⚡ NGẮT ĐIỆN TẠI 2/3' : 'CẦN GHI 3 TRANG ĐĨA'}
+    </text>
+
+    <!-- Parent Node Page #02 -->
+    <g>
+      <rect x="242" y="54" width="196" height="44" rx="5" fill="${showCrash ? '#FEF3C7' : '#DBEAFE'}" stroke="${showCrash ? '#D97706' : '#004AAD'}" stroke-width="2" ${showCrash ? 'stroke-dasharray="5 3"' : ''}/>
+      <text x="340" y="71" text-anchor="middle" fill="${showCrash ? '#92400E' : '#1E40AF'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? 'TRANG #02 · CHƯA KỊP GHI CHA!' : 'TRANG #02 · NÚT CHA (BƯỚC 3)'}
+      </text>
+      <text x="340" y="89" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? '30 | ? (thiếu 42)' : '30 | 60'}
+      </text>
+    </g>
+
+    <!-- Edges from Parent to Leaves -->
+    <path d="M 290 98 L 166 138" fill="none" stroke="${showCrash ? '#DC2626' : '#2563EB'}" stroke-width="2.2" marker-end="${showCrash ? 'url(#s36p-arr-r)' : 'url(#s36p-arr-b)'}"/>
+    <path d="M 390 98 L 502 138" fill="none" stroke="${showCrash ? '#DC2626' : '#2563EB'}" stroke-width="2.2" ${showCrash ? 'stroke-dasharray="5 4"' : ''} class="${showCrash ? pulseCls : ''}" marker-end="${showCrash ? 'url(#s36p-arr-r)' : 'url(#s36p-arr-b)'}"/>
+
+    <!-- Leaf Old Page #04 (overwritten!) -->
+    <g>
+      <rect x="44" y="142" width="236" height="52" rx="5" fill="${showCrash ? '#FEE2E2' : '#FFFFFF'}" stroke="${showCrash ? '#DC2626' : '#004AAD'}" stroke-width="2"/>
+      <text x="162" y="160" text-anchor="middle" fill="${showCrash ? '#B91C1C' : '#475569'}" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? 'TRANG #04 · ĐÃ BỊ GHI ĐÈ (1/3 ✓)' : 'TRANG #04 · LÁ CŨ (BƯỚC 1)'}
+      </text>
+      <text x="162" y="180" text-anchor="middle" fill="#0F1D3A" font-size="14" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? '35 | 40  (mất 42, 45!)' : '35 | 40 | 42 | 45'}
+      </text>
+    </g>
+
+    <!-- Leaf New Page #09 (orphaned!) -->
+    <g>
+      <rect x="388" y="142" width="248" height="52" rx="5" fill="${showCrash ? '#FEE2E2' : '#EFF6FF'}" stroke="${showCrash ? '#DC2626' : '#2563EB'}" stroke-width="2" stroke-dasharray="${showCrash ? '6 4' : 'none'}"/>
+      <text x="512" y="160" text-anchor="middle" fill="${showCrash ? '#B91C1C' : '#1E40AF'}" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? 'TRANG #09 · MỒ CÔI (2/3 ✓)' : 'TRANG #09 · LÁ TÁCH MỚI (BƯỚC 2)'}
+      </text>
+      <text x="512" y="180" text-anchor="middle" fill="#0F1D3A" font-size="14" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${showCrash ? '42 | 45  (cha chưa trỏ tới!)' : '42 | 45'}
+      </text>
+    </g>
+
+    ${
+      showCrash
+        ? `
+      <rect x="294" y="150" width="80" height="34" rx="5" fill="#DC2626"/>
+      <text x="334" y="171" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">HỎNG CÂY!</text>
+    `
+        : ''
+    }
+
+    <!-- BOTTOM PANEL: PROBLEM 2 — SNAPSHOT 10 TB -->
+    <g opacity="${showSnap ? 1 : 0.42}">
+      <rect x="14" y="226" width="652" height="154" rx="7" fill="${showSnap ? '#FFFBEB' : '#F8FAFC'}" stroke="${showSnap ? '#D97706' : '#CBD5E1'}" stroke-width="1.8"/>
+      <text x="30" y="250" fill="${showSnap ? '#92400E' : '#475569'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        BÀI TOÁN 2 · SAO LƯU (SNAPSHOT) Ổ ĐĨA 10 TB LÚC 00:00
+      </text>
+
+      <!-- Original 10 TB block -->
+      <rect x="30" y="266" width="224" height="58" rx="6" fill="#DBEAFE" stroke="#004AAD" stroke-width="1.8"/>
+      <text x="142" y="288" text-anchor="middle" fill="#1E3A8A" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">DỮ LIỆU GỐC · 10 TB</text>
+      <text x="142" y="309" text-anchor="middle" fill="#334155" font-size="11.2" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">~10⁹ khóa · B-tree 4 tầng</text>
+
+      <!-- Expensive O(N) Copy arrow -->
+      <path d="M 262 295 L 386 295" fill="none" stroke="#D97706" stroke-width="3" stroke-dasharray="7 5" class="${showSnap ? pulseCls : ''}"/>
+      <polygon points="386,289 398,295 386,301" fill="#D97706"/>
+      <text x="326" y="284" text-anchor="middle" fill="#B45309" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">COPY O(N)</text>
+      <text x="326" y="313" text-anchor="middle" fill="#92400E" font-size="10.2" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">~3 giờ · khóa ghi</text>
+
+      <!-- Cloned 10 TB block -->
+      <rect x="404" y="266" width="246" height="58" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+      <text x="527" y="288" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">BẢN SAO LƯU · +10 TB</text>
+      <text x="527" y="309" text-anchor="middle" fill="#78350F" font-size="11.2" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Tổng dung lượng nhân đôi = 20 TB</text>
+
+      <!-- Bottom takeaway strip inside panel -->
+      <rect x="30" y="336" width="620" height="32" rx="5" fill="${showSnap ? '#FFFFFF' : '#F1F5F9'}" stroke="${showSnap ? '#F59E0B' : '#CBD5E1'}" stroke-width="1.2"/>
+      <text x="340" y="356" text-anchor="middle" fill="#78350F" font-size="11.8" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+        Cả hai bài toán đều bắt nguồn từ một nguyên nhân duy nhất: B-tree truyền thống GHI ĐÈ trực tiếp lên trang cũ!
+      </text>
+    </g>
+  </svg>`;
+}
+
+const slide30: SlideDef = {
+  number: 36,
+  title: 'Bài toán Copy-on-Write: Khi ghi đè tại chỗ gặp sự cố',
+  chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
+  theme: 'white',
+  stepCount: 3,
+  leadIn:
+    '“XFS giải quyết rất gọn bài toán tìm vùng trống bằng hai cây B+ cập nhật tại chỗ. Nhưng khi đặt máy chủ 10 TB trước hai yêu cầu: mất điện bất ngờ và tạo Snapshot trong tích tắc, cách ghi đè trực tiếp lập tức bộc lộ giới hạn.”',
+  fullScript:
+    'Hãy đặt ra một bài toán thực tế trên máy chủ lưu trữ 10 TB sử dụng B-tree. Thứ nhất, khi tách một nút lá bằng cách ghi đè tại chỗ, hệ thống phải ghi lần lượt 3 trang đĩa: trang lá cũ bị cắt bớt, trang lá mới và nút cha. Nếu mất điện ngay sau trang thứ 2, nút cha chưa kịp trỏ sang lá mới trong khi dữ liệu ở lá cũ đã bị xóa — cây rơi vào trạng thái hỏng cấu trúc (torn write), buộc phải chạy kiểm tra toàn đĩa hoặc gánh thêm Write-Ahead Log phức tạp. Thứ hai, nếu hệ thống cần chụp bản sao lưu Snapshot lúc 00:00 cho ổ đĩa 10 TB, việc sao chép từng trang tốn độ phức tạp O(N), mất hàng giờ và nhân đôi dung lượng lên 20 TB. Cả hai ác mộng này cùng xuất phát từ một gốc rễ: ta ghi đè lên trang đĩa đang có người dùng. Vậy nếu ta cấm tuyệt đối việc ghi đè nút cũ thì sao?',
+  fullView: {
+    summary: 'Đặt bài toán thực tế dẫn tới Copy-on-Write B-tree: rủi ro hỏng cây khi mất điện giữa thao tác cập nhật tại chỗ (Torn Write) và chi phí O(N) khi tạo Snapshot 10 TB.',
+    sections: [
+      {
+        heading: 'Vấn đề 1 — Mất điện giữa thao tác ghi đè (In-place Torn Write)',
+        bodyHtml:
+          '<p>Một phép tách nút (Split) trên B-tree truyền thống cần sửa nhiều trang đĩa (lá cũ, lá mới, nút cha). Mất nguồn giữa chừng khiến con trỏ không khớp với dữ liệu thực tế — cây mất tính nhất quán.</p>',
+      },
+      {
+        heading: 'Vấn đề 2 — Tạo Snapshot dung lượng lớn (10 TB)',
+        bodyHtml:
+          '<p>Sao chép vật lý toàn bộ cấu trúc cây đòi hỏi thời gian $O(N)$, chiếm gấp đôi dung lượng lưu trữ và phải tạm khóa luồng ghi trong lúc sao chép.</p>',
+      },
+      {
+        heading: 'Hướng tiếp cận mới — Bất biến trang đĩa (Copy-on-Write)',
+        bodyHtml:
+          '<p>Thay vì sửa đè lên trang đĩa cũ, mọi cập nhật đều ghi bản sao mới sang vùng trống và giữ nguyên bản cũ — mở đường cho <strong>Path Copying</strong> ở trang tiếp theo.</p>',
+      },
+    ],
+  },
+  mount(ctx) {
+    let manualCrash = false;
+    ctx.slideEl.innerHTML = `
+      <div class="slide-frame s36-frame">
+        <header class="slide-header slide-header--split">
+          <div>
+            <h1 class="slide-title"><span>Bài toán CoW:</span> Rủi ro của ghi đè tại chỗ</h1>
+            <p class="s36-sub">Máy chủ <strong>10 TB</strong> dùng B-tree gặp hai thách thức sống còn khi luôn sửa đè lên trang đĩa cũ.</p>
+          </div>
+          <div class="s36-mode-tabs">
+            <button type="button" class="s36-tab is-on" data-s36p-btn="normal">Trạng thái bình thường</button>
+            <button type="button" class="s36-tab s36-tab--crash" data-s36p-btn="crash">⚡ Thử ngắt điện (2/3)</button>
+          </div>
+        </header>
+
+        <div class="s36-grid">
+          <div class="canva-card s36-canvas-card">
+            <div class="s36-svg-host" data-role="s36p-svg"></div>
+          </div>
+
+          <aside class="s36-side">
+            <div class="canva-card s36-card">
+              <div class="s36-card-kicker">HAI YÊU CẦU THỰC TẾ KHÓ GIẢI</div>
+              <div class="s36-point" data-s36p-pt="1">
+                <span class="s36-pt-num">01</span>
+                <div>
+                  <strong>Chống hỏng cây khi mất điện (Crash-Safety)</strong>
+                  <p>Split cần ghi 3 trang rời rạc. Ngắt điện giữa chừng khi ghi đè trực tiếp làm <em>lá mất khóa</em> còn <em>cha chưa kịp cập nhật</em>.</p>
+                </div>
+              </div>
+              <div class="s36-point" data-s36p-pt="2">
+                <span class="s36-pt-num">02</span>
+                <div>
+                  <strong>Tạo Snapshot 10 TB tức thời</strong>
+                  <p>Sao chép kiểu truyền thống tốn <code>O(N)</code> (~3 giờ, cần thêm 10 TB đĩa trống) và làm gián đoạn truy vấn ghi.</p>
+                </div>
+              </div>
+              <div class="s36-point" data-s36p-pt="3">
+                <span class="s36-pt-num">03</span>
+                <div>
+                  <strong>Ý tưởng đột phá: Cấm ghi đè!</strong>
+                  <p>Giữ nguyên mọi trang đĩa cũ ở trạng thái <em>chỉ đọc (immutable)</em>; khi sửa khóa, chỉ ghi bản sao mới sang vùng trống.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="canva-card s36-tradeoff">
+              <div class="s36-tradeoff-head">
+                <strong>Câu hỏi dẫn sang giải pháp</strong>
+                <code>In-place → CoW</code>
+              </div>
+              <p>Nếu không được phép sửa lá cũ <code>[35|42]</code>, ta cần sao chép mới <strong>bao nhiêu nút</strong> để cập nhật khóa <code>42 → 45</code> mà vẫn giữ nguyên cây cũ?</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="xfs-conclusion-strip">
+          <strong>Mục tiêu:</strong> Không ghi đè trang cũ · Cập nhật chỉ tốn <code>O(log_M N)</code> trang mới · Tạo Snapshot 10 TB trong <code>O(1)</code>.
+          <span>Ứng dụng: ZFS · Btrfs · LMDB</span>
+        </div>
+      </div>
+    `;
+
+    const rerender = (step: number) => {
+      const host = ctx.slideEl.querySelector<HTMLElement>('[data-role="s36p-svg"]');
+      if (host) host.innerHTML = buildS36ProblemSvg(step, manualCrash, ctx.getReducedMotion());
+      ctx.slideEl.querySelectorAll<HTMLElement>('[data-s36p-btn]').forEach((b) => {
+        const isCrashBtn = b.dataset.s36pBtn === 'crash';
+        b.classList.toggle('is-on', isCrashBtn ? (manualCrash || step >= 1) : (!manualCrash && step === 0));
+      });
+    };
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s36p-btn]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        manualCrash = btn.dataset.s36pBtn === 'crash';
+        if (manualCrash) soundFx.playRootCollapse();
+        else soundFx.playOrderDial(2);
+        rerender(manualCrash ? 1 : 0);
+      });
+    });
+
+    (ctx.slideEl as HTMLElement & { __rerenderS36p?: (s: number) => void }).__rerenderS36p = rerender;
+  },
+  renderStep(step, _prev, ctx) {
+    const fn = (ctx.slideEl as HTMLElement & { __rerenderS36p?: (s: number) => void }).__rerenderS36p;
+    if (fn) fn(step);
+    ctx.slideEl.querySelectorAll<HTMLElement>('[data-s36p-pt]').forEach((pt) => {
+      const p = Number(pt.dataset.s36pPt);
+      pt.classList.toggle('is-active', step === p);
+      pt.classList.toggle('is-done', step > p);
+    });
+  },
+};
+
+// ============================================================================
+// SLIDE 31 (Deck #37) — Giải pháp CoW: Path Copying & Snapshot O(1)
+// ============================================================================
+function buildS37CowPathSvg(step: number, reducedMotion: boolean): string {
+  const showV2 = step >= 1;
+  const showSharing = step >= 2;
+  const isSnapshot = step >= 3;
+
+  const v1Op = step === 0 || isSnapshot ? 1 : 0.48;
+  const v2Op = showV2 ? 1 : 0;
   const flowCls = reducedMotion ? '' : 's36-flow';
 
   return `
-  <svg class="s36-svg" viewBox="0 0 700 412" role="img" aria-label="Minh họa Copy-on-Write B-tree Path Copying và Snapshot O(1)">
+  <svg class="s36-svg" viewBox="0 0 700 412" role="img" aria-label="Minh họa Copy-on-Write B-tree Path Copying, Structural Sharing và Snapshot O(1)">
     <defs>
-      <marker id="s36-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <marker id="s37-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
       </marker>
-      <marker id="s36-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <marker id="s37-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
       </marker>
-      <marker id="s36-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <marker id="s37-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
-      </marker>
-      <marker id="s36-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
       </marker>
     </defs>
 
@@ -2354,41 +2583,40 @@ function buildS36CowSvg(step: number, reducedMotion: boolean): string {
     <rect x="20" y="10" width="660" height="44" rx="6" fill="#0F1D3A" stroke="#004AAD" stroke-width="1.8"/>
     <text x="38" y="36" fill="#93C5FD" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">SUPERBLOCK</text>
 
-    <!-- Active pointer chip inside Superblock -->
     ${
-      isCrash
+      isSnapshot
         ? `
-      <rect x="148" y="19" width="236" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
-      <text x="266" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">✓ AN TOÀN: vẫn trỏ Root v1</text>
-      <rect x="404" y="19" width="258" height="26" rx="4" fill="rgba(220,38,38,0.22)" stroke="#F87171" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <text x="533" y="36" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">⚡ Mất điện: bỏ qua v2 chưa commit</text>
-    `
-        : isSnapshot
-          ? `
-      <rect x="148" y="19" width="218" height="26" rx="4" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.3"/>
-      <text x="257" y="36" text-anchor="middle" fill="#DBEAFE" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">SNAPSHOT O(1) → Root v1</text>
+      <rect x="148" y="19" width="222" height="26" rx="4" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.4"/>
+      <text x="259" y="36" text-anchor="middle" fill="#DBEAFE" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">SNAPSHOT O(1) → Root v1</text>
       <rect x="388" y="19" width="274" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
-      <text x="525" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">LIVE ACTIVE → Root v2 (Atomic)</text>
+      <text x="525" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">LIVE ACTIVE → Root v2 (MVCC)</text>
+    `
+        : showSharing
+          ? `
+      <rect x="148" y="19" width="184" height="26" rx="4" fill="rgba(148,163,184,0.18)" stroke="#64748B" stroke-width="1.2"/>
+      <text x="240" y="36" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Root v1 (giữ nguyên)</text>
+      <rect x="352" y="19" width="310" height="26" rx="4" fill="#6D28D9" stroke="#C4B5FD" stroke-width="1.4"/>
+      <text x="507" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.3" font-weight="800" font-family="'IBM Plex Mono', monospace">STRUCTURAL SHARING: dùng chung 6/9 nút</text>
     `
           : showV2
             ? `
       <rect x="148" y="19" width="184" height="26" rx="4" fill="rgba(148,163,184,0.18)" stroke="#64748B" stroke-width="1.2"/>
       <text x="240" y="36" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Root v1 (bất biến)</text>
-      <rect x="356" y="19" width="306" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
-      <text x="509" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">PATH COPYING: cấp mới 3 nút → Root v2</text>
+      <rect x="352" y="19" width="310" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
+      <text x="507" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.3" font-weight="800" font-family="'IBM Plex Mono', monospace">PATH COPYING: cấp mới h + 1 = 3 trang</text>
     `
             : `
       <rect x="148" y="19" width="248" height="26" rx="4" fill="#2563EB" stroke="#93C5FD" stroke-width="1.4"/>
       <text x="272" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">ACTIVE POINTER → Root v1</text>
-      <text x="416" y="36" fill="#CBD5E1" font-size="11.5" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Trạng thái ổn định trước khi sửa khóa 42 → 45</text>
+      <text x="416" y="36" fill="#CBD5E1" font-size="11.5" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Trạng thái ban đầu trước khi sửa 42 → 45</text>
     `
     }
 
     <!-- Superblock down pointers -->
-    <path d="M 244 54 L 244 82" fill="none" stroke="${isCrash ? '#16A34A' : '#2563EB'}" stroke-width="2.4" marker-end="${isCrash ? 'url(#s36-arr-g)' : 'url(#s36-arr-b)'}" opacity="${v1Op}"/>
+    <path d="M 244 54 L 244 82" fill="none" stroke="#2563EB" stroke-width="2.4" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
     ${
       showV2
-        ? `<path d="M 484 54 L 484 82" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.5" ${isCrash ? 'stroke-dasharray="5 4"' : ''} class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${isCrash ? 0.65 : 1}"/>`
+        ? `<path d="M 484 54 L 484 82" fill="none" stroke="#16A34A" stroke-width="2.5" class="${flowCls}" marker-end="url(#s37-arr-g)"/>`
         : ''
     }
 
@@ -2403,8 +2631,8 @@ function buildS36CowSvg(step: number, reducedMotion: boolean): string {
       showV2
         ? `
       <g opacity="${v2Op}">
-        <rect x="412" y="88" width="144" height="44" rx="6" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="6 4"' : ''}/>
-        <text x="484" y="106" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT v2 · MỚI</text>
+        <rect x="412" y="88" width="144" height="44" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.4"/>
+        <text x="484" y="106" text-anchor="middle" fill="#15803D" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">③ ROOT v2 · MỚI</text>
         <text x="484" y="124" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">30 | 60</text>
       </g>
     `
@@ -2412,173 +2640,149 @@ function buildS36CowSvg(step: number, reducedMotion: boolean): string {
     }
 
     <!-- EDGES: LEVEL 0 -> LEVEL 1 -->
-    <!-- v1 edges -->
-    <path d="M 196 132 L 106 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
-    <path d="M 244 132 L 266 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
-    <path d="M 294 132 C 380 156, 520 166, 594 196" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+    <path d="M 196 132 L 106 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
+    <path d="M 244 132 L 266 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
+    <path d="M 294 132 C 380 156, 520 166, 594 196" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
 
-    <!-- v2 edges (Path Copy + Structural Sharing!) -->
     ${
       showV2
         ? `
-      <path d="M 432 132 C 310 156, 178 164, 122 196" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
-      <path d="M 476 132 L 434 196" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.6" class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${v2Op}"/>
-      <path d="M 526 132 L 602 196" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
+      <path d="M 432 132 C 310 156, 178 164, 122 196" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.6 : 2}" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s37-arr-p)" opacity="${showSharing ? 1 : 0.7}"/>
+      <path d="M 476 132 L 434 196" fill="none" stroke="#16A34A" stroke-width="2.6" class="${flowCls}" marker-end="url(#s37-arr-g)"/>
+      <path d="M 526 132 L 602 196" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.6 : 2}" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s37-arr-p)" opacity="${showSharing ? 1 : 0.7}"/>
     `
         : ''
     }
 
     <!-- LEVEL 1: INTERNAL NODES -->
-    <!-- Shared Left Subtree -->
     <g>
-      <rect x="42" y="200" width="128" height="44" rx="6" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
-      <text x="106" y="217" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG v1+v2' : 'NHÁNH TRÁI · #02'}</text>
+      <rect x="42" y="200" width="128" height="44" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
+      <text x="106" y="217" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG v1+v2' : 'NHÁNH TRÁI · #02'}</text>
       <text x="106" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">10 | 20</text>
     </g>
 
-    <!-- Old Middle Node v1 -->
     <g opacity="${v1Op}">
       <rect x="206" y="200" width="120" height="44" rx="6" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
       <text x="266" y="217" text-anchor="middle" fill="#1E40AF" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">NÚT GIỮA v1</text>
       <text x="266" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">42</text>
     </g>
 
-    <!-- New Middle Node v2 -->
     ${
       showV2
         ? `
-      <g opacity="${v2Op}">
-        <rect x="366" y="200" width="124" height="44" rx="6" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="5 4"' : ''}/>
-        <text x="428" y="217" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">NÚT GIỮA v2 · MỚI</text>
-        <text x="428" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">45</text>
+      <g>
+        <rect x="366" y="200" width="126" height="44" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.4"/>
+        <text x="429" y="217" text-anchor="middle" fill="#15803D" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">② CHA v2 · MỚI</text>
+        <text x="429" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">45</text>
       </g>
     `
         : ''
     }
 
-    <!-- Shared Right Subtree -->
     <g>
-      <rect x="534" y="200" width="132" height="44" rx="6" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
-      <text x="600" y="217" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG v1+v2' : 'NHÁNH PHẢI · #04'}</text>
+      <rect x="534" y="200" width="132" height="44" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
+      <text x="600" y="217" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG v1+v2' : 'NHÁNH PHẢI · #04'}</text>
       <text x="600" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">75 | 90</text>
     </g>
 
-    <!-- EDGES: LEVEL 1 -> LEVEL 2 (LEAVES) -->
-    <!-- Left subtree leaves (shared) -->
-    <path d="M 80 244 L 64 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
-    <path d="M 132 244 L 154 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
+    <!-- EDGES: LEVEL 1 -> LEVEL 2 -->
+    <path d="M 80 244 L 64 310" fill="none" stroke="${showSharing ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showSharing ? 'url(#s37-arr-p)' : 'url(#s37-arr-b)'}"/>
+    <path d="M 132 244 L 154 310" fill="none" stroke="${showSharing ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showSharing ? 'url(#s37-arr-p)' : 'url(#s37-arr-b)'}"/>
+    <path d="M 244 244 L 246 310" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
+    <path d="M 294 244 C 350 272, 434 282, 474 310" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s37-arr-b)" opacity="${v1Op}"/>
 
-    <!-- Middle v1 leaves -->
-    <path d="M 244 244 L 246 310" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
-    <path d="M 294 244 C 350 272, 434 282, 474 310" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
-
-    <!-- Middle v2 leaves -->
     ${
       showV2
         ? `
-      <path d="M 404 244 L 368 310" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.6" class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${v2Op}"/>
-      <path d="M 454 244 L 484 310" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-dasharray="5 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
+      <path d="M 404 244 L 368 310" fill="none" stroke="#16A34A" stroke-width="2.6" class="${flowCls}" marker-end="url(#s37-arr-g)"/>
+      <path d="M 454 244 L 484 310" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.4 : 1.9}" stroke-dasharray="5 4" class="${flowCls}" marker-end="url(#s37-arr-p)" opacity="${showSharing ? 1 : 0.7}"/>
     `
         : ''
     }
-
-    <!-- Right subtree leaf (shared) -->
-    <path d="M 600 244 L 600 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
+    <path d="M 600 244 L 600 310" fill="none" stroke="${showSharing ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showSharing ? 'url(#s37-arr-p)' : 'url(#s37-arr-b)'}"/>
 
     <!-- LEVEL 2: LEAVES -->
     <g>
-      <rect x="20" y="314" width="88" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <rect x="20" y="314" width="88" height="44" rx="5" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
       <text x="64" y="341" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">05 | 10</text>
     </g>
     <g>
-      <rect x="116" y="314" width="88" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <rect x="116" y="314" width="88" height="44" rx="5" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
       <text x="160" y="341" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">15 | 20</text>
     </g>
 
-    <!-- Old Leaf v1 [35 | 42] -->
     <g opacity="${v1Op}">
       <rect x="212" y="314" width="96" height="44" rx="5" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
       <text x="260" y="331" text-anchor="middle" fill="#1E40AF" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">LÁ CŨ (v1)</text>
       <text x="260" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 42</text>
     </g>
 
-    <!-- New Leaf v2 [35 | 45] -->
     ${
       showV2
         ? `
-      <g opacity="${v2Op}">
-        <rect x="318" y="314" width="102" height="44" rx="5" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="5 4"' : ''}/>
-        <text x="369" y="331" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">LÁ MỚI (42→45)</text>
-        <text x="369" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 45</text>
+      <g>
+        <rect x="318" y="314" width="104" height="44" rx="5" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.4"/>
+        <text x="370" y="331" text-anchor="middle" fill="#15803D" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">① LÁ MỚI (42→45)</text>
+        <text x="370" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 45</text>
       </g>
     `
         : ''
     }
 
-    <!-- Shared Leaf [50 | 55] -->
     <g>
-      <rect x="434" y="314" width="98" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="483" y="331" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG' : 'LÁ #08'}</text>
+      <rect x="434" y="314" width="98" height="44" rx="5" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="483" y="331" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG' : 'LÁ #08'}</text>
       <text x="483" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">50 | 55</text>
     </g>
 
-    <!-- Shared Right Leaf [70 | 85 | 90] -->
     <g>
-      <rect x="546" y="314" width="130" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="611" y="331" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG' : 'LÁ PHẢI'}</text>
+      <rect x="546" y="314" width="130" height="44" rx="5" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="611" y="331" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG' : 'LÁ PHẢI'}</text>
       <text x="611" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">70 | 85 | 90</text>
     </g>
 
-    <!-- Crash Banner Overlay -->
-    ${
-      isCrash
-        ? `
-      <rect x="20" y="370" width="660" height="32" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
-      <text x="350" y="390" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">⚡ Mất điện trước khi lật Superblock → 3 nút v2 bị bỏ qua · Cây v1 nguyên vẹn 100%, không cần fsck!</text>
-    `
-        : `
-      <rect x="20" y="370" width="660" height="32" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
-      <text x="350" y="390" text-anchor="middle" fill="#1E3A8A" font-size="11.8" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-        ${
-          step === 0
-            ? 'Sửa khóa 42 → 45: B-tree truyền thống ghi đè trực tiếp lá [35|42] → rủi ro hỏng cây nếu mất điện.'
-            : isSnapshot
-              ? 'Snapshot v1 & cây Live v2 dùng chung 6/9 nút (67% chia sẻ) — trên thực tế với 10⁹ khóa chia sẻ > 99,999%!'
-              : 'Path Copying: chỉ ghi mới đúng h + 1 = 3 trang đĩa (Lá → Cha → Root v2) · Toàn bộ nhánh khác giữ nguyên!'
-        }
-      </text>
-    `
-    }
+    <!-- Bottom explanation bar -->
+    <rect x="20" y="370" width="660" height="32" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+    <text x="350" y="390" text-anchor="middle" fill="#1E3A8A" font-size="11.8" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+      ${
+        step === 0
+          ? 'Yêu cầu: Sửa khóa 42 → 45 trong khi vẫn giữ nguyên bản gốc v1 không bị ghi đè.'
+          : step === 1
+            ? 'Path Copying từ dưới lên: ① Lá mới [35|45] → ② Cha mới [45] → ③ Root v2 [30|60] (chỉ h + 1 = 3 trang!).'
+            : step === 2
+              ? 'Structural Sharing: 6/9 nút được v1 và v2 dùng chung con trỏ (0 copy) — trên 10⁹ khóa chia sẻ > 99,999%!'
+              : 'Snapshot O(1): Giữ lại đúng 1 con trỏ Root v1 là đóng băng nguyên 10 TB · Đọc v1 và ghi v2 song song không khóa!'
+      }
+    </text>
   </svg>`;
 }
 
-const slide30: SlideDef = {
-  number: 36,
-  title: 'Copy-on-Write B-tree trong ZFS & Btrfs',
-  chapter: '5. Các biến thể và ứng dụng',
+const slide31: SlideDef = {
+  number: 37,
+  title: 'Giải pháp CoW: Path Copying & Snapshot O(1)',
+  chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'white',
   stepCount: 3,
   leadIn:
-    '“Nếu XFS dùng hai cây B+ cập nhật tại chỗ để cấp phát vùng trống, thì ZFS và Btrfs đi xa hơn: tuyệt đối không ghi đè bất kỳ nút B-tree nào để tạo Snapshot 10 TB trong O(1) và bất tử trước sự cố mất điện.”',
+    '“Trả lời cho câu hỏi vừa rồi: để sửa một lá mà không chạm vào cây cũ, ta không cần sao chép cả cây — chỉ cần sao chép đúng một đường đi gồm h + 1 nút từ lá đó lên gốc mới!”',
   fullScript:
-    'Trong B-tree truyền thống, khi cập nhật hoặc tách nút ta ghi đè trực tiếp lên trang đĩa cũ — nếu mất điện giữa chừng cây có thể hỏng cấu trúc, còn muốn sao lưu Snapshot 10 TB sẽ tốn O(N). ZFS, Btrfs và LMDB áp dụng kỹ thuật Copy-on-Write Path Copying: mỗi khi sửa một lá ở độ sâu h, hệ thống chỉ cấp phát mới đúng h + 1 nút dọc đường đi lên gốc mới Root v2, trong khi toàn bộ các cây con không thay đổi được chia sẻ con trỏ trực tiếp với Root v1. Nhờ đó, tạo Snapshot chỉ tốn O(1) bằng cách giữ lại con trỏ Root v1, và sự cố mất điện trước khi lật Superblock nguyên tử hoàn toàn không làm hỏng dữ liệu cũ. Trade-off đánh đổi là hiệu ứng Wandering Tree (khuếch đại ghi h + 1 trang), nhưng nhờ B-tree có bậc M lớn và chiều cao h rất nhỏ (3–4 tầng), cái giá này hoàn toàn nhỏ bé.',
+    'Đây là cơ chế cốt lõi của Copy-on-Write B-tree (hay Persistent B-tree) trong ZFS, Btrfs và LMDB: kỹ thuật Path Copying. Giả sử ta cần sửa khóa 42 thành 45 ở một cây cao h = 2. Bước 1, hệ thống cấp phát lá mới [35|45] ở vùng trống mà hoàn toàn không ghi đè lá cũ [35|42]. Vì lá mới có địa chỉ đĩa mới, nút cha phải tạo bản sao mới [45] trỏ xuống lá mới, và gốc cũng tạo bản sao Root v2. Tổng cộng ta chỉ ghi mới đúng h + 1 = 3 trang đĩa. Bước 2 là Structural Sharing: toàn bộ các nhánh không bị ảnh hưởng như [10|20], [50|55] và [75|90] được Root v2 trỏ thẳng dùng chung với Root v1 mà không tốn một byte sao chép nào. Trên cây thực tế 1 tỷ khóa (h = 3), tỷ lệ chia sẻ vượt 99,999%. Bước 3, để tạo Snapshot 10 TB lúc 00:00, hệ thống chỉ cần giữ lại đúng một con trỏ Root v1 trong O(1): người đọc tra cứu bản sao lưu qua Root v1 còn tiến trình ghi tiếp tục chạy song song trên Root v2.',
   fullView: {
-    summary: 'Phân tích kiến trúc Copy-on-Write (CoW) B-tree dùng Path Copying trong ZFS, Btrfs và LMDB: Snapshot O(1), Crash-Safety nguyên tử và đánh đổi Wandering Tree.',
+    summary: 'Triển khai cơ chế Path Copying và Structural Sharing trên Copy-on-Write B-tree: chỉ ghi mới h + 1 trang đĩa và tạo Snapshot O(1).',
     sections: [
       {
-        heading: 'Cơ chế Path Copying & Structural Sharing',
+        heading: '3 bước Path Copying khi sửa khóa 42 → 45',
         bodyHtml:
-          '<ul>' +
-          '<li><strong>Bất biến (Immutable Nodes):</strong> Không bao giờ ghi đè trang đĩa đang được tham chiếu.</li>' +
-          '<li><strong>Chi phí ghi $O(\\log_M N)$:</strong> Chỉ sao chép đúng $h + 1$ nút trên đường từ lá bị sửa lên gốc mới <code>Root v2</code>.</li>' +
-          '<li><strong>Snapshot $O(1)$:</strong> Đóng băng nguyên hệ thống tệp hàng chục TB chỉ bằng việc giữ lại 1 con trỏ <code>Root v1</code>.</li>' +
-          '<li><strong>An toàn mất điện (Atomic Superblock Switch):</strong> Chỉ chuyển con trỏ Superblock sang <code>Root v2</code> sau khi toàn bộ $h + 1$ trang mới đã ghi xong xuống đĩa.</li>' +
-          '</ul>',
+          '<ol>' +
+          '<li><strong>Ghi lá mới:</strong> Cấp phát trang trống chứa <code>[35 | 45]</code>; giữ nguyên lá cũ <code>[35 | 42]</code>.</li>' +
+          '<li><strong>Lan truyền lên cha:</strong> Tạo nút cha mới trỏ sang lá mới và dùng chung lá <code>[50 | 55]</code>.</li>' +
+          '<li><strong>Tạo Root v2:</strong> Tạo gốc mới trỏ sang nhánh giữa mới và dùng chung toàn bộ nhánh trái, phải — tổng cộng đúng $h + 1 = O(\\log_M N)$ trang.</li>' +
+          '</ol>',
       },
       {
-        heading: 'Đánh đổi kỹ thuật: Wandering Tree (Write Amplification)',
+        heading: 'Structural Sharing & Snapshot O(1)',
         bodyHtml:
-          '<p>Sửa 1 lá kéo theo phải cấp phát lại cả chuỗi nút cha đến gốc (<em>Wandering Tree</em>). Tuy nhiên vì B-tree có fanout $M$ rất lớn nên chiều cao $h$ chỉ khoảng 3–4 tầng — khuếch đại ghi nhỏ nhưng đổi lại toàn vẹn dữ liệu tuyệt đối và Snapshot tức thời.</p>',
+          '<p>Hai phiên bản <code>v1</code> và <code>v2</code> dùng chung phần lớn cây con (trên $10^9$ khóa chia sẻ $> 99{,}999\\%$). Giữ lại 1 con trỏ <code>Root v1</code> tạo ra Snapshot toàn hệ thống trong $O(1)$ và cho phép đọc/ghi đồng thời không khóa (MVCC).</p>',
       },
     ],
   },
@@ -2587,20 +2791,20 @@ const slide30: SlideDef = {
       <div class="slide-frame s36-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title">Copy-on-Write B-tree · <span>ZFS &amp; Btrfs</span></h1>
-            <p class="s36-sub">Bất biến nút cây (Path Copying) → <strong>Snapshot 10 TB trong O(1)</strong> &amp; chống hỏng dữ liệu khi mất điện.</p>
+            <h1 class="slide-title"><span>Giải pháp CoW:</span> Path Copying &amp; Snapshot O(1)</h1>
+            <p class="s36-sub">Sửa khóa <code>42 → 45</code> trên cây cao <strong>h = 2</strong> mà tuyệt đối không ghi đè nút cũ.</p>
           </div>
-          <div class="s36-mode-tabs" data-role="s36-tabs">
-            <button type="button" class="s36-tab is-on" data-s36-step="0">1. Gốc v1</button>
-            <button type="button" class="s36-tab" data-s36-step="1">2. Path Copy</button>
-            <button type="button" class="s36-tab" data-s36-step="2">3. Snapshot O(1)</button>
-            <button type="button" class="s36-tab s36-tab--crash" data-s36-step="3">⚡ Thử mất điện</button>
+          <div class="s36-mode-tabs" data-role="s37-tabs">
+            <button type="button" class="s36-tab is-on" data-s37-step="0">1. Gốc v1</button>
+            <button type="button" class="s36-tab" data-s37-step="1">2. Path Copy</button>
+            <button type="button" class="s36-tab" data-s37-step="2">3. Dùng chung</button>
+            <button type="button" class="s36-tab" data-s37-step="3">4. Snapshot O(1)</button>
           </div>
         </header>
 
         <div class="s36-grid">
           <div class="canva-card s36-canvas-card">
-            <div class="s36-svg-host" data-role="s36-svg"></div>
+            <div class="s36-svg-host" data-role="s37-svg"></div>
             <div class="s36-legend">
               <span><i class="s36-dot is-new"></i>Cấp mới (h + 1 = 3 nút)</span>
               <span><i class="s36-dot is-share"></i>Dùng chung con trỏ (0 copy)</span>
@@ -2610,76 +2814,324 @@ const slide30: SlideDef = {
 
           <aside class="s36-side">
             <div class="canva-card s36-card">
-              <div class="s36-card-kicker">CƠ CHẾ PERSISTENT B-TREE</div>
-              <div class="s36-point" data-s36-pt="1">
+              <div class="s36-card-kicker">CƠ CHẾ PATH COPYING</div>
+              <div class="s36-point" data-s37-pt="1">
                 <span class="s36-pt-num">01</span>
                 <div>
-                  <strong>Path Copying · chỉ ghi h + 1 trang</strong>
-                  <p>Sửa <code>42 → 45</code> không ghi đè lá cũ; chỉ cấp mới 3 nút dọc đường lên <code>Root v2</code>, toàn bộ nhánh khác <em>dùng chung</em>.</p>
+                  <strong>Cấp mới đúng h + 1 trang từ dưới lên</strong>
+                  <p>① Lá <code>[35|45]</code> → ② Cha <code>[45]</code> → ③ <code>Root v2</code>. Độ phức tạp ghi vẫn là <code>O(log_M N)</code>.</p>
                 </div>
               </div>
-              <div class="s36-point" data-s36-pt="2">
+              <div class="s36-point" data-s37-pt="2">
                 <span class="s36-pt-num">02</span>
                 <div>
-                  <strong>Snapshot 10 TB chỉ tốn O(1)</strong>
-                  <p>Giữ nguyên 1 con trỏ <code>Root v1</code> là có ngay bản sao lưu toàn hệ thống tức thì — không copy dữ liệu!</p>
+                  <strong>Structural Sharing · chia sẻ &gt; 99,999%</strong>
+                  <p>Mọi nhánh không đổi (<code>10|20</code>, <code>50|55</code>, <code>75|90</code>) được hai gốc dùng chung trực tiếp qua con trỏ.</p>
                 </div>
               </div>
-              <div class="s36-point" data-s36-pt="3">
+              <div class="s36-point" data-s37-pt="3">
                 <span class="s36-pt-num">03</span>
                 <div>
-                  <strong>Atomic Commit · miễn nhiễm mất điện</strong>
-                  <p>Superblock chỉ lật sang <code>Root v2</code> sau khi ghi xong đường dẫn → sập nguồn giữa chừng vẫn nguyên vẹn <code>v1</code>.</p>
+                  <strong>Snapshot 10 TB chỉ tốn O(1)</strong>
+                  <p>Chỉ cần giữ lại 1 con trỏ <code>Root v1</code> → đóng băng nguyên ổ đĩa tức thì, đọc v1 &amp; ghi v2 song song (MVCC).</p>
                 </div>
               </div>
             </div>
 
-            <div class="canva-card s36-tradeoff">
-              <div class="s36-tradeoff-head">
-                <strong>Đánh đổi thực tế · Wandering Tree</strong>
-                <code>ZFS · Btrfs · LMDB</code>
+            <div class="canva-card s37-math-box">
+              <div class="s37-math-head">
+                <strong>Quy mô thực tế (10 TB · 10⁹ khóa)</strong>
+                <code>h = 3 tầng</code>
               </div>
-              <p>Sửa 1 lá kéo theo ghi mới <strong>h + 1</strong> nút cha (khuếch đại ghi). Nhưng nhờ B-tree có <strong>M lớn → h chỉ 3–4 tầng</strong>, chi phí này cực nhỏ để đổi lấy toàn vẹn tuyệt đối!</p>
+              <div class="s37-math-nums">
+                <div><strong>4 trang</strong><span>Ghi mới mỗi lần sửa</span></div>
+                <div><strong>1 con trỏ</strong><span>Tạo Snapshot 10 TB</span></div>
+              </div>
             </div>
           </aside>
         </div>
 
-        <div class="s36-foot">
-          <strong>Tổng kết Phần 5:</strong> Từ <code>B+ / B*</code> (hiệu năng I/O), <code>XFS</code> (hai chỉ mục <code>bnobt + cntbt</code>) đến <code>ZFS / Btrfs</code> (Copy-on-Write bất biến) — B-tree là nền móng của lưu trữ hiện đại.
+        <div class="xfs-conclusion-strip">
+          <strong>Câu hỏi cuối:</strong> Nếu mất điện <em>ngay lúc đang ghi</em> 3 nút mới ở trên, làm sao đĩa biết dùng <code>Root v1</code> hay <code>Root v2</code>?
+          <span>Xem cơ chế Atomic Commit ở trang sau →</span>
         </div>
       </div>
     `;
 
-    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s36-step]').forEach((btn) => {
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s37-step]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const st = Number(btn.dataset.s36Step);
+        const st = Number(btn.dataset.s37Step);
         if (st === 1) soundFx.playBStarSplit2to3();
-        else if (st === 2) soundFx.playSparkleChime();
-        else if (st === 3) soundFx.playRootCollapse();
+        else if (st === 2) soundFx.playXfsDualIndexSync('alloc');
+        else if (st === 3) soundFx.playSparkleChime();
         else soundFx.playOrderDial(3);
-        renderS36State(ctx.slideEl, st, ctx.getReducedMotion());
+        renderS37State(ctx.slideEl, st, ctx.getReducedMotion());
       });
     });
   },
   renderStep(step, _prev, ctx) {
-    renderS36State(ctx.slideEl, step, ctx.getReducedMotion());
+    renderS37State(ctx.slideEl, step, ctx.getReducedMotion());
   },
 };
 
-function renderS36State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
-  const host = slideEl.querySelector<HTMLElement>('[data-role="s36-svg"]');
-  if (host) {
-    host.innerHTML = buildS36CowSvg(step, reducedMotion);
-  }
-  slideEl.querySelectorAll<HTMLElement>('[data-s36-step]').forEach((btn) => {
-    btn.classList.toggle('is-on', Number(btn.dataset.s36Step) === step);
+function renderS37State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
+  const host = slideEl.querySelector<HTMLElement>('[data-role="s37-svg"]');
+  if (host) host.innerHTML = buildS37CowPathSvg(step, reducedMotion);
+  slideEl.querySelectorAll<HTMLElement>('[data-s37-step]').forEach((btn) => {
+    btn.classList.toggle('is-on', Number(btn.dataset.s37Step) === step);
   });
-  slideEl.querySelectorAll<HTMLElement>('[data-s36-pt]').forEach((pt) => {
-    const p = Number(pt.dataset.s36Pt);
+  slideEl.querySelectorAll<HTMLElement>('[data-s37-pt]').forEach((pt) => {
+    const p = Number(pt.dataset.s37Pt);
     pt.classList.toggle('is-active', step === p);
     pt.classList.toggle('is-done', step > p);
   });
 }
 
-export const PART5_SLIDES: SlideDef[] = [slide22, slide23, slide24, slide25, slide26, slide27, slide28, slide29, slide30];
+// ============================================================================
+// SLIDE 32 (Deck #38) — Atomic Commit, Đánh đổi Wandering Tree & Tổng kết Phần 5
+// ============================================================================
+function buildS38AtomicSvg(phase: number, reducedMotion: boolean): string {
+  // phase 0: Phase A writing new blocks; phase 1: Power loss in Phase A -> safe rollback to v1;
+  // phase 2: Phase B atomic Uberblock flip to v2; phase 3: Batching / Wandering tree amortized
+  const isCrashA = phase === 1;
+  const isCommitB = phase >= 2;
+  const flowCls = reducedMotion ? '' : 's36-flow';
+
+  return `
+  <svg class="s36-svg" viewBox="0 0 640 310" role="img" aria-label="Quy trình 2 pha Atomic Commit với Uberblock chống mất điện trên Copy-on-Write B-tree">
+    <defs>
+      <marker id="s38-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+      </marker>
+      <marker id="s38-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
+      </marker>
+      <marker id="s38-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
+      </marker>
+    </defs>
+
+    <!-- PHASE TIMELINE HEADER -->
+    <rect x="14" y="10" width="298" height="36" rx="5" fill="${isCrashA ? '#FEE2E2' : !isCommitB ? '#DBEAFE' : '#F0FDF4'}" stroke="${isCrashA ? '#DC2626' : !isCommitB ? '#2563EB' : '#16A34A'}" stroke-width="1.6"/>
+    <text x="163" y="33" text-anchor="middle" fill="${isCrashA ? '#991B1B' : !isCommitB ? '#1E40AF' : '#15803D'}" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${isCrashA ? '⚡ SẬP NGUỒN Ở PHA A (AN TOÀN!)' : 'PHA A · GHI h+1 TRANG + CHECKSUM'}
+    </text>
+
+    <path d="M 316 28 L 328 28" stroke="#64748B" stroke-width="2"/>
+
+    <rect x="330" y="10" width="296" height="36" rx="5" fill="${isCommitB ? '#DCFCE7' : '#F8FAFC'}" stroke="${isCommitB ? '#16A34A' : '#CBD5E1'}" stroke-width="1.6"/>
+    <text x="478" y="33" text-anchor="middle" fill="${isCommitB ? '#15803D' : '#64748B'}" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${isCommitB ? '✓ PHA B · LẬT UBERBLOCK → v2' : 'PHA B · LẬT CON TRỎ NGUYÊN TỬ'}
+    </text>
+
+    <!-- UBERBLOCK RING (ZFS Superblock) -->
+    <rect x="14" y="60" width="612" height="58" rx="6" fill="#0F1D3A" stroke="#004AAD" stroke-width="1.8"/>
+    <text x="30" y="83" fill="#93C5FD" font-size="11.2" font-weight="800" font-family="'IBM Plex Mono', monospace">UBERBLOCK</text>
+    <text x="30" y="101" fill="#94A3B8" font-size="9.5" font-weight="600" font-family="'IBM Plex Mono', monospace">Checksum + TXG</text>
+
+    <!-- Slot TXG 100 (v1) -->
+    <rect x="150" y="70" width="210" height="38" rx="4" fill="${isCommitB ? 'rgba(148,163,184,0.16)' : '#15803D'}" stroke="${isCommitB ? '#64748B' : '#4ADE80'}" stroke-width="1.5"/>
+    <text x="255" y="87" text-anchor="middle" fill="#FFFFFF" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">TXG #100 → Root v1</text>
+    <text x="255" y="101" text-anchor="middle" fill="${isCommitB ? '#CBD5E1' : '#DCFCE7'}" font-size="9.2" font-weight="700" font-family="'IBM Plex Mono', monospace">${isCommitB ? 'Snapshot cũ (giữ được)' : 'ACTIVE · ĐANG HIỆU LỰC'}</text>
+
+    <!-- Slot TXG 101 (v2) -->
+    <rect x="382" y="70" width="228" height="38" rx="4" fill="${isCommitB ? '#15803D' : isCrashA ? 'rgba(220,38,38,0.2)' : 'rgba(59,130,246,0.16)'}" stroke="${isCommitB ? '#4ADE80' : isCrashA ? '#F87171' : '#60A5FA'}" stroke-width="1.5" ${!isCommitB ? 'stroke-dasharray="4 3"' : ''}/>
+    <text x="496" y="87" text-anchor="middle" fill="${isCommitB ? '#FFFFFF' : isCrashA ? '#FCA5A5' : '#BFDBFE'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">TXG #101 → Root v2</text>
+    <text x="496" y="101" text-anchor="middle" fill="${isCommitB ? '#DCFCE7' : isCrashA ? '#FCA5A5' : '#93C5FD'}" font-size="9.2" font-weight="700" font-family="'IBM Plex Mono', monospace">
+      ${isCommitB ? '✓ COMMIT NGUYÊN TỬ' : isCrashA ? 'CHƯA GHI · BỊ BỎ QUA' : 'Chờ fsync đủ 3 trang...'}
+    </text>
+
+    <!-- Pointers down to Disk Regions -->
+    <path d="M 255 118 L 164 156" fill="none" stroke="${isCommitB ? '#64748B' : '#16A34A'}" stroke-width="2.5" marker-end="${isCommitB ? 'url(#s38-arr-b)' : 'url(#s38-arr-g)'}"/>
+    <path d="M 496 118 L 478 156" fill="none" stroke="${isCommitB ? '#16A34A' : isCrashA ? '#DC2626' : '#2563EB'}" stroke-width="2.5" ${!isCommitB ? 'stroke-dasharray="5 4"' : ''} class="${isCommitB ? flowCls : ''}" marker-end="${isCommitB ? 'url(#s38-arr-g)' : isCrashA ? 'url(#s38-arr-r)' : 'url(#s38-arr-b)'}"/>
+
+    <!-- DISK REGION LEFT: IMMUTABLE v1 -->
+    <rect x="24" y="162" width="276" height="88" rx="6" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
+    <text x="162" y="183" text-anchor="middle" fill="#1E40AF" font-size="11.2" font-weight="800" font-family="'IBM Plex Mono', monospace">CÂY GỐC v1 (BẤT BIẾN)</text>
+    <rect x="44" y="194" width="72" height="30" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="1.4"/>
+    <text x="80" y="213" text-anchor="middle" fill="#0F1D3A" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v1</text>
+    <rect x="126" y="194" width="72" height="30" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="1.4"/>
+    <text x="162" y="213" text-anchor="middle" fill="#0F1D3A" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Cha [42]</text>
+    <rect x="208" y="194" width="74" height="30" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="1.4"/>
+    <text x="245" y="213" text-anchor="middle" fill="#0F1D3A" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 42</text>
+    <text x="162" y="241" text-anchor="middle" fill="#15803D" font-size="10.2" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">Không bị đụng tới · luôn nhất quán 100%</text>
+
+    <!-- DISK REGION RIGHT: NEW FREE-SPACE WRITES (v2) -->
+    <rect x="336" y="162" width="286" height="88" rx="6" fill="${isCrashA ? '#FEF2F2' : isCommitB ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrashA ? '#DC2626' : isCommitB ? '#16A34A' : '#2563EB'}" stroke-width="2" ${isCrashA ? 'stroke-dasharray="6 4"' : ''}/>
+    <text x="479" y="183" text-anchor="middle" fill="${isCrashA ? '#B91C1C' : isCommitB ? '#15803D' : '#1E40AF'}" font-size="11.2" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${isCrashA ? 'VÙNG TRỐNG · GHI DỞ 2/3 TRANG' : 'VÙNG TRỐNG · 3 TRANG MỚI v2'}
+    </text>
+    <rect x="352" y="194" width="76" height="30" rx="4" fill="${isCrashA ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrashA ? '#DC2626' : '#16A34A'}" stroke-width="1.5"/>
+    <text x="390" y="213" text-anchor="middle" fill="#0F1D3A" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 45 ✓</text>
+    <rect x="440" y="194" width="76" height="30" rx="4" fill="${isCrashA ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrashA ? '#DC2626' : '#16A34A'}" stroke-width="1.5"/>
+    <text x="478" y="213" text-anchor="middle" fill="#0F1D3A" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">Cha [45] ✓</text>
+    <rect x="528" y="194" width="80" height="30" rx="4" fill="${isCrashA ? '#FFFFFF' : '#DCFCE7'}" stroke="${isCrashA ? '#DC2626' : '#16A34A'}" stroke-width="1.5" ${isCrashA ? 'stroke-dasharray="4 3"' : ''}/>
+    <text x="568" y="213" text-anchor="middle" fill="${isCrashA ? '#DC2626' : '#0F1D3A'}" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrashA ? 'Root ✗' : 'Root v2 ✓'}</text>
+    <text x="479" y="241" text-anchor="middle" fill="${isCrashA ? '#991B1B' : '#15803D'}" font-size="10.2" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+      ${isCrashA ? 'Chưa ai trỏ tới → tự coi là vùng trống khi bật lại!' : isCommitB ? 'Đủ checksum → chuyển toàn bộ cây sang v2 trong 1 nhịp!' : 'Ghi song song vào vùng trống, chưa đổi Uberblock'}
+    </text>
+
+    <!-- Bottom Status Strip -->
+    <rect x="14" y="264" width="612" height="34" rx="5" fill="${isCrashA ? '#FEF2F2' : '#F8FAFC'}" stroke="${isCrashA ? '#DC2626' : '#CBD5E1'}" stroke-width="1.4"/>
+    <text x="320" y="285" text-anchor="middle" fill="${isCrashA ? '#991B1B' : '#1E3A8A'}" font-size="11.6" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
+      ${
+        isCrashA
+          ? '⚡ Mất điện ở Pha A → Uberblock vẫn ở TXG #100 (Root v1) · Khởi động tức thì, KHÔNG cần fsck!'
+          : isCommitB
+            ? '✓ Pha B hoàn tất: chỉ 1 thao tác lật Uberblock → đảm bảo tính Nguyên tử (All-or-Nothing) cho mọi cập nhật!'
+            : 'Pha A ghi trước các trang mới xuống vùng trống (có checksum) — chỉ sang Pha B khi đĩa xác nhận ghi xong.'
+      }
+    </text>
+  </svg>`;
+}
+
+const slide32: SlideDef = {
+  number: 38,
+  title: 'Atomic Commit, Đánh đổi Wandering Tree & Tổng kết Phần 5',
+  chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
+  theme: 'white',
+  stepCount: 3,
+  leadIn:
+    '“Để hoàn chỉnh bức tranh Copy-on-Write, ta xem cơ chế lật Uberblock giúp hệ thống bất tử trước mất điện, đánh đổi Wandering Tree, và đặt XFS bên cạnh ZFS/Btrfs.”',
+  fullScript:
+    'Cơ chế chống mất điện của Copy-on-Write B-tree gồm đúng hai pha. Pha A: hệ thống ghi đủ h + 1 trang mới cùng mã kiểm tra checksum xuống vùng trống, lúc này con trỏ Uberblock vẫn trỏ vào bản cũ Root v1. Nếu mất điện ngay giữa Pha A, vài trang ghi dở không hề có con trỏ nào trỏ tới nên khi máy bật lại chúng tự động bị bỏ qua — cây v1 nguyên vẹn 100%, không cần chạy fsck. Pha B: chỉ sau khi đĩa xác nhận đã ghi trọn Pha A, hệ thống thực hiện duy nhất một thao tác ghi nguyên tử để lật Uberblock sang Root v2. Vậy đánh đổi kỹ thuật của CoW là gì? Đó là hiệu ứng Wandering Tree: sửa 1 lá kéo theo cấp phát lại cả chuỗi nút cha đến gốc (khuếch đại ghi h + 1 trang) và làm dữ liệu dễ phân mảnh tuần tự hơn. Tuy nhiên, nhờ B-tree có bậc M rất lớn nên chiều cao h chỉ 3–4 tầng, đồng thời ZFS gom hàng nghìn thay đổi trong RAM thành một Transaction Group để chỉ lật gốc đúng một lần, khiến chi phí này hoàn toàn chấp nhận được. Khép lại Phần 5, ta thấy B-tree không chỉ là lý thuyết — từ B+/B* tối ưu I/O, XFS dùng hai chỉ mục song song đến ZFS/Btrfs bất biến Copy-on-Write, nó chính là nền móng của mọi hệ lưu trữ hiện đại.',
+  fullView: {
+    summary: 'Hoàn thiện kiến trúc Copy-on-Write B-tree: giao thức 2 pha Atomic Commit (Uberblock), đánh đổi Wandering Tree (TXG batching) và bảng so sánh In-place (XFS/InnoDB) vs CoW (ZFS/Btrfs/LMDB).',
+    sections: [
+      {
+        heading: 'Giao thức 2 pha Atomic Commit (ZFS Uberblock)',
+        bodyHtml:
+          '<ul>' +
+          '<li><strong>Pha A:</strong> Ghi toàn bộ $h + 1$ trang mới + checksum xuống vùng trống. Mất điện ở Pha A không ảnh hưởng gì vì Uberblock vẫn trỏ <code>Root v1</code>.</li>' +
+          '<li><strong>Pha B:</strong> Ghi 1 block Uberblock mới trỏ <code>Root v2</code> → chuyển trạng thái toàn bộ cây trong 1 thao tác nguyên tử.</li>' +
+          '</ul>',
+      },
+      {
+        heading: 'Đánh đổi Wandering Tree & cách khắc phục thực tế',
+        bodyHtml:
+          '<p>Sửa 1 lá phải ghi mới $h + 1$ nút cha (Write Amplification) và tăng phân mảnh khi ghi ngẫu nhiên. Thực tế ZFS/Btrfs giảm mạnh tác động nhờ: (1) B-tree fanout $M$ lớn $\\Rightarrow h \\approx 3\\text{–}4$, và (2) gom nhiều thay đổi trong RAM thành một <strong>Transaction Group (TXG)</strong> rồi ghi chung 1 gốc mới.</p>',
+      },
+    ],
+  },
+  mount(ctx) {
+    ctx.slideEl.innerHTML = `
+      <div class="slide-frame s36-frame">
+        <header class="slide-header slide-header--split">
+          <div>
+            <h1 class="slide-title">Atomic Commit &amp; <span>Đánh đổi Wandering Tree</span></h1>
+            <p class="s36-sub">Bất tử trước mất điện nhờ <strong>Uberblock 2 pha</strong> · So sánh <code>In-place (XFS)</code> vs <code>CoW (ZFS / Btrfs)</code>.</p>
+          </div>
+          <div class="s36-mode-tabs">
+            <button type="button" class="s36-tab is-on" data-s38-step="0">Pha A: Ghi mới</button>
+            <button type="button" class="s36-tab s36-tab--crash" data-s38-step="1">⚡ Mất điện Pha A</button>
+            <button type="button" class="s36-tab" data-s38-step="2">✓ Pha B: Lật gốc</button>
+          </div>
+        </header>
+
+        <div class="s38-grid">
+          <div class="s38-left">
+            <div class="canva-card s36-canvas-card">
+              <div class="s36-svg-host" data-role="s38-svg"></div>
+            </div>
+
+            <div class="canva-card s36-tradeoff" data-s38-box="wander">
+              <div class="s36-tradeoff-head">
+                <strong>Đánh đổi · Wandering Tree (Khuếch đại ghi)</strong>
+                <code>Giải pháp: M lớn + Gom TXG</code>
+              </div>
+              <p>Sửa 1 lá phải cấp lại <strong>h + 1</strong> nút đến gốc và tăng phân mảnh. Thực tế nhờ B-tree có <strong>h ≈ 3–4</strong> và ZFS gom hàng nghìn thay đổi thành 1 đợt <strong>TXG</strong> trong RAM → khấu hao chi phí cực thấp!</p>
+            </div>
+          </div>
+
+          <aside class="s38-right">
+            <div class="canva-card s38-cmp-card" data-s38-box="cmp">
+              <div class="s36-card-kicker">SO SÁNH KIẾN TRÚC LƯU TRỮ</div>
+              <table class="s38-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí</th>
+                    <th>Tại chỗ<br/><span>XFS · InnoDB</span></th>
+                    <th>Copy-on-Write<br/><span>ZFS · Btrfs · LMDB</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cập nhật trang</strong></td>
+                    <td>Ghi đè trực tiếp</td>
+                    <td class="is-win">Ghi vùng trống (h+1)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chống mất điện</strong></td>
+                    <td>Cần Journal / WAL</td>
+                    <td class="is-win">Atomic Uberblock</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Snapshot 10 TB</strong></td>
+                    <td>Khó / tốn O(N)</td>
+                    <td class="is-win">Tức thì O(1)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Đọc/Ghi đồng thời</strong></td>
+                    <td>Khóa trang (Latch)</td>
+                    <td class="is-win">MVCC không khóa</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Đánh đổi chính</strong></td>
+                    <td class="is-win">Ít khuếch đại ghi</td>
+                    <td>Wandering Tree + phân mảnh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+
+        <div class="s36-foot">
+          <strong>Tổng kết Phần 5:</strong> Từ <code>B+ / B*</code> (tối ưu I/O &amp; mật độ), <code>XFS</code> (2 cây <code>cntbt + bnobt</code>) đến <code>ZFS / Btrfs</code> (Copy-on-Write bất biến) — B-tree là nền móng của lưu trữ hiện đại.
+        </div>
+      </div>
+    `;
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s38-step]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const st = Number(btn.dataset.s38Step);
+        if (st === 1) soundFx.playRootCollapse();
+        else if (st === 2) soundFx.playSparkleChime();
+        else soundFx.playOrderDial(3);
+        renderS38State(ctx.slideEl, st, ctx.getReducedMotion());
+      });
+    });
+  },
+  renderStep(step, _prev, ctx) {
+    renderS38State(ctx.slideEl, step, ctx.getReducedMotion());
+  },
+};
+
+function renderS38State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
+  const visualPhase = Math.min(step, 2);
+  const host = slideEl.querySelector<HTMLElement>('[data-role="s38-svg"]');
+  if (host) host.innerHTML = buildS38AtomicSvg(visualPhase, reducedMotion);
+  slideEl.querySelectorAll<HTMLElement>('[data-s38-step]').forEach((btn) => {
+    btn.classList.toggle('is-on', Number(btn.dataset.s38Step) === visualPhase);
+  });
+  const wander = slideEl.querySelector<HTMLElement>('[data-s38-box="wander"]');
+  const cmp = slideEl.querySelector<HTMLElement>('[data-s38-box="cmp"]');
+  if (wander) wander.classList.toggle('is-highlight-box', step === 3);
+  if (cmp) cmp.classList.toggle('is-highlight-box', step === 3);
+}
+
+export const PART5_SLIDES: SlideDef[] = [
+  slide22,
+  slide23,
+  slide24,
+  slide25,
+  slide26,
+  slide27,
+  slide28,
+  slide29,
+  slide30,
+  slide31,
+  slide32,
+];

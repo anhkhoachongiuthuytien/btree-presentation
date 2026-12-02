@@ -8941,6 +8941,143 @@ button.stack-frame:hover {
   color: #fef08a;
 }
 
+/* Slide 37 scale box & Slide 38 Atomic Commit + Comparison layout */
+.s37-math-box {
+  padding: 11px 14px;
+  background: #eff6ff;
+  border-color: #2563eb;
+  box-shadow: 4px 4px 0 rgba(37, 99, 235, 0.18);
+}
+
+.s37-math-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12.6px;
+  color: #1e3a8a;
+}
+
+.s37-math-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.s37-math-nums > div {
+  background: #ffffff;
+  border: 1.3px solid #bfdbfe;
+  border-radius: 5px;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.s37-math-nums strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  color: #004aad;
+}
+
+.s37-math-nums span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.s38-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.s38-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.s38-left .s36-canvas-card {
+  flex: 1;
+  min-height: 0;
+}
+
+.s38-right {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.s38-cmp-card {
+  flex: 1;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #ffffff;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.s38-cmp-card.is-highlight-box,
+.s36-tradeoff.is-highlight-box {
+  border-color: #2563eb;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+}
+
+.s38-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  flex: 1;
+}
+
+.s38-table th,
+.s38-table td {
+  padding: 8px 8px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  line-height: 1.35;
+}
+
+.s38-table th {
+  background: #f8fafc;
+  color: #0f1d3a;
+  font-weight: 800;
+  font-size: 11.8px;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.s38-table th span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.s38-table td {
+  color: #334155;
+  font-weight: 600;
+}
+
+.s38-table td.is-win {
+  color: #15803d;
+  font-weight: 800;
+  background: #f0fdf4;
+}
+
+.s38-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
 /* Reduced Motion (placed last so it cleanly disables every on-slide animation) */
 @media (prefers-reduced-motion: reduce) {
   *,

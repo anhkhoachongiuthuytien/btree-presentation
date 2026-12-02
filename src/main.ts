@@ -373,17 +373,37 @@ function playSemanticStepSound(
         return;
       }
       break;
-    case 36: // Copy-on-Write B-tree (ZFS / Btrfs)
+    case 36: // Copy-on-Write Problem (Torn Write & 10TB Snapshot)
+      if (step === 1) {
+        soundFx.playRootCollapse();
+        return;
+      }
+      if (step === 2) {
+        soundFx.playDiskSeek();
+        return;
+      }
+      break;
+    case 37: // Copy-on-Write Path Copying & Snapshot O(1)
       if (step === 1) {
         soundFx.playBStarSplit2to3();
         return;
       }
       if (step === 2) {
-        soundFx.playSparkleChime();
+        soundFx.playXfsDualIndexSync('alloc');
         return;
       }
       if (step === 3) {
+        soundFx.playSparkleChime();
+        return;
+      }
+      break;
+    case 38: // Atomic Commit, Wandering Tree & Summary
+      if (step === 1) {
         soundFx.playRootCollapse();
+        return;
+      }
+      if (step === 2) {
+        soundFx.playSparkleChime();
         return;
       }
       break;

@@ -59,7 +59,9 @@ export const TRANSITIONS: TransitionSpec[] = [
   { from: 32, to: 33, kind: 'page-peel', label: 'Hệ thống tệp → Bài toán XFS', description: 'Bài toán tìm 10 block trống liền nhau.' },
   { from: 33, to: 34, kind: 'cube-turn', label: '6 vùng trống → cntbt & bnobt', description: 'Hai cây B+ song song theo độ dài và địa chỉ.' },
   { from: 34, to: 35, kind: 'iris-bloom', label: '(400, 12) → Cấp phát rồi thu hồi', description: 'Theo dõi trọn vòng đời cấp 10 block và gộp vùng trống.' },
-  { from: 35, to: 36, kind: 'cube-turn', label: 'XFS tại chỗ → CoW B-tree (ZFS / Btrfs)', description: 'Không ghi đè nút cũ: Path Copying tạo Snapshot O(1) và chống hỏng đĩa khi mất điện.' },
+  { from: 35, to: 36, kind: 'page-peel', label: 'XFS tại chỗ → Bài toán CoW', description: 'Đặt hai thách thức của ghi đè tại chỗ: mất điện gây torn write và Snapshot 10 TB tốn O(N).' },
+  { from: 36, to: 37, kind: 'cube-turn', label: 'Bài toán CoW → Path Copying & Snapshot O(1)', description: 'Không ghi đè nút cũ: chỉ sao chép h + 1 trang, chia sẻ > 99,999% cây và tạo Snapshot trong O(1).' },
+  { from: 37, to: 38, kind: 'diagonal-wipe', label: 'Path Copying → Atomic Commit & Đánh đổi', description: 'Giao thức Uberblock 2 pha chống mất điện, đánh đổi Wandering Tree và tổng kết Phần 5.' },
 ];
 
 const TRANSITION_MAP = new Map<string, TransitionSpec>(
