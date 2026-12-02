@@ -24,16 +24,16 @@ export const ALL_SLIDES: SlideDef[] = [
   chapter04Slide, // 21: Mở Phần 4
   ...PART4_SLIDES, // 22..26: Nội dung Phần 4
   chapter05Slide, // 27: Mở Phần 5
-  ...PART5_SLIDES, // 28..38: Nội dung Phần 5
+  ...PART5_SLIDES, // 28..39: Nội dung Phần 5 + Trang Cảm Ơn
 ];
 
-// Enforce sequential 1-based numbering across all 38 slides
+// Enforce sequential 1-based numbering across all 39 slides
 ALL_SLIDES.forEach((s, idx) => {
   s.number = idx + 1;
 });
 
-if (ALL_SLIDES.length !== 38) {
-  throw new Error(`Expected exactly 38 slides, got ${ALL_SLIDES.length}`);
+if (ALL_SLIDES.length !== 39) {
+  throw new Error(`Expected exactly 39 slides, got ${ALL_SLIDES.length}`);
 }
 
 export const CHAPTER_STARTS = [3, 7, 15, 21, 27] as const;

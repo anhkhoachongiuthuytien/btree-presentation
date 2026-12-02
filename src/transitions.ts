@@ -59,9 +59,10 @@ export const TRANSITIONS: TransitionSpec[] = [
   { from: 32, to: 33, kind: 'page-peel', label: 'Hệ thống tệp → Bài toán XFS', description: 'Bài toán tìm 10 block trống liền nhau.' },
   { from: 33, to: 34, kind: 'cube-turn', label: '6 vùng trống → cntbt & bnobt', description: 'Hai cây B+ song song theo độ dài và địa chỉ.' },
   { from: 34, to: 35, kind: 'iris-bloom', label: '(400, 12) → Cấp phát rồi thu hồi', description: 'Theo dõi trọn vòng đời cấp 10 block và gộp vùng trống.' },
-  { from: 35, to: 36, kind: 'page-peel', label: 'XFS tại chỗ → Bài toán CoW', description: 'Đặt hai thách thức của ghi đè tại chỗ: mất điện gây torn write và Snapshot 10 TB tốn O(N).' },
-  { from: 36, to: 37, kind: 'cube-turn', label: 'Bài toán CoW → Path Copying & Snapshot O(1)', description: 'Không ghi đè nút cũ: chỉ sao chép h + 1 trang, chia sẻ > 99,999% cây và tạo Snapshot trong O(1).' },
-  { from: 37, to: 38, kind: 'diagonal-wipe', label: 'Path Copying → Atomic Commit & Đánh đổi', description: 'Giao thức Uberblock 2 pha chống mất điện, đánh đổi Wandering Tree và tổng kết Phần 5.' },
+  { from: 35, to: 36, kind: 'page-peel', label: 'XFS tại chỗ → Bài toán sao kê CoW', description: 'Đặt bài toán ví điện tử 100 triệu tài khoản: vừa chốt sao kê 00:00 vừa nhận 50.000 GD/giây.' },
+  { from: 36, to: 37, kind: 'cube-turn', label: 'Bài toán CoW → Path Copying & Song song', description: 'Không ghi đè lá cũ: chỉ sao chép h + 1 nút, chia sẻ > 99,999% cây và chạy 2 luồng MVCC không khóa.' },
+  { from: 37, to: 38, kind: 'diagonal-wipe', label: 'Path Copying → Atomic Switch & Đánh đổi', description: 'Lật con trỏ gốc 2 pha chống mất điện, đánh đổi Wandering Tree và tổng kết Phần 5.' },
+  { from: 38, to: 39, kind: 'open-chapter', label: 'Tổng kết → Video B-tree Lời Cảm Ơn', description: 'Cây B-tree bậc 4 duyệt trung thứ tự 15 khóa để hiện ra lời cảm ơn kết thúc bài trình bày.' },
 ];
 
 const TRANSITION_MAP = new Map<string, TransitionSpec>(
