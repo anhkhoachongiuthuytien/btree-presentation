@@ -1,15 +1,15 @@
 import type { TransitionKind, TransitionSpec } from './types';
 
 export const TRANSITION_DURATIONS: Record<TransitionKind, number> = {
-  'open-chapter': 640,
-  'iris-bloom': 580,
-  'cube-turn': 580,
-  'split-curtain': 560,
-  'vertical-lift': 520,
-  'diagonal-wipe': 540,
-  'page-peel': 540,
-  'connect-shape': 500,
-  'swap-example': 460,
+  'open-chapter': 420,
+  'iris-bloom': 390,
+  'cube-turn': 400,
+  'split-curtain': 380,
+  'vertical-lift': 350,
+  'diagonal-wipe': 370,
+  'page-peel': 370,
+  'connect-shape': 330,
+  'swap-example': 320,
 };
 
 const KIND_LABELS: Record<TransitionKind, string> = {
@@ -113,7 +113,7 @@ export function triggerSlideEntrance(slideEl: HTMLElement | null, reducedMotion:
   enterClassTimer = window.setTimeout(() => {
     slideEl.classList.remove('slide-entering');
     enterClassTimer = null;
-  }, 900);
+  }, 460);
 }
 
 export function cancelSlideTransition(overlay: HTMLElement): void {
@@ -190,20 +190,20 @@ export function playSlideTransition(
 
   if (prevStage && nextStage) {
     if (kind === 'open-chapter') {
-      // 1) Blueprint Shutter Wipe + 3D Depth Recede + Glowing Drafting Scanline
+      // 1) Blueprint Shutter Wipe + 3D Depth Recede + Glowing Drafting Scanline (pure GPU transform/clipPath)
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'perspective(1200px) translateX(0px) scale(1) rotateY(0deg)', filter: 'blur(0px)' },
-          { opacity: 0.14, transform: `perspective(1200px) translateX(${-dir * 72}px) scale(0.925) rotateY(${-dir * 5}deg)`, filter: 'blur(3.5px)' },
+          { opacity: 1, transform: 'perspective(1200px) translateX(0px) scale(1) rotateY(0deg)' },
+          { opacity: 0.14, transform: `perspective(1200px) translateX(${-dir * 68}px) scale(0.93) rotateY(${-dir * 4.5}deg)` },
         ],
-        { duration: Math.round(duration * 0.92), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.9), easing: easeInOut, fill: 'forwards' },
       );
 
       const startClip = isForward ? 'inset(0 0 0 100% round 14px)' : 'inset(0 100% 0 0 round 14px)';
       const endClip = 'inset(0 0 0 0 round 14px)';
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.65, clipPath: startClip, transform: `translateX(${dir * 46}px) scale(0.975)` },
+          { opacity: 0.72, clipPath: startClip, transform: `translateX(${dir * 40}px) scale(0.98)` },
           { opacity: 1, clipPath: endClip, transform: 'translateX(0px) scale(1)' },
         ],
         { duration, easing: easeInOut, fill: 'forwards' },
@@ -228,15 +228,15 @@ export function playSlideTransition(
       // 2) Circular Aperture Iris Bloom + Expanding Cobalt Halo Ring
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
-          { opacity: 0.25, transform: `scale(${isForward ? 0.93 : 1.06})`, filter: 'blur(4px)' },
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0.22, transform: `scale(${isForward ? 0.94 : 1.05})` },
         ],
-        { duration: Math.round(duration * 0.88), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.86), easing: easeInOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.55, clipPath: 'circle(4% at 50% 50%)', transform: `scale(${isForward ? 1.05 : 0.95})` },
+          { opacity: 0.65, clipPath: 'circle(5% at 50% 50%)', transform: `scale(${isForward ? 1.04 : 0.96})` },
           { opacity: 1, clipPath: 'circle(85% at 50% 50%)', transform: 'scale(1)' },
         ],
         { duration, easing: easeCrisp, fill: 'forwards' },
@@ -263,16 +263,16 @@ export function playSlideTransition(
 
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'perspective(1500px) translateX(0px) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
-          { opacity: 0.08, transform: `perspective(1500px) translateX(${-dir * 160}px) rotateY(${-dir * 26}deg) scale(0.91)`, filter: 'brightness(0.84)' },
+          { opacity: 1, transform: 'perspective(1500px) translateX(0px) rotateY(0deg) scale(1)' },
+          { opacity: 0.08, transform: `perspective(1500px) translateX(${-dir * 150}px) rotateY(${-dir * 24}deg) scale(0.92)` },
         ],
-        { duration: Math.round(duration * 0.92), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.9), easing: easeInOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.2, transform: `perspective(1500px) translateX(${dir * 190}px) rotateY(${dir * 28}deg) scale(0.92)`, filter: 'brightness(0.92)' },
-          { opacity: 1, transform: 'perspective(1500px) translateX(0px) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
+          { opacity: 0.25, transform: `perspective(1500px) translateX(${dir * 175}px) rotateY(${dir * 26}deg) scale(0.93)` },
+          { opacity: 1, transform: 'perspective(1500px) translateX(0px) rotateY(0deg) scale(1)' },
         ],
         { duration, easing: easeCrisp, fill: 'forwards' },
       );
@@ -283,15 +283,15 @@ export function playSlideTransition(
       // 4) B-tree Center Split Curtain + Dual Outward Split Beams
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)' },
-          { opacity: 0.16, transform: 'scale(0.94)', filter: 'blur(3px)' },
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0.16, transform: 'scale(0.945)' },
         ],
-        { duration: Math.round(duration * 0.86), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.85), easing: easeInOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.72, clipPath: 'inset(0 50% 0 50% round 10px)', transform: 'scale(0.975)' },
+          { opacity: 0.78, clipPath: 'inset(0 50% 0 50% round 10px)', transform: 'scale(0.98)' },
           { opacity: 1, clipPath: 'inset(0 0% 0 0% round 10px)', transform: 'scale(1)' },
         ],
         { duration, easing: easeCrisp, fill: 'forwards' },
@@ -324,18 +324,18 @@ export function playSlideTransition(
       activeAnims.push(outAnim, inAnim, animL, animR);
       mainAnim = inAnim;
     } else if (kind === 'vertical-lift') {
-      // 5) Elevator Tier Lift (climbing tree height levels with subtle rotateX depth)
+      // 5) Elevator Tier Lift
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'perspective(1300px) translateY(0px) scale(1) rotateX(0deg)', filter: 'blur(0px)' },
-          { opacity: 0, transform: `perspective(1300px) translateY(${-dir * 95}px) scale(0.945) rotateX(${dir * 4.5}deg)`, filter: 'blur(2.5px)' },
+          { opacity: 1, transform: 'perspective(1300px) translateY(0px) scale(1) rotateX(0deg)' },
+          { opacity: 0, transform: `perspective(1300px) translateY(${-dir * 86}px) scale(0.95) rotateX(${dir * 4}deg)` },
         ],
-        { duration: Math.round(duration * 0.86), easing: easeOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.85), easing: easeOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0, transform: `perspective(1300px) translateY(${dir * 105}px) scale(0.955) rotateX(${-dir * 4.5}deg)` },
+          { opacity: 0, transform: `perspective(1300px) translateY(${dir * 92}px) scale(0.96) rotateX(${-dir * 4}deg)` },
           { opacity: 1, transform: 'perspective(1300px) translateY(0px) scale(1) rotateX(0deg)' },
         ],
         { duration, easing: easeCrisp, fill: 'forwards' },
@@ -347,10 +347,10 @@ export function playSlideTransition(
       // 6) Architectural Diagonal Polygon Sweep + Slanted Glint
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'scale(1) translate(0px, 0px)', filter: 'blur(0px)' },
-          { opacity: 0.18, transform: `scale(0.945) translate(${-dir * 42}px, ${-dir * 16}px)`, filter: 'blur(3px)' },
+          { opacity: 1, transform: 'scale(1) translate(0px, 0px)' },
+          { opacity: 0.18, transform: `scale(0.95) translate(${-dir * 38}px, ${-dir * 14}px)` },
         ],
-        { duration: Math.round(duration * 0.88), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.86), easing: easeInOut, fill: 'forwards' },
       );
 
       const startPoly = isForward
@@ -359,7 +359,7 @@ export function playSlideTransition(
       const endPoly = 'polygon(-18% 0%, 118% 0%, 118% 100%, -18% 100%)';
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.72, clipPath: startPoly, transform: `translate(${dir * 34}px, ${dir * 14}px) scale(0.98)` },
+          { opacity: 0.78, clipPath: startPoly, transform: `translate(${dir * 30}px, ${dir * 12}px) scale(0.985)` },
           { opacity: 1, clipPath: endPoly, transform: 'translate(0px, 0px) scale(1)' },
         ],
         { duration, easing: easeInOut, fill: 'forwards' },
@@ -384,15 +384,15 @@ export function playSlideTransition(
       // 7) Crisp Editorial Deck Push + Moving Shadow Spine
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'translateX(0px) scale(1)', filter: 'brightness(1)' },
-          { opacity: 0.22, transform: `translateX(${-dir * 52}px) scale(0.925)`, filter: 'brightness(0.82)' },
+          { opacity: 1, transform: 'translateX(0px) scale(1)' },
+          { opacity: 0.2, transform: `translateX(${-dir * 48}px) scale(0.93)` },
         ],
-        { duration: Math.round(duration * 0.94), easing: easeInOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.92), easing: easeInOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0.85, transform: `translateX(${dir * 100}%) scale(0.99)` },
+          { opacity: 0.88, transform: `translateX(${dir * 100}%) scale(0.99)` },
           { opacity: 1, transform: 'translateX(0%) scale(1)' },
         ],
         { duration, easing: easeCrisp, fill: 'forwards' },
@@ -416,15 +416,15 @@ export function playSlideTransition(
       // 8) 3D Perspective Card Glide
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'perspective(1300px) translateX(0px) scale(1) rotateY(0deg)', filter: 'blur(0px)' },
-          { opacity: 0, transform: `perspective(1300px) translateX(${-dir * 135}px) scale(0.945) rotateY(${-dir * 3.5}deg)`, filter: 'blur(2px)' },
+          { opacity: 1, transform: 'perspective(1300px) translateX(0px) scale(1) rotateY(0deg)' },
+          { opacity: 0, transform: `perspective(1300px) translateX(${-dir * 120}px) scale(0.95) rotateY(${-dir * 3}deg)` },
         ],
-        { duration: Math.round(duration * 0.88), easing: easeOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.85), easing: easeOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0, transform: `perspective(1300px) translateX(${dir * 125}px) scale(0.96) rotateY(${dir * 3}deg)` },
+          { opacity: 0, transform: `perspective(1300px) translateX(${dir * 112}px) scale(0.965) rotateY(${dir * 2.5}deg)` },
           { opacity: 1, transform: 'perspective(1300px) translateX(0px) scale(1) rotateY(0deg)' },
         ],
         { duration, easing: easeOut, fill: 'forwards' },
@@ -433,19 +433,19 @@ export function playSlideTransition(
       activeAnims.push(outAnim, inAnim);
       mainAnim = inAnim;
     } else {
-      // 9) swap-example: Optical Depth Focus (crisp zoom cross-focus between sibling examples)
+      // 9) swap-example: Crisp Optical Zoom Cross-Focus
       const outAnim = prevStage.animate(
         [
-          { opacity: 1, transform: 'scale(1) translateY(0px)', filter: 'blur(0px)' },
-          { opacity: 0, transform: `scale(${isForward ? 1.045 : 0.955}) translateY(${-dir * 14}px)`, filter: 'blur(3.5px)' },
+          { opacity: 1, transform: 'scale(1) translateY(0px)' },
+          { opacity: 0, transform: `scale(${isForward ? 1.038 : 0.962}) translateY(${-dir * 12}px)` },
         ],
-        { duration: Math.round(duration * 0.82), easing: easeOut, fill: 'forwards' },
+        { duration: Math.round(duration * 0.8), easing: easeOut, fill: 'forwards' },
       );
 
       const inAnim = nextStage.animate(
         [
-          { opacity: 0, transform: `scale(${isForward ? 0.948 : 1.048}) translateY(${dir * 18}px)`, filter: 'blur(4px)' },
-          { opacity: 1, transform: 'scale(1) translateY(0px)', filter: 'blur(0px)' },
+          { opacity: 0, transform: `scale(${isForward ? 0.955 : 1.04}) translateY(${dir * 14}px)` },
+          { opacity: 1, transform: 'scale(1) translateY(0px)' },
         ],
         { duration, easing: easeOut, fill: 'forwards' },
       );
@@ -465,12 +465,12 @@ export function playSlideTransition(
 
     const badgeAnim = badge.animate(
       [
-        { opacity: 0, transform: `translate(-50%, ${dir * 10}px) scale(0.93)` },
-        { opacity: 0.96, transform: 'translate(-50%, 0px) scale(1)', offset: 0.18 },
+        { opacity: 0, transform: `translate(-50%, ${dir * 8}px) scale(0.94)` },
+        { opacity: 0.96, transform: 'translate(-50%, 0px) scale(1)', offset: 0.16 },
         { opacity: 0.96, transform: 'translate(-50%, 0px) scale(1)', offset: 0.74 },
-        { opacity: 0, transform: `translate(-50%, ${-dir * 8}px) scale(0.96)` },
+        { opacity: 0, transform: `translate(-50%, ${-dir * 6}px) scale(0.96)` },
       ],
-      { duration: Math.max(duration + 180, 640), easing: easeOut, fill: 'forwards' },
+      { duration: Math.max(duration + 100, 460), easing: easeOut, fill: 'forwards' },
     );
     activeAnims.push(badgeAnim);
 

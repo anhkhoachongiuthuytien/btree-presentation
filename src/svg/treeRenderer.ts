@@ -538,8 +538,8 @@ export function renderTreeScene(
   // Animate persistent IDs from prevPos -> nextPos via Web Animations API
   const shouldAnimate = (opts?.animate ?? true) && !opts?.reducedMotion;
   const anims: Animation[] = [];
-  const dur = opts?.durationMs ?? 460;
-  const easing = 'cubic-bezier(.22, 1, .36, 1)';
+  const dur = Math.min(opts?.durationMs ?? 320, 360);
+  const easing = 'cubic-bezier(.2, .92, .28, 1)';
 
   if (shouldAnimate && prevPos) {
     // Animate moved nodes as cohesive 3D units (bevel + outer frame + keys move together!)
@@ -557,7 +557,7 @@ export function renderTreeScene(
                 { transform: `translate(${dx}px, ${dy}px)` },
                 { transform: 'translate(0px, 0px)' },
               ],
-              { duration: Math.min(dur, 480), easing },
+              { duration: Math.min(dur, 330), easing },
             ),
           );
         } else if (oldP.state !== newP.state && (newP.state === 'overflow' || newP.state === 'underflow' || newP.state === 'empty-root')) {
@@ -570,7 +570,7 @@ export function renderTreeScene(
                 { transform: 'translateX(-2px)', offset: 0.8 },
                 { transform: 'translateX(0px)' },
               ],
-              { duration: 360, easing: 'ease-out' },
+              { duration: 250, easing: 'ease-out' },
             ),
           );
         } else if (oldP.state !== newP.state && newP.state === 'success') {
@@ -581,7 +581,7 @@ export function renderTreeScene(
                 { transform: 'translateY(-4px)', offset: 0.42 },
                 { transform: 'translateY(0px)' },
               ],
-              { duration: 340, easing },
+              { duration: 240, easing },
             ),
           );
         }
@@ -590,10 +590,10 @@ export function renderTreeScene(
         anims.push(
           el.animate(
             [
-              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 0, transform: 'translateY(8px)' },
               { opacity: 1, transform: 'translateY(0px)' },
             ],
-            { duration: 320, easing },
+            { duration: 220, easing },
           ),
         );
       }

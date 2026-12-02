@@ -2942,18 +2942,18 @@ const slide33: SlideDef = {
   theme: 'cover',
   stepCount: 0,
   leadIn:
-    '“Để khép lại bài trình bày, hãy xem cây B-tree bảng chữ cái bậc 4 tự động INSERT 15 chữ cái (kèm tách nút Split) rồi chạy SEARCH từng chữ cái bay lên ghép thành lời cảm ơn của Nhóm 10!”',
+    '“Để khép lại bài trình bày, hãy xem cây B-tree bậc 5 đánh số đủ 29 chữ cái tiếng Việt (key = 01..29, value = A..Y) tự động INSERT kèm Split rồi chạy SEARCH theo key số để ghép thành lời cảm ơn của Nhóm 10!”',
   fullScript:
     'Cảm ơn thầy cô và các bạn đã lắng nghe bài thuyết trình của Nhóm 10 về cấu trúc dữ liệu B-tree cùng các cải tiến và ứng dụng thực tế. Nhóm rất mong nhận được câu hỏi và góp ý từ thầy cô và các bạn!',
   fullView: {
-    summary: 'Trang kết thúc hoạt họa Canvas 60fps đồng bộ phong cách Blueprint sáng của Nhóm 10: B-tree bậc M = 4 lưu bảng chữ cái tiếng Việt thực hiện thật hai thao tác INSERT (có Split) và SEARCH truy xuất từng chữ cái ghép thành "CẢM ƠN ĐÃ LẮNG NGHE!".',
+    summary: 'Trang kết thúc hoạt họa Canvas 60fps đồng bộ nền xanh Blueprint của Nhóm 10: B-tree bậc M = 5 lưu đủ 29 cặp (key = 1..29, value = A..Y) thực hiện thật hai thao tác INSERT (kèm Split) và SEARCH(key) truy xuất từng chữ cái bay lên ghép thành "CẢM ƠN ĐÃ LẮNG NGHE!".',
     sections: [
       {
-        heading: 'Hai pha thuật toán trên cây B-tree Bảng Chữ Cái',
+        heading: 'Hai pha thuật toán trên cây B-tree Key→Value (1..29 → A..Y)',
         bodyHtml:
           '<ol>' +
-          '<li><strong>Pha 1 — Insert (15 chữ cái):</strong> Chèn lần lượt <code>A, Ă, B, C, Đ, E, G, H, I, K, L, M, N, Ơ, T</code> vào B-tree bậc 4, tự động tách nút <em>Split</em> khi đầy 3 khóa.</li>' +
-          '<li><strong>Pha 2 — Search (15 lần tìm):</strong> Tìm theo thứ tự từ điển từng chữ cái và bay lên ghép thành lời kết <strong>CẢM ƠN ĐÃ LẮNG NGHE!</strong></li>' +
+          '<li><strong>Pha 1 — Insert (29 cặp key→value):</strong> Chèn lần lượt <code>(01:A) .. (29:Y)</code> vào B-tree bậc 5, tự động tách nút <em>Split</em> khi đầy 4 khóa.</li>' +
+          '<li><strong>Pha 2 — Search(key) → value:</strong> Định tuyến bằng khóa số <code>1..29</code>, lấy chữ cái tương ứng bay theo quỹ đạo parabol ghép thành <strong>CẢM ƠN ĐÃ LẮNG NGHE!</strong></li>' +
           '</ol>',
       },
     ],
@@ -2964,13 +2964,13 @@ const slide33: SlideDef = {
         <div class="ty2-topbar">
           <div class="ty2-brand-chips">
             <span class="cover-chip-top">NHÓM 10 · CTDL &amp; GT</span>
-            <span class="ty2-phase is-insert" data-role="ty2-phase">PHA 1 · INSERT (29 CHỮ)</span>
+            <span class="ty2-phase is-insert" data-role="ty2-phase">PHA 1 · INSERT (KEY 1..29)</span>
           </div>
-          <div class="ty2-log" data-role="ty2-log">BTree(M=5) · Đủ 29 chữ cái tiếng Việt</div>
+          <div class="ty2-log" data-role="ty2-log">BTree(M=5) · Key 01..29 → Value A..Y</div>
         </div>
 
         <div class="canva-card ty2-canvas-card" title="Nhấp vào khung để phát lại hoạt ảnh">
-          <canvas class="ty2-canvas" data-role="ty2-canvas" width="1140" height="580" aria-label="Video B-tree đủ 29 chữ cái tiếng Việt chạy Insert và Search tạo lời cảm ơn"></canvas>
+          <canvas class="ty2-canvas" data-role="ty2-canvas" width="1140" height="580" aria-label="Video B-tree 29 cặp key số 1..29 và value chữ cái tiếng Việt chạy Insert và Search tạo lời cảm ơn"></canvas>
         </div>
       </div>
     `;

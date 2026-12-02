@@ -10082,6 +10082,165 @@ button.stack-frame:hover {
   text-align: right;
 }
 
+/* ==========================================================================
+   GLOBAL POLISH 1: HARMONIZED BLUE-SLIDE INTERACTIVE & ANIMATION SURFACES
+   All blue-themed slides (blue, xfs-blue, cover, chapter) tint interactive
+   cards & animation canvases to cohesive blueprint ice-sky instead of stark white.
+   ========================================================================== */
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) :is(
+  .canva-card:not(.s07-bottomup),
+  .vis-panel,
+  .stage-skinned,
+  .s03-col,
+  .s04-card,
+  .s05-card,
+  .s05-tree-box,
+  .s06-tree-wrap,
+  .s07-stage,
+  .s08-tree,
+  .s08-sidebar,
+  .s09-flow,
+  .s10-row,
+  .s11-tree,
+  .s12-tree,
+  .s12-bar,
+  .s14-tree,
+  .s15-tree,
+  .s16-tree,
+  .s17py-tree,
+  .s17py-note,
+  .s17-col,
+  .s19-tree-box,
+  .s20-tree,
+  .s22-tree,
+  .s23-stage,
+  .s24-tree,
+  .s25-tree,
+  .s27-stage,
+  .s27-extents,
+  .s28-stage,
+  .s29-stage,
+  .s29-panel,
+  .s29-timeline,
+  .s29-dual-box,
+  .xfs-band-card,
+  .def-banner,
+  .ch3-trace-card,
+  .cow-stage-card,
+  .cow-canvas-card,
+  .cow37-big-stage,
+  .cow37-kpi-pill,
+  .ty2-canvas-card
+) {
+  background: linear-gradient(180deg, rgba(226, 241, 255, 0.93) 0%, rgba(208, 232, 255, 0.89) 100%) !important;
+  border-color: #1d4ed8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 5px 5px 0 rgba(0, 74, 173, 0.22);
+}
+
+/* Preserve rich cobalt white-text cards on Slide 09 & crisp brand chip on Slide 39 */
+.theme-blue .s07-right .canva-card:first-child,
+.theme-blue .s07-bottomup {
+  background: linear-gradient(155deg, #3b71e8 0%, #1e4ec8 100%) !important;
+  border: 1.5px solid #003b8e !important;
+  box-shadow: 4px 4px 0 rgba(0, 53, 148, 0.28) !important;
+}
+
+.ty2-brand-chips .cover-chip-top {
+  background: #004aad;
+  border-color: #0b1b59;
+  color: #fef08a;
+  box-shadow: 3px 3px 0 rgba(0, 74, 173, 0.2);
+}
+
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) :is(
+  .ty2-log,
+  .step-chip,
+  .s08-btn,
+  .s17-pill,
+  .s29-btn,
+  .xfs-pill,
+  .cow-pill:not(.is-on):not(.is-danger):not(.is-ok),
+  .ext-card:not(.is-chosen):not(.is-fit),
+  .s14-cell:not(.is-cut):not(.is-new)
+) {
+  background: rgba(232, 244, 255, 0.94);
+  border-color: #3b82f6;
+}
+
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) .canva-card.is-active,
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) .cow37-kpi-pill.is-active {
+  background: linear-gradient(180deg, rgba(219, 237, 255, 0.98) 0%, rgba(196, 224, 255, 0.95) 100%) !important;
+  border-color: #004aad;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 6px 6px 0 rgba(0, 74, 173, 0.3);
+}
+
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) .cow37-kpi-pill.is-done {
+  background: linear-gradient(180deg, rgba(220, 252, 231, 0.94) 0%, rgba(187, 247, 208, 0.88) 100%) !important;
+  border-color: #16a34a;
+}
+
+.theme-chapter .chd-pill {
+  background: rgba(228, 242, 255, 0.88);
+}
+
+.theme-chapter .chd-pill:hover {
+  background: rgba(240, 248, 255, 0.98);
+}
+
+/* ==========================================================================
+   GLOBAL POLISH 2: SNAPPY ZERO-DELAY ENTRANCE & TRANSITION TIMING
+   ========================================================================== */
+.slide-entering .slide-header,
+.slide-entering .s17-header,
+.slide-entering .s21-canva-head,
+.slide-entering .s26-canva-head,
+.slide-entering .cover-title-block,
+.slide-entering .toc-heading,
+.slide-section.slide-entering .slide-header,
+.slide-section.slide-entering .s17-header,
+.slide-section.slide-entering .toc-left {
+  animation-duration: 240ms !important;
+  animation-delay: 10ms !important;
+}
+
+.slide-entering .def-banner,
+.slide-entering .s08-sidebar,
+.slide-entering .s12-bar,
+.slide-entering .canva-card:not(.is-dim),
+.slide-entering .s26-card:not(.is-dim),
+.slide-entering .toc-bar,
+.slide-entering .prop-item,
+.slide-entering .code-win,
+.slide-entering .s17-col,
+.slide-entering .s21-block:not(.is-dim-block),
+.slide-entering .s21-summary-card,
+.slide-entering .stage-skinned,
+.slide-section.slide-entering .stage-skinned,
+.slide-section.slide-entering .canva-card,
+.slide-section.slide-entering .ch3-trace-card,
+.slide-section.slide-entering .s18-case-card {
+  animation-duration: 260ms !important;
+  animation-delay: 35ms !important;
+}
+
+.slide-entering .toc-bar:nth-child(2),
+.slide-entering .s03-col:nth-child(2),
+.slide-entering .s26-card:nth-child(2),
+.slide-entering .prop-item:nth-child(2),
+.slide-entering .s17-col:nth-child(2) { animation-delay: 65ms !important; }
+
+.slide-entering .toc-bar:nth-child(3),
+.slide-entering .s03-col:nth-child(3),
+.slide-entering .s26-card:nth-child(3),
+.slide-entering .prop-item:nth-child(3) { animation-delay: 95ms !important; }
+
+.slide-entering .toc-bar:nth-child(4),
+.slide-entering .s03-col:nth-child(4),
+.slide-entering .prop-item:nth-child(4) { animation-delay: 120ms !important; }
+
+.slide-entering .toc-bar:nth-child(5) { animation-delay: 140ms !important; }
+.slide-entering .toc-bar:nth-child(6) { animation-delay: 160ms !important; }
+
 /* Reduced Motion (placed last so it cleanly disables every on-slide animation) */
 @media (prefers-reduced-motion: reduce) {
   *,

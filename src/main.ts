@@ -728,6 +728,8 @@ deck = new Reveal(document.getElementById('deck-root')!, {
 deck.initialize().then(() => {
   ALL_SLIDES.forEach((s, idx) => {
     s.renderStep(0, null, slideContexts[idx]);
+    // Immediately stop any background RAF loops / timers started by non-active slides
+    s.cancelAnimations?.(slideContexts[idx].slideEl);
     lastRenderedStep.set(s.number, 0);
   });
   initChapterStageSkins();
