@@ -218,7 +218,7 @@ const TOC_ITEMS = [
   { num: '02', title: 'Tìm kiếm, chèn và xóa trên B-tree', sub: 'Search(17), Insert + Split, Delete + Borrow / Merge', target: 7, range: 'Trang 07–14' },
   { num: '03', title: 'Cài đặt Python và trực quan hóa', sub: 'Lớp BTreeNode, BTree, xử lý tách/gộp & chạy thử live', target: 15, range: 'Trang 15–20' },
   { num: '04', title: 'Độ phức tạp thời gian và không gian', sub: 'Chiều cao h, thao tác, kỳ vọng trung bình, RAM/I/O & bộ nhớ', target: 21, range: 'Trang 21–26' },
-  { num: '05', title: 'Các biến thể và ứng dụng', sub: 'B+ Tree, B* Tree, InnoDB, HFS+ & bài toán XFS (2 cây B+)', target: 27, range: 'Trang 27–35', dest: 'Đích: XFS' },
+  { num: '05', title: 'Các biến thể và ứng dụng', sub: 'B+ Tree, B* Tree, InnoDB, XFS (2 cây B+) & CoW B-tree (ZFS/Btrfs)', target: 27, range: 'Trang 27–36', dest: 'Đích: XFS & ZFS' },
 ];
 
 const slide02: SlideDef = {
@@ -235,14 +235,14 @@ const slide02: SlideDef = {
     summary: 'Mục lục 5 phần chính của bài thuyết trình B-tree, hỗ trợ nhảy thẳng tới bất kỳ chương nào.',
     sections: [
       {
-        heading: 'Lộ trình 5 chương (Trang 03 → 35)',
+        heading: 'Lộ trình 5 chương (Trang 03 → 36)',
         bodyHtml:
           '<ol>' +
           '<li><strong>Bài toán và cơ sở lý thuyết (Trang 03–06):</strong> Động lực bộ nhớ ngoài, đầu vào/đầu ra, M-way Search Tree và định nghĩa B-tree.</li>' +
           '<li><strong>Tìm kiếm, chèn và xóa trên B-tree (Trang 07–14):</strong> Search(17), Insert + split dây chuyền, minh họa xóa, Borrow/Merge, thu gọn gốc và cây quyết định Delete.</li>' +
           '<li><strong>Cài đặt Python và trực quan hóa (Trang 15–20):</strong> BTreeNode, BTree, search, insert/_insert, delete/_delete, _fix_underflow và chạy thử trực tiếp bằng Python.</li>' +
           '<li><strong>Độ phức tạp thời gian và không gian (Trang 21–26):</strong> Chiều cao h, chi phí các thao tác, kỳ vọng trung bình, RAM vs I/O và bộ nhớ phụ.</li>' +
-          '<li><strong>Các biến thể và ứng dụng (Trang 27–35):</strong> B+ Tree (duyệt khoảng, copy-up), B* Tree (phân phối lại, tách 2 thành 3), InnoDB/HFS+/Berkeley DB và bài toán XFS (cntbt, bnobt).</li>' +
+          '<li><strong>Các biến thể và ứng dụng (Trang 27–36):</strong> B+ Tree (duyệt khoảng, copy-up), B* Tree (phân phối lại, tách 2 thành 3), InnoDB/HFS+/Berkeley DB, bài toán XFS (cntbt, bnobt) và Copy-on-Write B-tree (ZFS/Btrfs).</li>' +
           '</ol>',
       },
     ],
@@ -258,7 +258,7 @@ const slide02: SlideDef = {
           <div class="toc-server">${tocServerSvg()}</div>
           <div class="toc-stats">
             <div><strong>05</strong><span>Chương</span></div>
-            <div><strong>35</strong><span>Trang</span></div>
+            <div><strong>36</strong><span>Trang</span></div>
             <div><strong>Live</strong><span>Demo Python</span></div>
           </div>
         </aside>
@@ -291,7 +291,7 @@ const slide02: SlideDef = {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const target = Number(btn.dataset.targetSlide);
-        if (target >= 1 && target <= 35) ctx.goToSlide(target);
+        if (target >= 1 && target <= 36) ctx.goToSlide(target);
       });
     });
   },

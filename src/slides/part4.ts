@@ -871,12 +871,18 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
 }
 
 const s18LoopTimers = new WeakMap<HTMLElement, number>();
+const s18SumTimers = new WeakMap<HTMLElement, number[]>();
 
 function stopS18Loop(slideEl: HTMLElement): void {
   const tid = s18LoopTimers.get(slideEl);
   if (tid !== undefined) {
     window.clearTimeout(tid);
     s18LoopTimers.delete(slideEl);
+  }
+  const sumIds = s18SumTimers.get(slideEl);
+  if (sumIds) {
+    sumIds.forEach((id) => window.clearTimeout(id));
+    s18SumTimers.delete(slideEl);
   }
 }
 
@@ -1053,21 +1059,50 @@ function renderS18SummaryShowdown(
   slideEl: HTMLElement,
   scaleIdx: number,
   reducedMotion: boolean,
+  orderIdx = 1,
 ): void {
-  const scales = [
-    { label: '10⁴ (10 nghìn)', btree: 3, bst: 14, ratio: '4.7×', note: '10.000 khóa: B-tree chỉ cần 3 tầng thay vì 14 tầng BST.' },
-    { label: '10⁶ (1 triệu)', btree: 4, bst: 20, ratio: '5.0×', note: '1 triệu khóa (gấp 100×): B-tree chỉ tăng đúng +1 tầng!' },
-    { label: '10⁹ (1 tỷ)', btree: 5, bst: 30, ratio: '6.0×', note: 'Tăng N thêm 100.000× (10⁴ → 10⁹), B-tree chỉ tăng đúng +2 tầng!' },
-  ];
-  const sc = scales[Math.max(0, Math.min(2, scaleIdx))];
+  // Cancel any prior summary race/micro-sim timers cleanly
+  const prevTimers = s18SumTimers.get(slideEl);
+  if (prevTimers) {
+    prevTimers.forEach((id) => window.clearTimeout(id));
+  }
+  const timers: number[] = [];
+  s18SumTimers.set(slideEl, timers);
+  const schedule = (fn: () => void, ms: number) => {
+    timers.push(window.setTimeout(fn, ms));
+  };
 
-  slideEl.querySelector<HTMLElement>('[data-role="best-title"]')!.textContent = 'Đường đua quy mô · Số tầng nút (M = 100)';
-  slideEl.querySelector<HTMLElement>('[data-role="best-phase"]')!.textContent = `N = ${sc.label} · B-tree chỉ ${sc.btree} tầng`;
-  slideEl.querySelector<HTMLElement>('[data-role="best-cost"]')!.textContent = `≤ ${sc.btree} tầng`;
+  const scales = [
+    { label: '10⁴', fullLabel: '10⁴ (10 nghìn)', bst: 14, btByOrder: [5, 3, 2] },
+    { label: '10⁶', fullLabel: '10⁶ (1 triệu)', bst: 20, btByOrder: [7, 4, 3] },
+    { label: '10⁹', fullLabel: '10⁹ (1 tỷ)', bst: 30, btByOrder: [10, 5, 4] },
+  ];
+  const orders = [
+    { m: 10, bisect: 4, maxShift: 9 },
+    { m: 100, bisect: 7, maxShift: 99 },
+    { m: 1000, bisect: 10, maxShift: 999 },
+  ];
+  const sIdx = Math.max(0, Math.min(2, scaleIdx));
+  const oIdx = Math.max(0, Math.min(2, orderIdx));
+  const sc = scales[sIdx];
+  const ord = orders[oIdx];
+  const btSteps = sc.btByOrder[oIdx];
+  const bstSteps = sc.bst;
+  const ratio = (bstSteps / btSteps).toFixed(1);
+  const savedIo = bstSteps - btSteps;
+  const btMs = (btSteps * 0.1).toFixed(1);
+  const bstMs = (bstSteps * 0.1).toFixed(1);
+
+  slideEl.dataset.sumScale = String(sIdx);
+  slideEl.dataset.sumOrder = String(oIdx);
+
+  slideEl.querySelector<HTMLElement>('[data-role="best-title"]')!.textContent = `Đường đua truy vấn trực tiếp (M = ${ord.m})`;
+  slideEl.querySelector<HTMLElement>('[data-role="best-phase"]')!.textContent = `N = ${sc.fullLabel} · B-tree chỉ ${btSteps} tầng`;
+  slideEl.querySelector<HTMLElement>('[data-role="best-cost"]')!.textContent = `Nhanh hơn ${ratio}×`;
 
   const worstPhaseEl = slideEl.querySelector<HTMLElement>('[data-role="worst-phase"]')!;
-  slideEl.querySelector<HTMLElement>('[data-role="worst-title"]')!.textContent = 'Vì sao Xấu nhất có thêm hệ số M?';
-  worstPhaseEl.textContent = '1 nút đầy M = 100 khóa: bisect vs dịch list Python';
+  slideEl.querySelector<HTMLElement>('[data-role="worst-title"]')!.textContent = 'Mô phỏng sống 1 nút · RAM vs Đĩa';
+  worstPhaseEl.textContent = `M = ${ord.m}: bisect ${ord.bisect} bước vs dịch tới ${ord.maxShift} ô`;
   worstPhaseEl.classList.remove('is-done-ok');
   slideEl.querySelector<HTMLElement>('[data-role="worst-cost"]')!.textContent = 'O(M(h + 1))';
 
@@ -1084,86 +1119,300 @@ function renderS18SummaryShowdown(
   cancelTreeAnimations(bestTree);
   cancelTreeAnimations(worstTree);
 
-  const btreePct = Math.round((sc.btree / 30) * 100);
-  const bstPct = Math.round((sc.bst / 30) * 100);
+  const btHopsHtml = Array.from({ length: btSteps }, (_, i) => {
+    const lbl = i === 0 ? 'Gốc' : i === btSteps - 1 ? 'Lá' : `T${i + 1}`;
+    return `<span class="s18-hop s18-hop--bt" data-bt-hop="${i}">${lbl}</span>`;
+  }).join('');
+
+  const bstHopsHtml = Array.from({ length: bstSteps }, (_, i) =>
+    `<i class="s18-bst-pip" data-bst-hop="${i}" title="Nút BST #${i + 1}"></i>`,
+  ).join('');
 
   bestTree.innerHTML = `
-    <div class="s18-sum-panel">
-      <div class="s18-scale-pills">
-        <span>Chọn quy mô N:</span>
-        <button type="button" class="s18-scale-btn${scaleIdx === 0 ? ' is-on' : ''}" data-s18-scale="0">10⁴</button>
-        <button type="button" class="s18-scale-btn${scaleIdx === 1 ? ' is-on' : ''}" data-s18-scale="1">10⁶</button>
-        <button type="button" class="s18-scale-btn${scaleIdx === 2 ? ' is-on' : ''}" data-s18-scale="2">10⁹ (1 tỷ)</button>
-        <span class="s18-ratio-badge">Thấp hơn BST ${sc.ratio}</span>
+    <div class="s18-sum-panel s18-sum-panel--lab">
+      <div class="s18-ctrl-bar">
+        <div class="s18-ctrl-grp">
+          <span>N:</span>
+          ${scales.map((s, i) => `<button type="button" class="s18-scale-btn${i === sIdx ? ' is-on' : ''}" data-s18-scale="${i}">${s.label}</button>`).join('')}
+        </div>
+        <div class="s18-ctrl-grp">
+          <span>M:</span>
+          ${orders.map((o, i) => `<button type="button" class="s18-scale-btn s18-scale-btn--m${i === oIdx ? ' is-on' : ''}" data-s18-order="${i}">${o.m}</button>`).join('')}
+        </div>
+        <button type="button" class="s18-race-go" data-s18-go>▶ Đua lại</button>
       </div>
-      <div class="s18-race-list">
-        <div class="s18-race-row">
-          <span class="s18-race-lbl"><strong>Search tại gốc</strong> <code>O(1)</code></span>
-          <div class="s18-race-track"><div class="s18-race-bar s18-race-bar--ok" style="width: 6%"></div></div>
-          <span class="s18-race-val is-ok">1 nút</span>
+
+      <div class="s18-live-lanes">
+        <div class="s18-lane">
+          <div class="s18-lane-head">
+            <span><strong>Gốc</strong> <code>O(1)</code></span>
+            <span class="s18-lane-stat is-ok" data-lane-stat="root">${reducedMotion ? '1 nút · 0.1 ms' : '0/1'}</span>
+          </div>
+          <div class="s18-lane-track s18-lane-track--root">
+            <span class="s18-hop s18-hop--ok" data-root-hop="0">Gốc</span>
+            <span class="s18-finish-tag is-ok" data-finish="root">⚡ Tức thì</span>
+          </div>
         </div>
-        <div class="s18-race-row">
-          <span class="s18-race-lbl"><strong>B-tree (M = 100)</strong> <code>O(log_M N)</code></span>
-          <div class="s18-race-track"><div class="s18-race-bar s18-race-bar--bt" style="width: ${btreePct}%"></div></div>
-          <span class="s18-race-val is-bt">${sc.btree} tầng</span>
+
+        <div class="s18-lane">
+          <div class="s18-lane-head">
+            <span><strong>B-tree (M = ${ord.m})</strong> <code>O(log_M N)</code></span>
+            <span class="s18-lane-stat is-bt" data-lane-stat="bt">${reducedMotion ? `${btSteps}/${btSteps} tầng · ${btMs} ms` : `0/${btSteps} tầng`}</span>
+          </div>
+          <div class="s18-lane-track s18-lane-track--bt">
+            ${btHopsHtml}
+            <span class="s18-finish-tag is-bt" data-finish="bt">★ Về đích #1 · ${btMs} ms</span>
+          </div>
         </div>
-        <div class="s18-race-row">
-          <span class="s18-race-lbl"><strong>BST cân bằng</strong> <code>O(log₂ N)</code></span>
-          <div class="s18-race-track"><div class="s18-race-bar s18-race-bar--bst" style="width: ${bstPct}%"></div></div>
-          <span class="s18-race-val is-bst">${sc.bst} tầng</span>
+
+        <div class="s18-lane">
+          <div class="s18-lane-head">
+            <span><strong>BST cân bằng</strong> <code>O(log₂ N)</code></span>
+            <span class="s18-lane-stat is-bst" data-lane-stat="bst">${reducedMotion ? `${bstSteps}/${bstSteps} nút · ${bstMs} ms` : `0/${bstSteps} nút`}</span>
+          </div>
+          <div class="s18-lane-track s18-lane-track--bst">
+            ${bstHopsHtml}
+          </div>
         </div>
       </div>
-      <div class="s18-sum-foot s18-sum-foot--ok">${sc.note}</div>
+
+      <div class="s18-telemetry-strip">
+        <div class="s18-tel-chip is-ok"><strong>${ratio}×</strong><span>ít tầng hơn BST</span></div>
+        <div class="s18-tel-chip is-bt"><strong>−${savedIo} I/O</strong><span>đọc đĩa tiết kiệm</span></div>
+        <div class="s18-tel-chip is-warn"><strong>${btMs} ms</strong><span>vs ${bstMs} ms (SSD)</span></div>
+      </div>
     </div>
   `;
+
+  const simKeys = [4, 11, 18, 25, 32, 41, 50, 58, 66, 74, 83, 95];
+  const shiftInit = [4, 11, 18, 25, 32, 41, 50, 58, 66, 74, 83];
 
   worstTree.innerHTML = `
-    <div class="s18-sum-panel">
+    <div class="s18-sum-panel s18-sum-panel--lab">
       <div class="s18-cost-split">
-        <div class="s18-cost-row">
+        <div class="s18-sim-card">
           <div class="s18-cost-meta">
-            <strong>Search · bisect</strong>
-            <code>⌈log₂ 100⌉ = 7 bước</code>
+            <strong>1. Search · <code>bisect_left(32)</code></strong>
+            <span class="s18-sim-tag is-bt" data-sim-bisect-lbl>khoảng [0..11]</span>
           </div>
-          <div class="s18-probe-dots">
-            ${Array.from({ length: 7 }, (_, i) => `<i class="s18-pdot${reducedMotion ? '' : ' is-anim'}" style="--pi:${i}"></i>`).join('')}
-            <span class="s18-dot-tag">chỉ nhảy nhị phân · không dịch mảng</span>
+          <div class="s18-key-strip" data-sim-bisect>
+            ${simKeys.map((v, i) => `<span class="s18-kcell" data-bi="${i}">${v}</span>`).join('')}
           </div>
         </div>
 
-        <div class="s18-cost-row s18-cost-row--warn">
+        <div class="s18-sim-card s18-sim-card--warn">
           <div class="s18-cost-meta">
-            <strong>Insert / Delete · dịch list</strong>
-            <code>tới M − 1 = 99 ô × (h + 1)</code>
+            <strong>2. Insert <code>29</code> · dịch mảng <code>O(M)</code></strong>
+            <span class="s18-sim-tag is-warn" data-sim-shift-lbl>mở khe vị trí 4</span>
           </div>
-          <div class="s18-shift-strip">
-            ${['k₀', 'k₁', 'k₂', 'k₃', 'k₄', 'k₅', '…', 'k₉₈'].map(
-              (lbl, i) => `<span class="s18-scell${reducedMotion ? '' : ' is-shift'}" style="--si:${i}">${lbl}</span>`,
-            ).join('')}
-            <span class="s18-shift-arr">→ dịch đuôi O(M)</span>
+          <div class="s18-key-strip" data-sim-shift>
+            ${shiftInit.map((v, i) => `<span class="s18-kcell is-warm" data-si="${i}">${v}</span>`).join('')}
+            <span class="s18-kcell is-slot-empty" data-si="11">_</span>
           </div>
         </div>
 
-        <div class="s18-cost-row s18-cost-row--io">
+        <div class="s18-sim-card s18-sim-card--io">
           <div class="s18-cost-meta">
-            <strong>Thực tế trên đĩa (I/O)</strong>
-            <code>chỉ h + 1 ≤ 5 trang đĩa</code>
+            <strong>3. Thực tế phần cứng · RAM vs Đọc 1 trang đĩa</strong>
+            <code>M = ${ord.m}</code>
           </div>
-          <div class="s18-io-note">Mỗi nút đã nằm sẵn trong RAM sau 1 lần đọc trang → dịch <code>list</code> chỉ tốn vài nano-giây.</div>
+          <div class="s18-lat-bars">
+            <div class="s18-lat-row">
+              <span>RAM · dịch ${ord.maxShift} ô</span>
+              <div class="s18-lat-track"><div class="s18-lat-fill is-ram" data-lat="ram"></div></div>
+              <b>~${ord.m === 10 ? 18 : ord.m === 100 ? 120 : 950} ns</b>
+            </div>
+            <div class="s18-lat-row">
+              <span>SSD · đọc 1 trang</span>
+              <div class="s18-lat-track"><div class="s18-lat-fill is-ssd" data-lat="ssd"></div></div>
+              <b>100.000 ns (830×)</b>
+            </div>
+            <div class="s18-lat-row">
+              <span>HDD · đọc 1 trang</span>
+              <div class="s18-lat-track"><div class="s18-lat-fill is-hdd" data-lat="hdd"></div></div>
+              <b>5.000.000 ns (40k×)</b>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="s18-sum-foot s18-sum-foot--warn"><strong>Chốt:</strong> <code>O(M)</code> chạy trong RAM (nano-giây) · Nút thắt thật sự là <code>h + 1</code> lần đọc đĩa (Trang 24–25).</div>
+
+      <div class="s18-sum-foot s18-sum-foot--warn"><strong>Chốt:</strong> <code>O(M)</code> trong RAM gần như <strong>bằng 0</strong> so với đọc đĩa → chọn <code>M</code> lớn để ép <code>h</code> nhỏ nhất!</div>
     </div>
   `;
 
+  // Wire controls
   bestTree.querySelectorAll<HTMLButtonElement>('[data-s18-scale]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = Number(btn.dataset.s18Scale);
       soundFx.playOrderDial(3 + idx);
-      renderS18SummaryShowdown(slideEl, idx, reducedMotion);
+      renderS18SummaryShowdown(slideEl, idx, reducedMotion, oIdx);
     });
   });
+
+  bestTree.querySelectorAll<HTMLButtonElement>('[data-s18-order]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const nextO = Number(btn.dataset.s18Order);
+      soundFx.playOrderDial(5 + nextO);
+      renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, nextO);
+    });
+  });
+
+  bestTree.querySelector<HTMLButtonElement>('[data-s18-go]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    soundFx.playOrderDial(4);
+    renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, oIdx);
+  });
+
+  // Animate Left Race + Right Micro-Simulator
+  const rootHop = bestTree.querySelector<HTMLElement>('[data-root-hop="0"]');
+  const rootFinish = bestTree.querySelector<HTMLElement>('[data-finish="root"]');
+  const btFinish = bestTree.querySelector<HTMLElement>('[data-finish="bt"]');
+  const rootStat = bestTree.querySelector<HTMLElement>('[data-lane-stat="root"]');
+  const btStat = bestTree.querySelector<HTMLElement>('[data-lane-stat="bt"]');
+  const bstStat = bestTree.querySelector<HTMLElement>('[data-lane-stat="bst"]');
+  const btNodes = bestTree.querySelectorAll<HTMLElement>('[data-bt-hop]');
+  const bstPips = bestTree.querySelectorAll<HTMLElement>('[data-bst-hop]');
+
+  const bisectCells = worstTree.querySelectorAll<HTMLElement>('[data-bi]');
+  const bisectLbl = worstTree.querySelector<HTMLElement>('[data-sim-bisect-lbl]');
+  const shiftStrip = worstTree.querySelector<HTMLElement>('[data-sim-shift]');
+  const shiftLbl = worstTree.querySelector<HTMLElement>('[data-sim-shift-lbl]');
+  const latRam = worstTree.querySelector<HTMLElement>('[data-lat="ram"]');
+  const latSsd = worstTree.querySelector<HTMLElement>('[data-lat="ssd"]');
+  const latHdd = worstTree.querySelector<HTMLElement>('[data-lat="hdd"]');
+
+  const paintFinalState = () => {
+    rootHop?.classList.add('is-done');
+    rootFinish?.classList.add('is-shown');
+    if (rootStat) rootStat.textContent = '1/1 · 0.1 ms';
+    btNodes.forEach((n) => n.classList.add('is-done'));
+    btFinish?.classList.add('is-shown');
+    if (btStat) btStat.textContent = `${btSteps}/${btSteps} tầng · ${btMs} ms`;
+    bstPips.forEach((p) => p.classList.add('is-done'));
+    if (bstStat) bstStat.textContent = `${bstSteps}/${bstSteps} nút · ${bstMs} ms`;
+
+    bisectCells.forEach((c, i) => {
+      c.classList.toggle('is-dim', i !== 4);
+      c.classList.toggle('is-hit', i === 4);
+    });
+    if (bisectLbl) bisectLbl.textContent = '✓ thấy 32 sau 4 bước (0 dịch mảng)';
+
+    if (shiftStrip) {
+      const shifted = [4, 11, 18, 25, 29, 32, 41, 50, 58, 66, 74, 83];
+      shiftStrip.innerHTML = shifted
+        .map((v, i) => `<span class="s18-kcell ${i === 4 ? 'is-inserted' : i > 4 ? 'is-shifted' : 'is-warm'}">${v}</span>`)
+        .join('');
+    }
+    if (shiftLbl) shiftLbl.textContent = '✓ đã dịch 7 ô sang phải → chèn 29';
+    if (latRam) latRam.style.width = '3%';
+    if (latSsd) latSsd.style.width = '38%';
+    if (latHdd) latHdd.style.width = '100%';
+  };
+
+  if (reducedMotion) {
+    paintFinalState();
+    return;
+  }
+
+  // Left Race: hop-by-hop clock (115ms per hop)
+  const hopMs = 115;
+  schedule(() => {
+    rootHop?.classList.add('is-done');
+    rootFinish?.classList.add('is-shown');
+    if (rootStat) rootStat.textContent = '1/1 · 0.1 ms';
+  }, 120);
+
+  for (let i = 0; i < btSteps; i++) {
+    schedule(() => {
+      if (i > 0) btNodes[i - 1]?.classList.replace('is-now', 'is-done');
+      btNodes[i]?.classList.add('is-now');
+      if (btStat) btStat.textContent = `${i + 1}/${btSteps} tầng · ${((i + 1) * 0.1).toFixed(1)} ms`;
+      if (i === btSteps - 1) {
+        schedule(() => {
+          btNodes[i]?.classList.replace('is-now', 'is-done');
+          btFinish?.classList.add('is-shown');
+          soundFx.playSparkleChime();
+        }, 90);
+      }
+    }, 160 + i * hopMs);
+  }
+
+  for (let i = 0; i < bstSteps; i++) {
+    schedule(() => {
+      if (i > 0) bstPips[i - 1]?.classList.replace('is-now', 'is-done');
+      bstPips[i]?.classList.add('is-now');
+      if (bstStat) bstStat.textContent = `${i + 1}/${bstSteps} nút · ${((i + 1) * 0.1).toFixed(1)} ms`;
+      if (i === bstSteps - 1) {
+        schedule(() => bstPips[i]?.classList.replace('is-now', 'is-done'), 90);
+      }
+    }, 160 + i * hopMs);
+  }
+
+  // Right Panel Stage 1: Binary search halving animation for 32 (index 4)
+  const bisectSteps: Array<{ lo: number; hi: number; mid: number; text: string; hit?: boolean }> = [
+    { lo: 0, hi: 11, mid: 5, text: 'Bước 1: mid = 5 (41 > 32) → bỏ nửa phải' },
+    { lo: 0, hi: 4, mid: 2, text: 'Bước 2: mid = 2 (18 < 32) → bỏ nửa trái' },
+    { lo: 3, hi: 4, mid: 3, text: 'Bước 3: mid = 3 (25 < 32) → sang phải' },
+    { lo: 4, hi: 4, mid: 4, text: '✓ Bước 4: khớp 32 · 0 lần dịch mảng!', hit: true },
+  ];
+  bisectSteps.forEach((st, idx) => {
+    schedule(() => {
+      bisectCells.forEach((c, ci) => {
+        c.classList.toggle('is-dim', ci < st.lo || ci > st.hi);
+        c.classList.toggle('is-mid', !st.hit && ci === st.mid);
+        c.classList.toggle('is-hit', Boolean(st.hit && ci === st.mid));
+      });
+      if (bisectLbl) bisectLbl.textContent = st.text;
+    }, 220 + idx * 420);
+  });
+
+  // Right Panel Stage 2: Domino array shift right for inserting 29 at index 4
+  schedule(() => {
+    const arr: Array<number | null> = [4, 11, 18, 25, 32, 41, 50, 58, 66, 74, 83, null];
+    const renderShift = (movingIdx: number, inserted = false) => {
+      if (!shiftStrip) return;
+      shiftStrip.innerHTML = arr
+        .map((v, i) => {
+          if (v === null) return `<span class="s18-kcell is-slot-empty">_</span>`;
+          const cls = inserted && i === 4
+            ? 'is-inserted'
+            : i === movingIdx
+              ? 'is-shifting-now'
+              : i > 4 && arr[4] === null && i > movingIdx
+                ? 'is-shifted'
+                : inserted && i > 4
+                  ? 'is-shifted'
+                  : 'is-warm';
+          return `<span class="s18-kcell ${cls}">${v}</span>`;
+        })
+        .join('');
+    };
+
+    for (let k = 10; k >= 4; k--) {
+      const stepIdx = 10 - k;
+      schedule(() => {
+        arr[k + 1] = arr[k];
+        arr[k] = null;
+        renderShift(k + 1);
+        if (shiftLbl) shiftLbl.textContent = `đẩy ${arr[k + 1]} sang phải (${stepIdx + 1}/7 ô)...`;
+      }, stepIdx * 135);
+    }
+
+    schedule(() => {
+      arr[4] = 29;
+      renderShift(-1, true);
+      if (shiftLbl) shiftLbl.textContent = '✓ đã dịch 7 ô sang phải → chèn 29!';
+    }, 7 * 135 + 140);
+  }, 650);
+
+  // Right Panel Stage 3: Hardware latency bar reveal
+  schedule(() => {
+    if (latRam) latRam.style.width = '3%';
+    if (latSsd) latSsd.style.width = '38%';
+    if (latHdd) latHdd.style.width = '100%';
+  }, 380);
 }
 
 function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion: boolean): void {
@@ -1178,7 +1427,9 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
     slideEl.querySelectorAll<HTMLElement>('.complexity-table tbody tr').forEach((tr) => {
       tr.classList.remove('is-active-row');
     });
-    renderS18SummaryShowdown(slideEl, 2, reducedMotion);
+    const curS = Number(slideEl.dataset.sumScale ?? '2');
+    const curO = Number(slideEl.dataset.sumOrder ?? '1');
+    renderS18SummaryShowdown(slideEl, curS, reducedMotion, curO);
     return;
   }
 

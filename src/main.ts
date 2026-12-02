@@ -373,6 +373,20 @@ function playSemanticStepSound(
         return;
       }
       break;
+    case 36: // Copy-on-Write B-tree (ZFS / Btrfs)
+      if (step === 1) {
+        soundFx.playBStarSplit2to3();
+        return;
+      }
+      if (step === 2) {
+        soundFx.playSparkleChime();
+        return;
+      }
+      if (step === 3) {
+        soundFx.playRootCollapse();
+        return;
+      }
+      break;
     default:
       break;
   }

@@ -1,6 +1,7 @@
 import type { SlideDef, TreeSceneSpec } from '../types';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
 import { xfsBlockRowHtml } from '../svg/illustrations';
+import { soundFx } from '../soundEffects';
 
 const XFS_REFS = [
   { label: 'Linux Kernel · XFS Filesystem Structure (PDF)', url: 'https://www.kernel.org/pub/linux/utils/fs/xfs/docs/xfs_filesystem_structure.pdf' },
@@ -1248,6 +1249,72 @@ function s26BdbSvg(active: boolean): string {
   </svg>`;
 }
 
+const s26SpotlightTimers = new WeakMap<HTMLElement, number[]>();
+
+function stopS26Timers(slideEl: HTMLElement): void {
+  const tids = s26SpotlightTimers.get(slideEl);
+  if (tids) {
+    tids.forEach((id) => window.clearTimeout(id));
+    s26SpotlightTimers.delete(slideEl);
+  }
+}
+
+interface S26AppDetail {
+  id: number;
+  query: string;
+  specs: Array<{ k: string; v: string }>;
+  phases: Array<{ step: string; detail: string }>;
+  takeaway: string;
+}
+
+const S26_DETAILS: Record<number, S26AppDetail> = {
+  1: {
+    id: 1,
+    query: 'WHERE id BETWEEN 20 AND 40',
+    specs: [
+      { k: 'Trang đĩa', v: '16 KB · ~1.200 khóa/nút' },
+      { k: 'Lưu trữ', v: 'Clustered B+ (lá giữ nguyên dòng)' },
+      { k: 'Độ sâu 10⁷ dòng', v: 'Chỉ 3–4 tầng · 0 Full Scan' },
+    ],
+    phases: [
+      { step: '1. Tra gốc Root Page', detail: 'bisect khóa 20 tại nút gốc 16 KB → rẽ nhánh giữa.' },
+      { step: '2. Hạ xuống Leaf Page', detail: 'Chạm đúng trang lá chứa bản ghi id = 20 trong RAM Buffer Pool.' },
+      { step: '3. Lướt con trỏ ngang lá', detail: 'Đi theo liên kết next_page đọc liền 20 → 40 rồi dừng tức thì!' },
+    ],
+    takeaway: 'Hash Index bó tay với BETWEEN / ORDER BY — chỉ B+ Tree vừa tìm điểm khởi đầu O(log N) vừa quét khoảng tuần tự cực nhanh.',
+  },
+  2: {
+    id: 2,
+    query: 'lookup("/docs/report.pdf")',
+    specs: [
+      { k: 'Catalog Node', v: '4 KB – 8 KB trên ổ đĩa' },
+      { k: 'Khóa chỉ mục', v: 'Khóa kép (parentID, filename)' },
+      { k: 'Cây song hành', v: 'Extents Overflow B-tree' },
+    ],
+    phases: [
+      { step: '1. Chuẩn hóa khóa kép', detail: 'Ghép ID thư mục /docs (CNID = 42) với tên "report.pdf".' },
+      { step: '2. Đi 2 mức Catalog B-tree', detail: 'So sánh thứ tự từ điển, bỏ qua hàng chục nghìn tệp khác.' },
+      { step: '3. Trả Extent Descriptor', detail: 'Trỏ thẳng tới block vật lý đầu tiên của report.pdf trên đĩa.' },
+    ],
+    takeaway: 'Thư mục 100.000 tệp tra cứu chỉ tốn ~3 lần đọc node thay vì quét tuyến tính O(N) từng mục danh bạ.',
+  },
+  3: {
+    id: 3,
+    query: 'cursor.scan(101..103)',
+    specs: [
+      { k: 'Kiến trúc', v: 'Thư viện nhúng · 0 server trung gian' },
+      { k: 'Duyệt thứ tự', v: 'Cursor Scan O(log N + k)' },
+      { k: 'Tin cậy', v: 'ACID Transaction & Page Lock' },
+    ],
+    phases: [
+      { step: '1. Định vị cursor.seek(101)', detail: 'Tìm đúng cặp (101, val) bằng đường đi O(log N) từ gốc.' },
+      { step: '2. Đọc tuần tự 101 → 102', detail: 'Dịch con trỏ sang ô kế tiếp ngay trong cùng trang lá RAM.' },
+      { step: '3. Hoàn tất dải 103', detail: 'Trả đủ 3 cặp khóa-giá trị đúng thứ tự mà không cần sort lại.' },
+    ],
+    takeaway: 'Giữ khóa có thứ tự tự nhiên giúp hỗ trợ đồng thời Point Lookup, Prefix Search và Range Cursor trên cùng 1 cấu trúc.',
+  },
+};
+
 const slide26: SlideDef = {
   number: 27,
   title: 'Ba ứng dụng của các khóa có thứ tự',
@@ -1272,45 +1339,95 @@ const slide26: SlideDef = {
     ],
   },
   mount(ctx) {
+    const buildDetailHtml = (id: number) => {
+      const d = S26_DETAILS[id];
+      return `
+        <div class="s26-detail-pane" data-detail-pane="${id}">
+          <div class="s26-detail-head">
+            <span class="s26-detail-badge">MỔ XẺ KIẾN TRÚC THỰC TẾ</span>
+            <div class="s26-detail-acts">
+              <button type="button" class="s26-mini-btn" data-s26-replay="${id}">↺ Chạy lại</button>
+              <button type="button" class="s26-mini-btn s26-mini-btn--close" data-s26-close="${id}">✕ Thu gọn</button>
+            </div>
+          </div>
+          <div class="s26-spec-grid">
+            ${d.specs.map((sp, i) => `<div class="s26-spec-chip" style="--si:${i}"><span>${sp.k}</span><strong>${sp.v}</strong></div>`).join('')}
+          </div>
+          <div class="s26-trace-list" data-trace-list="${id}">
+            ${d.phases
+              .map(
+                (ph, i) => `
+              <div class="s26-trace-step" data-phase="${i}">
+                <span class="s26-trace-dot">${i + 1}</span>
+                <div>
+                  <strong>${ph.step}</strong>
+                  <p>${ph.detail}</p>
+                </div>
+              </div>`,
+              )
+              .join('')}
+          </div>
+          <div class="s26-takeaway"><strong>Điểm mấu chốt:</strong> ${d.takeaway}</div>
+        </div>
+      `;
+    };
+
     ctx.slideEl.innerHTML = `
       <div class="slide-frame s26-canva-frame">
         <header class="s26-canva-head">
-          <h1 class="s26-canva-title">Ứng dụng cơ bản của <span>B-tree</span></h1>
-          <p class="s26-canva-sub">B-tree và các biến thể giúp tra cứu dữ liệu có thứ tự trên bộ nhớ ngoài.</p>
+          <div class="s26-head-row">
+            <div>
+              <h1 class="s26-canva-title">Ứng dụng cơ bản của <span>B-tree</span></h1>
+              <p class="s26-canva-sub">B-tree và các biến thể giúp tra cứu dữ liệu có thứ tự trên bộ nhớ ngoài.</p>
+            </div>
+            <span class="s26-click-hint">Nhấn vào từng ô để mở rộng &amp; chạy mô phỏng chi tiết</span>
+          </div>
         </header>
 
-        <div class="s26-canva-cards">
-          <article class="s26-card" data-app="1">
+        <div class="s26-canva-cards" data-role="cards-grid">
+          <article class="s26-card" data-app="1" tabindex="0">
             <div class="s26-card__band"><span class="s26-num">01</span><h3>Cơ sở dữ liệu</h3><span class="s26-var-tag">B+ Tree</span></div>
             <div class="s26-card__body">
-              <div class="s26-impl">MySQL • InnoDB</div>
-              <div class="s26-illus-box" data-role="illus-1"></div>
-              <p>Lập chỉ mục để tìm bản ghi theo khóa và lọc theo khoảng, thay vì quét toàn bộ bảng.</p>
-              <button type="button" class="s26-qbtn" data-qapp="1">▶ <code>WHERE id BETWEEN 20 AND 40</code></button>
-              <div class="s26-qout" data-qout="1">Nhấn để chạy thử truy vấn khoảng</div>
+              <div class="s26-card__main">
+                <div class="s26-impl">MySQL • InnoDB</div>
+                <div class="s26-illus-box" data-role="illus-1"></div>
+                <p class="s26-summary-p">Lập chỉ mục để tìm bản ghi theo khóa và lọc theo khoảng, thay vì quét toàn bộ bảng.</p>
+                <button type="button" class="s26-qbtn" data-qapp="1">▶ <code>WHERE id BETWEEN 20 AND 40</code></button>
+                <div class="s26-qout" data-qout="1">Nhấn để mở rộng &amp; chạy truy vấn khoảng</div>
+              </div>
+              ${buildDetailHtml(1)}
             </div>
+            <div class="s26-collapsed-cue"><span>Nhấn để xem chi tiết →</span></div>
           </article>
 
-          <article class="s26-card" data-app="2">
+          <article class="s26-card" data-app="2" tabindex="0">
             <div class="s26-card__band"><span class="s26-num">02</span><h3>Hệ thống tệp</h3><span class="s26-var-tag">Catalog B-tree</span></div>
             <div class="s26-card__body">
-              <div class="s26-impl">HFS+ • Catalog B-tree</div>
-              <div class="s26-illus-box" data-role="illus-2"></div>
-              <p>Quản lý thông tin tệp và thư mục. Tra cứu tên tệp mà không cần duyệt lần lượt mọi mục.</p>
-              <button type="button" class="s26-qbtn" data-qapp="2">▶ <code>lookup("/docs/report.pdf")</code></button>
-              <div class="s26-qout" data-qout="2">Nhấn để tra cứu tệp trong Catalog</div>
+              <div class="s26-card__main">
+                <div class="s26-impl">HFS+ • Catalog B-tree</div>
+                <div class="s26-illus-box" data-role="illus-2"></div>
+                <p class="s26-summary-p">Quản lý thông tin tệp và thư mục. Tra cứu tên tệp mà không cần duyệt lần lượt mọi mục.</p>
+                <button type="button" class="s26-qbtn" data-qapp="2">▶ <code>lookup("/docs/report.pdf")</code></button>
+                <div class="s26-qout" data-qout="2">Nhấn để mở rộng &amp; tra cứu Catalog</div>
+              </div>
+              ${buildDetailHtml(2)}
             </div>
+            <div class="s26-collapsed-cue"><span>Nhấn để xem chi tiết →</span></div>
           </article>
 
-          <article class="s26-card" data-app="3">
+          <article class="s26-card" data-app="3" tabindex="0">
             <div class="s26-card__band"><span class="s26-num">03</span><h3>Kho khóa–giá trị</h3><span class="s26-var-tag">B-tree / B+</span></div>
             <div class="s26-card__body">
-              <div class="s26-impl">Berkeley DB • Btree</div>
-              <div class="s26-illus-box" data-role="illus-3"></div>
-              <p>Lưu các cặp khóa–giá trị theo thứ tự. Hỗ trợ tìm một khóa và duyệt các khóa liên tiếp.</p>
-              <button type="button" class="s26-qbtn" data-qapp="3">▶ <code>cursor.scan(101..103)</code></button>
-              <div class="s26-qout" data-qout="3">Nhấn để quét con trỏ tuần tự</div>
+              <div class="s26-card__main">
+                <div class="s26-impl">Berkeley DB • Btree</div>
+                <div class="s26-illus-box" data-role="illus-3"></div>
+                <p class="s26-summary-p">Lưu các cặp khóa–giá trị theo thứ tự. Hỗ trợ tìm một khóa và duyệt các khóa liên tiếp.</p>
+                <button type="button" class="s26-qbtn" data-qapp="3">▶ <code>cursor.scan(101..103)</code></button>
+                <div class="s26-qout" data-qout="3">Nhấn để mở rộng &amp; quét con trỏ</div>
+              </div>
+              ${buildDetailHtml(3)}
             </div>
+            <div class="s26-collapsed-cue"><span>Nhấn để xem chi tiết →</span></div>
           </article>
         </div>
 
@@ -1326,38 +1443,135 @@ const slide26: SlideDef = {
       2: 'Đi 2 mức theo (parentID, filename) → trỏ thẳng extent của report.pdf.',
       3: 'Tìm khóa 101 trong O(log N) rồi dịch con trỏ đọc liền 101 → 102 → 103.',
     };
-    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-qapp]').forEach((btn) => {
+
+    const grid = ctx.slideEl.querySelector<HTMLElement>('[data-role="cards-grid"]')!;
+    const cards = Array.from(ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card'));
+
+    const playTraceFor = (id: number) => {
+      stopS26Timers(ctx.slideEl);
+      const timers: number[] = [];
+      s26SpotlightTimers.set(ctx.slideEl, timers);
+
+      const box = ctx.slideEl.querySelector<HTMLElement>(`[data-role="illus-${id}"]`)!;
+      box.innerHTML = id === 1 ? s26InnoDbSvg(true) : id === 2 ? s26HfsSvg(true) : s26BdbSvg(true);
+
+      const out = ctx.slideEl.querySelector<HTMLElement>(`[data-qout="${id}"]`)!;
+      out.textContent = qMsgs[id];
+      out.classList.add('is-hit');
+
+      const steps = Array.from(ctx.slideEl.querySelectorAll<HTMLElement>(`[data-trace-list="${id}"] .s26-trace-step`));
+      steps.forEach((st) => st.classList.remove('is-now', 'is-done'));
+
+      if (ctx.getReducedMotion()) {
+        steps.forEach((st) => st.classList.add('is-done'));
+        return;
+      }
+
+      if (id === 1) soundFx.playRangeScan(3);
+      else if (id === 2) soundFx.playDiskSeek();
+      else soundFx.playBisectProbe(1);
+
+      steps.forEach((st, idx) => {
+        timers.push(
+          window.setTimeout(() => {
+            if (idx > 0) {
+              steps[idx - 1].classList.remove('is-now');
+              steps[idx - 1].classList.add('is-done');
+            }
+            st.classList.add('is-now');
+            if (idx === steps.length - 1) {
+              timers.push(
+                window.setTimeout(() => {
+                  st.classList.remove('is-now');
+                  st.classList.add('is-done');
+                }, 620),
+              );
+            }
+          }, 120 + idx * 540),
+        );
+      });
+    };
+
+    const collapseAll = () => {
+      stopS26Timers(ctx.slideEl);
+      grid.classList.remove('has-expanded');
+      ctx.slideEl.dataset.expandedApp = '';
+      cards.forEach((c) => {
+        c.classList.remove('is-expanded', 'is-collapsed');
+      });
+    };
+
+    const expandCard = (id: number) => {
+      grid.classList.add('has-expanded');
+      ctx.slideEl.dataset.expandedApp = String(id);
+      cards.forEach((c) => {
+        const cid = Number(c.dataset.app);
+        const isTarget = cid === id;
+        c.classList.remove('is-dim');
+        c.classList.toggle('is-expanded', isTarget);
+        c.classList.toggle('is-collapsed', !isTarget);
+        c.classList.toggle('is-lit-card', isTarget);
+      });
+      playTraceFor(id);
+    };
+
+    cards.forEach((card) => {
+      const id = Number(card.dataset.app);
+      card.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-s26-close]') || target.closest('[data-s26-replay]')) return;
+        e.stopPropagation();
+        if (ctx.slideEl.dataset.expandedApp === String(id)) {
+          // Clicking query button while already expanded replays animation; clicking header collapses
+          if (target.closest('[data-qapp]')) {
+            playTraceFor(id);
+          } else if (target.closest('.s26-card__band')) {
+            soundFx.playOrderDial(2);
+            collapseAll();
+          }
+          return;
+        }
+        expandCard(id);
+      });
+    });
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s26-close]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const id = Number(btn.dataset.qapp);
-        const out = ctx.slideEl.querySelector<HTMLElement>(`[data-qout="${id}"]`)!;
-        out.textContent = qMsgs[id];
-        out.classList.add('is-hit');
-        const box = ctx.slideEl.querySelector<HTMLElement>(`[data-role="illus-${id}"]`)!;
-        box.innerHTML = id === 1 ? s26InnoDbSvg(true) : id === 2 ? s26HfsSvg(true) : s26BdbSvg(true);
-        ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card').forEach((c) => {
-          const cid = Number(c.dataset.app);
-          if (cid === id) {
-            c.classList.remove('is-dim');
-            c.classList.add('is-lit-card');
-          }
-        });
+        soundFx.playOrderDial(2);
+        collapseAll();
+      });
+    });
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s26-replay]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playTraceFor(Number(btn.dataset.s26Replay));
       });
     });
   },
   renderStep(step, _prev, ctx) {
+    stopS26Timers(ctx.slideEl);
+    const grid = ctx.slideEl.querySelector<HTMLElement>('[data-role="cards-grid"]')!;
     const cards = ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card');
     const q = ctx.slideEl.querySelector<HTMLElement>('[data-role="q-xfs"]')!;
+    grid.classList.remove('has-expanded');
+    ctx.slideEl.dataset.expandedApp = '';
+
     ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-1"]')!.innerHTML = s26InnoDbSvg(step >= 1);
     ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-2"]')!.innerHTML = s26HfsSvg(step >= 2);
     ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-3"]')!.innerHTML = s26BdbSvg(step >= 3);
 
     cards.forEach((c) => {
       const idx = Number(c.dataset.app);
+      c.classList.remove('is-expanded', 'is-collapsed');
       c.classList.toggle('is-dim', step < idx);
       c.classList.toggle('is-lit-card', step === idx);
     });
     q.classList.toggle('is-visible', step >= 3);
+  },
+  cancelAnimations(slideEl) {
+    stopS26Timers(slideEl);
   },
 };
 
@@ -2107,4 +2321,365 @@ function buildS29DualLeafSvg(step: number, reducedMotion: boolean): string {
   </svg>`;
 }
 
-export const PART5_SLIDES: SlideDef[] = [slide22, slide23, slide24, slide25, slide26, slide27, slide28, slide29];
+// ============================================================================
+// SLIDE 30 (Deck #36) — Copy-on-Write B-tree (ZFS / Btrfs): Path Copying & Snapshot O(1)
+// ============================================================================
+function buildS36CowSvg(step: number, reducedMotion: boolean): string {
+  const showV2 = step >= 1;
+  const isSnapshot = step === 2;
+  const isCrash = step === 3;
+
+  const v1Op = step === 0 || isSnapshot || isCrash ? 1 : 0.45;
+  const v2Op = !showV2 ? 0 : isCrash ? 0.36 : 1;
+  const flowCls = reducedMotion ? '' : 's36-flow';
+
+  return `
+  <svg class="s36-svg" viewBox="0 0 700 412" role="img" aria-label="Minh họa Copy-on-Write B-tree Path Copying và Snapshot O(1)">
+    <defs>
+      <marker id="s36-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
+      </marker>
+      <marker id="s36-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
+      </marker>
+      <marker id="s36-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
+      </marker>
+      <marker id="s36-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
+      </marker>
+    </defs>
+
+    <!-- SUPERBLOCK BAR -->
+    <rect x="20" y="10" width="660" height="44" rx="6" fill="#0F1D3A" stroke="#004AAD" stroke-width="1.8"/>
+    <text x="38" y="36" fill="#93C5FD" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">SUPERBLOCK</text>
+
+    <!-- Active pointer chip inside Superblock -->
+    ${
+      isCrash
+        ? `
+      <rect x="148" y="19" width="236" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
+      <text x="266" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">✓ AN TOÀN: vẫn trỏ Root v1</text>
+      <rect x="404" y="19" width="258" height="26" rx="4" fill="rgba(220,38,38,0.22)" stroke="#F87171" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="533" y="36" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">⚡ Mất điện: bỏ qua v2 chưa commit</text>
+    `
+        : isSnapshot
+          ? `
+      <rect x="148" y="19" width="218" height="26" rx="4" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.3"/>
+      <text x="257" y="36" text-anchor="middle" fill="#DBEAFE" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">SNAPSHOT O(1) → Root v1</text>
+      <rect x="388" y="19" width="274" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
+      <text x="525" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">LIVE ACTIVE → Root v2 (Atomic)</text>
+    `
+          : showV2
+            ? `
+      <rect x="148" y="19" width="184" height="26" rx="4" fill="rgba(148,163,184,0.18)" stroke="#64748B" stroke-width="1.2"/>
+      <text x="240" y="36" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Root v1 (bất biến)</text>
+      <rect x="356" y="19" width="306" height="26" rx="4" fill="#15803D" stroke="#4ADE80" stroke-width="1.4"/>
+      <text x="509" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">PATH COPYING: cấp mới 3 nút → Root v2</text>
+    `
+            : `
+      <rect x="148" y="19" width="248" height="26" rx="4" fill="#2563EB" stroke="#93C5FD" stroke-width="1.4"/>
+      <text x="272" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">ACTIVE POINTER → Root v1</text>
+      <text x="416" y="36" fill="#CBD5E1" font-size="11.5" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Trạng thái ổn định trước khi sửa khóa 42 → 45</text>
+    `
+    }
+
+    <!-- Superblock down pointers -->
+    <path d="M 244 54 L 244 82" fill="none" stroke="${isCrash ? '#16A34A' : '#2563EB'}" stroke-width="2.4" marker-end="${isCrash ? 'url(#s36-arr-g)' : 'url(#s36-arr-b)'}" opacity="${v1Op}"/>
+    ${
+      showV2
+        ? `<path d="M 484 54 L 484 82" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.5" ${isCrash ? 'stroke-dasharray="5 4"' : ''} class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${isCrash ? 0.65 : 1}"/>`
+        : ''
+    }
+
+    <!-- LEVEL 0: ROOT v1 & ROOT v2 -->
+    <g opacity="${v1Op}">
+      <rect x="172" y="88" width="144" height="44" rx="6" fill="#DBEAFE" stroke="#004AAD" stroke-width="2.2"/>
+      <text x="244" y="106" text-anchor="middle" fill="#1E40AF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT v1 · #01</text>
+      <text x="244" y="124" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">30 | 60</text>
+    </g>
+
+    ${
+      showV2
+        ? `
+      <g opacity="${v2Op}">
+        <rect x="412" y="88" width="144" height="44" rx="6" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="6 4"' : ''}/>
+        <text x="484" y="106" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT v2 · MỚI</text>
+        <text x="484" y="124" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">30 | 60</text>
+      </g>
+    `
+        : ''
+    }
+
+    <!-- EDGES: LEVEL 0 -> LEVEL 1 -->
+    <!-- v1 edges -->
+    <path d="M 196 132 L 106 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+    <path d="M 244 132 L 266 196" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+    <path d="M 294 132 C 380 156, 520 166, 594 196" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+
+    <!-- v2 edges (Path Copy + Structural Sharing!) -->
+    ${
+      showV2
+        ? `
+      <path d="M 432 132 C 310 156, 178 164, 122 196" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
+      <path d="M 476 132 L 434 196" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.6" class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${v2Op}"/>
+      <path d="M 526 132 L 602 196" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
+    `
+        : ''
+    }
+
+    <!-- LEVEL 1: INTERNAL NODES -->
+    <!-- Shared Left Subtree -->
+    <g>
+      <rect x="42" y="200" width="128" height="44" rx="6" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
+      <text x="106" y="217" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG v1+v2' : 'NHÁNH TRÁI · #02'}</text>
+      <text x="106" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">10 | 20</text>
+    </g>
+
+    <!-- Old Middle Node v1 -->
+    <g opacity="${v1Op}">
+      <rect x="206" y="200" width="120" height="44" rx="6" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
+      <text x="266" y="217" text-anchor="middle" fill="#1E40AF" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">NÚT GIỮA v1</text>
+      <text x="266" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">42</text>
+    </g>
+
+    <!-- New Middle Node v2 -->
+    ${
+      showV2
+        ? `
+      <g opacity="${v2Op}">
+        <rect x="366" y="200" width="124" height="44" rx="6" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="5 4"' : ''}/>
+        <text x="428" y="217" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">NÚT GIỮA v2 · MỚI</text>
+        <text x="428" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">45</text>
+      </g>
+    `
+        : ''
+    }
+
+    <!-- Shared Right Subtree -->
+    <g>
+      <rect x="534" y="200" width="132" height="44" rx="6" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="2.1"/>
+      <text x="600" y="217" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#475569'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG v1+v2' : 'NHÁNH PHẢI · #04'}</text>
+      <text x="600" y="235" text-anchor="middle" fill="#0F1D3A" font-size="15" font-weight="800" font-family="'IBM Plex Mono', monospace">75 | 90</text>
+    </g>
+
+    <!-- EDGES: LEVEL 1 -> LEVEL 2 (LEAVES) -->
+    <!-- Left subtree leaves (shared) -->
+    <path d="M 80 244 L 64 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
+    <path d="M 132 244 L 154 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
+
+    <!-- Middle v1 leaves -->
+    <path d="M 244 244 L 246 310" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+    <path d="M 294 244 C 350 272, 434 282, 474 310" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#s36-arr-b)" opacity="${v1Op}"/>
+
+    <!-- Middle v2 leaves -->
+    ${
+      showV2
+        ? `
+      <path d="M 404 244 L 368 310" fill="none" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.6" class="${isCrash ? '' : flowCls}" marker-end="${isCrash ? 'url(#s36-arr-r)' : 'url(#s36-arr-g)'}" opacity="${v2Op}"/>
+      <path d="M 454 244 L 484 310" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-dasharray="5 4" class="${flowCls}" marker-end="url(#s36-arr-p)" opacity="${v2Op}"/>
+    `
+        : ''
+    }
+
+    <!-- Right subtree leaf (shared) -->
+    <path d="M 600 244 L 600 310" fill="none" stroke="${showV2 && !isCrash ? '#7C3AED' : '#2563EB'}" stroke-width="1.8" marker-end="${showV2 && !isCrash ? 'url(#s36-arr-p)' : 'url(#s36-arr-b)'}"/>
+
+    <!-- LEVEL 2: LEAVES -->
+    <g>
+      <rect x="20" y="314" width="88" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="64" y="341" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">05 | 10</text>
+    </g>
+    <g>
+      <rect x="116" y="314" width="88" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="160" y="341" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">15 | 20</text>
+    </g>
+
+    <!-- Old Leaf v1 [35 | 42] -->
+    <g opacity="${v1Op}">
+      <rect x="212" y="314" width="96" height="44" rx="5" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
+      <text x="260" y="331" text-anchor="middle" fill="#1E40AF" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">LÁ CŨ (v1)</text>
+      <text x="260" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 42</text>
+    </g>
+
+    <!-- New Leaf v2 [35 | 45] -->
+    ${
+      showV2
+        ? `
+      <g opacity="${v2Op}">
+        <rect x="318" y="314" width="102" height="44" rx="5" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="2.4" ${isCrash ? 'stroke-dasharray="5 4"' : ''}/>
+        <text x="369" y="331" text-anchor="middle" fill="${isCrash ? '#B91C1C' : '#15803D'}" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">LÁ MỚI (42→45)</text>
+        <text x="369" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">35 | 45</text>
+      </g>
+    `
+        : ''
+    }
+
+    <!-- Shared Leaf [50 | 55] -->
+    <g>
+      <rect x="434" y="314" width="98" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="483" y="331" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG' : 'LÁ #08'}</text>
+      <text x="483" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">50 | 55</text>
+    </g>
+
+    <!-- Shared Right Leaf [70 | 85 | 90] -->
+    <g>
+      <rect x="546" y="314" width="130" height="44" rx="5" fill="${showV2 && !isCrash ? '#F5F3FF' : '#FFFFFF'}" stroke="${showV2 && !isCrash ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
+      <text x="611" y="331" text-anchor="middle" fill="${showV2 && !isCrash ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showV2 && !isCrash ? 'DÙNG CHUNG' : 'LÁ PHẢI'}</text>
+      <text x="611" y="348" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">70 | 85 | 90</text>
+    </g>
+
+    <!-- Crash Banner Overlay -->
+    ${
+      isCrash
+        ? `
+      <rect x="20" y="370" width="660" height="32" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6"/>
+      <text x="350" y="390" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">⚡ Mất điện trước khi lật Superblock → 3 nút v2 bị bỏ qua · Cây v1 nguyên vẹn 100%, không cần fsck!</text>
+    `
+        : `
+      <rect x="20" y="370" width="660" height="32" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3"/>
+      <text x="350" y="390" text-anchor="middle" fill="#1E3A8A" font-size="11.8" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+        ${
+          step === 0
+            ? 'Sửa khóa 42 → 45: B-tree truyền thống ghi đè trực tiếp lá [35|42] → rủi ro hỏng cây nếu mất điện.'
+            : isSnapshot
+              ? 'Snapshot v1 & cây Live v2 dùng chung 6/9 nút (67% chia sẻ) — trên thực tế với 10⁹ khóa chia sẻ > 99,999%!'
+              : 'Path Copying: chỉ ghi mới đúng h + 1 = 3 trang đĩa (Lá → Cha → Root v2) · Toàn bộ nhánh khác giữ nguyên!'
+        }
+      </text>
+    `
+    }
+  </svg>`;
+}
+
+const slide30: SlideDef = {
+  number: 36,
+  title: 'Copy-on-Write B-tree trong ZFS & Btrfs',
+  chapter: '5. Các biến thể và ứng dụng',
+  theme: 'white',
+  stepCount: 3,
+  leadIn:
+    '“Nếu XFS dùng hai cây B+ cập nhật tại chỗ để cấp phát vùng trống, thì ZFS và Btrfs đi xa hơn: tuyệt đối không ghi đè bất kỳ nút B-tree nào để tạo Snapshot 10 TB trong O(1) và bất tử trước sự cố mất điện.”',
+  fullScript:
+    'Trong B-tree truyền thống, khi cập nhật hoặc tách nút ta ghi đè trực tiếp lên trang đĩa cũ — nếu mất điện giữa chừng cây có thể hỏng cấu trúc, còn muốn sao lưu Snapshot 10 TB sẽ tốn O(N). ZFS, Btrfs và LMDB áp dụng kỹ thuật Copy-on-Write Path Copying: mỗi khi sửa một lá ở độ sâu h, hệ thống chỉ cấp phát mới đúng h + 1 nút dọc đường đi lên gốc mới Root v2, trong khi toàn bộ các cây con không thay đổi được chia sẻ con trỏ trực tiếp với Root v1. Nhờ đó, tạo Snapshot chỉ tốn O(1) bằng cách giữ lại con trỏ Root v1, và sự cố mất điện trước khi lật Superblock nguyên tử hoàn toàn không làm hỏng dữ liệu cũ. Trade-off đánh đổi là hiệu ứng Wandering Tree (khuếch đại ghi h + 1 trang), nhưng nhờ B-tree có bậc M lớn và chiều cao h rất nhỏ (3–4 tầng), cái giá này hoàn toàn nhỏ bé.',
+  fullView: {
+    summary: 'Phân tích kiến trúc Copy-on-Write (CoW) B-tree dùng Path Copying trong ZFS, Btrfs và LMDB: Snapshot O(1), Crash-Safety nguyên tử và đánh đổi Wandering Tree.',
+    sections: [
+      {
+        heading: 'Cơ chế Path Copying & Structural Sharing',
+        bodyHtml:
+          '<ul>' +
+          '<li><strong>Bất biến (Immutable Nodes):</strong> Không bao giờ ghi đè trang đĩa đang được tham chiếu.</li>' +
+          '<li><strong>Chi phí ghi $O(\\log_M N)$:</strong> Chỉ sao chép đúng $h + 1$ nút trên đường từ lá bị sửa lên gốc mới <code>Root v2</code>.</li>' +
+          '<li><strong>Snapshot $O(1)$:</strong> Đóng băng nguyên hệ thống tệp hàng chục TB chỉ bằng việc giữ lại 1 con trỏ <code>Root v1</code>.</li>' +
+          '<li><strong>An toàn mất điện (Atomic Superblock Switch):</strong> Chỉ chuyển con trỏ Superblock sang <code>Root v2</code> sau khi toàn bộ $h + 1$ trang mới đã ghi xong xuống đĩa.</li>' +
+          '</ul>',
+      },
+      {
+        heading: 'Đánh đổi kỹ thuật: Wandering Tree (Write Amplification)',
+        bodyHtml:
+          '<p>Sửa 1 lá kéo theo phải cấp phát lại cả chuỗi nút cha đến gốc (<em>Wandering Tree</em>). Tuy nhiên vì B-tree có fanout $M$ rất lớn nên chiều cao $h$ chỉ khoảng 3–4 tầng — khuếch đại ghi nhỏ nhưng đổi lại toàn vẹn dữ liệu tuyệt đối và Snapshot tức thời.</p>',
+      },
+    ],
+  },
+  mount(ctx) {
+    ctx.slideEl.innerHTML = `
+      <div class="slide-frame s36-frame">
+        <header class="slide-header slide-header--split">
+          <div>
+            <h1 class="slide-title">Copy-on-Write B-tree · <span>ZFS &amp; Btrfs</span></h1>
+            <p class="s36-sub">Bất biến nút cây (Path Copying) → <strong>Snapshot 10 TB trong O(1)</strong> &amp; chống hỏng dữ liệu khi mất điện.</p>
+          </div>
+          <div class="s36-mode-tabs" data-role="s36-tabs">
+            <button type="button" class="s36-tab is-on" data-s36-step="0">1. Gốc v1</button>
+            <button type="button" class="s36-tab" data-s36-step="1">2. Path Copy</button>
+            <button type="button" class="s36-tab" data-s36-step="2">3. Snapshot O(1)</button>
+            <button type="button" class="s36-tab s36-tab--crash" data-s36-step="3">⚡ Thử mất điện</button>
+          </div>
+        </header>
+
+        <div class="s36-grid">
+          <div class="canva-card s36-canvas-card">
+            <div class="s36-svg-host" data-role="s36-svg"></div>
+            <div class="s36-legend">
+              <span><i class="s36-dot is-new"></i>Cấp mới (h + 1 = 3 nút)</span>
+              <span><i class="s36-dot is-share"></i>Dùng chung con trỏ (0 copy)</span>
+              <span><i class="s36-dot is-old"></i>Bản gốc bất biến (v1)</span>
+            </div>
+          </div>
+
+          <aside class="s36-side">
+            <div class="canva-card s36-card">
+              <div class="s36-card-kicker">CƠ CHẾ PERSISTENT B-TREE</div>
+              <div class="s36-point" data-s36-pt="1">
+                <span class="s36-pt-num">01</span>
+                <div>
+                  <strong>Path Copying · chỉ ghi h + 1 trang</strong>
+                  <p>Sửa <code>42 → 45</code> không ghi đè lá cũ; chỉ cấp mới 3 nút dọc đường lên <code>Root v2</code>, toàn bộ nhánh khác <em>dùng chung</em>.</p>
+                </div>
+              </div>
+              <div class="s36-point" data-s36-pt="2">
+                <span class="s36-pt-num">02</span>
+                <div>
+                  <strong>Snapshot 10 TB chỉ tốn O(1)</strong>
+                  <p>Giữ nguyên 1 con trỏ <code>Root v1</code> là có ngay bản sao lưu toàn hệ thống tức thì — không copy dữ liệu!</p>
+                </div>
+              </div>
+              <div class="s36-point" data-s36-pt="3">
+                <span class="s36-pt-num">03</span>
+                <div>
+                  <strong>Atomic Commit · miễn nhiễm mất điện</strong>
+                  <p>Superblock chỉ lật sang <code>Root v2</code> sau khi ghi xong đường dẫn → sập nguồn giữa chừng vẫn nguyên vẹn <code>v1</code>.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="canva-card s36-tradeoff">
+              <div class="s36-tradeoff-head">
+                <strong>Đánh đổi thực tế · Wandering Tree</strong>
+                <code>ZFS · Btrfs · LMDB</code>
+              </div>
+              <p>Sửa 1 lá kéo theo ghi mới <strong>h + 1</strong> nút cha (khuếch đại ghi). Nhưng nhờ B-tree có <strong>M lớn → h chỉ 3–4 tầng</strong>, chi phí này cực nhỏ để đổi lấy toàn vẹn tuyệt đối!</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="s36-foot">
+          <strong>Tổng kết Phần 5:</strong> Từ <code>B+ / B*</code> (hiệu năng I/O), <code>XFS</code> (hai chỉ mục <code>bnobt + cntbt</code>) đến <code>ZFS / Btrfs</code> (Copy-on-Write bất biến) — B-tree là nền móng của lưu trữ hiện đại.
+        </div>
+      </div>
+    `;
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s36-step]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const st = Number(btn.dataset.s36Step);
+        if (st === 1) soundFx.playBStarSplit2to3();
+        else if (st === 2) soundFx.playSparkleChime();
+        else if (st === 3) soundFx.playRootCollapse();
+        else soundFx.playOrderDial(3);
+        renderS36State(ctx.slideEl, st, ctx.getReducedMotion());
+      });
+    });
+  },
+  renderStep(step, _prev, ctx) {
+    renderS36State(ctx.slideEl, step, ctx.getReducedMotion());
+  },
+};
+
+function renderS36State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
+  const host = slideEl.querySelector<HTMLElement>('[data-role="s36-svg"]');
+  if (host) {
+    host.innerHTML = buildS36CowSvg(step, reducedMotion);
+  }
+  slideEl.querySelectorAll<HTMLElement>('[data-s36-step]').forEach((btn) => {
+    btn.classList.toggle('is-on', Number(btn.dataset.s36Step) === step);
+  });
+  slideEl.querySelectorAll<HTMLElement>('[data-s36-pt]').forEach((pt) => {
+    const p = Number(pt.dataset.s36Pt);
+    pt.classList.toggle('is-active', step === p);
+    pt.classList.toggle('is-done', step > p);
+  });
+}
+
+export const PART5_SLIDES: SlideDef[] = [slide22, slide23, slide24, slide25, slide26, slide27, slide28, slide29, slide30];

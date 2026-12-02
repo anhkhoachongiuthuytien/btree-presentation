@@ -90,7 +90,7 @@ function buildChapterDividerSlide(spec: ChapterDividerSpec): SlideDef {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const target = Number(btn.dataset.chdJump);
-          if (target >= 1 && target <= 35) {
+          if (target >= 1 && target <= 36) {
             soundFx.playClick();
             ctx.goToSlide(target);
           }
@@ -408,14 +408,14 @@ export const chapter05Slide = buildChapterDividerSlide({
   kicker: 'PHẦN 05 · BIẾN THỂ &amp; THỰC TẾ',
   plainTitle: 'Phần 5: Các biến thể & Ứng dụng thực tế',
   titleHtml: 'Các biến thể<br/><span>&amp; Ứng dụng thực tế</span>',
-  subtitle: 'Từ B+ Tree, B* Tree đến InnoDB, HFS+, Berkeley DB và cặp chỉ mục vùng trống XFS.',
+  subtitle: 'Từ B+ Tree, B* Tree đến InnoDB, HFS+, XFS (cntbt &amp; bnobt) và Copy-on-Write B-tree (ZFS / Btrfs).',
   theme: 'chapter',
-  rangeLabel: 'TRANG 28 – 35',
+  rangeLabel: 'TRANG 28 – 36',
   pills: [
-    { label: 'B+ Tree (Range Scan & Copy-up)', targetSlide: 28 },
-    { label: 'B* Tree (Phân phối lại & 2→3)', targetSlide: 30 },
+    { label: 'B+ Tree & B* Tree (Range · 2→3)', targetSlide: 28 },
     { label: 'InnoDB · HFS+ · Berkeley DB', targetSlide: 32 },
     { label: 'XFS (cntbt & bnobt · 400–411)', targetSlide: 33 },
+    { label: 'CoW B-tree · ZFS/Btrfs Snapshot', targetSlide: 36 },
   ],
   leadIn: '“B-tree kinh điển chưa phải điểm dừng. Trong các hệ quản trị CSDL và hệ thống tệp thực tế, nó được cải tiến thành B+, B* và cặp cây XFS như thế nào?”',
   fullScript: 'Phần 5 giới thiệu hai biến thể nổi bật nhất (B+ Tree và B* Tree), khảo sát ứng dụng trên InnoDB, HFS+, Berkeley DB và phân tích sâu kiến trúc 2 cây B+ song song cntbt & bnobt của hệ thống tệp XFS.',
