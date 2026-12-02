@@ -1,24 +1,32 @@
 // ============================================================================
-// Slide 39 — 60fps Retina Canvas B-Tree Alphabet Video Engine
-// Phase 1: Real B-Tree (M = 4) INSERT of Vietnamese alphabet letters with Splits
+// Slide 39 — 60fps Retina Canvas Full 29-Letter Vietnamese Alphabet B-Tree
+// Phase 1: Real B-Tree (M = 5) INSERT of all 29 Vietnamese alphabet letters
+//          with live node Splits
 // Phase 2: Real B-Tree SEARCH retrieving letters -> flying parabolically to
 //          assemble "CẢM ƠN ĐÃ LẮNG NGHE!" in Group 10 Light Blueprint style
 // ============================================================================
 
 import { soundFx } from '../soundEffects';
 
-// Canonical Vietnamese alphabet ordering for our 15-letter B-tree
-const ALPHABET_ORDER = ['A', 'Ă', 'B', 'C', 'Đ', 'E', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'Ơ', 'T'] as const;
+// Full 29-letter Vietnamese alphabet in strict dictionary order
+const ALPHABET_ORDER = [
+  'A', 'Ă', 'Â', 'B', 'C', 'D', 'Đ', 'E', 'Ê', 'G',
+  'H', 'I', 'K', 'L', 'M', 'N', 'O', 'Ô', 'Ơ', 'P',
+  'Q', 'R', 'S', 'T', 'U', 'Ư', 'V', 'X', 'Y',
+] as const;
+
 const RANK = new Map<string, number>(ALPHABET_ORDER.map((ch, i) => [ch, i]));
 
-// Insertion sequence chosen so splits happen dramatically and evenly across the tree
+// Balanced insertion sequence across all 29 letters so the B-tree grows evenly
 const INSERT_ORDER: string[] = [
-  'G', 'C', 'N', 'A', 'L', 'E', 'M', 'Đ', 'H', 'Ơ', 'Ă', 'B', 'I', 'K', 'T',
+  'M', 'G', 'T', 'C', 'I', 'O', 'X', 'A', 'Đ', 'H',
+  'L', 'Ơ', 'R', 'U', 'Y', 'Ă', 'B', 'E', 'K', 'N',
+  'P', 'S', 'V', 'Â', 'D', 'Ê', 'Ô', 'Q', 'Ư',
 ];
 
 interface TargetSlot {
-  display: string; // Final character in "CẢM ƠN ĐÃ LẮNG NGHE"
-  searchKey: string; // Base alphabet key stored in the B-tree
+  display: string;
+  searchKey: string;
   wordGapBefore?: boolean;
 }
 
@@ -40,7 +48,7 @@ const MESSAGE_SLOTS: TargetSlot[] = [
   { display: 'E', searchKey: 'E' },
 ];
 
-// --- Real B-Tree (Order M = 4, max 3 keys/node) ---
+// --- Real B-Tree (Order M = 5, max 4 keys/node; split when reaching 5 keys) ---
 interface BNode {
   id: number;
   keys: string[];
@@ -70,73 +78,67 @@ function cmpKey(a: string, b: string): number {
   return (RANK.get(a) ?? 99) - (RANK.get(b) ?? 99);
 }
 
-class AlphaBTree {
+class AlphaBTreeM5 {
   root: BNode = { id: nextNodeId++, keys: [], children: [], leaf: true };
 
   insert(k: string): { didSplit: boolean; promotedKey: string | null } {
-    let didSplit = false;
-    let promotedKey: string | null = null;
-    const r = this.root;
-    if (r.keys.length === 3) {
-      const s: BNode = { id: nextNodeId++, keys: [], children: [r], leaf: false };
-      this.root = s;
-      promotedKey = this.splitChild(s, 0);
-      didSplit = true;
-      const sub = this.insertNonFull(s, k);
-      if (sub.didSplit) {
-        didSplit = true;
-        promotedKey = sub.promotedKey;
-      }
-    } else {
-      const sub = this.insertNonFull(r, k);
-      didSplit = sub.didSplit;
-      promotedKey = sub.promotedKey;
+    const res = this.insertRec(this.root, k);
+    if (res.overflow) {
+      const newRoot: BNode = {
+        id: nextNodeId++,
+        keys: [res.overflow.mid],
+        children: [this.root, res.overflow.right],
+        leaf: false,
+      };
+      this.root = newRoot;
+      return { didSplit: true, promotedKey: res.overflow.mid };
     }
-    return { didSplit, promotedKey };
+    return { didSplit: res.didSplit, promotedKey: res.promotedKey };
   }
 
-  private splitChild(parent: BNode, i: number): string {
-    const full = parent.children[i];
-    const right: BNode = {
-      id: nextNodeId++,
-      keys: [full.keys[2]],
-      children: full.leaf ? [] : [full.children[2], full.children[3]],
-      leaf: full.leaf,
-    };
-    const mid = full.keys[1];
-    full.keys = [full.keys[0]];
-    if (!full.leaf) {
-      full.children = [full.children[0], full.children[1]];
-    }
-    parent.children.splice(i + 1, 0, right);
-    parent.keys.splice(i, 0, mid);
-    return mid;
-  }
+  private insertRec(
+    node: BNode,
+    k: string,
+  ): { didSplit: boolean; promotedKey: string | null; overflow?: { mid: string; right: BNode } } {
+    let i = 0;
+    while (i < node.keys.length && cmpKey(k, node.keys[i]) > 0) i++;
 
-  private insertNonFull(node: BNode, k: string): { didSplit: boolean; promotedKey: string | null } {
-    let i = node.keys.length - 1;
     if (node.leaf) {
-      while (i >= 0 && cmpKey(k, node.keys[i]) < 0) i--;
-      node.keys.splice(i + 1, 0, k);
+      node.keys.splice(i, 0, k);
+      if (node.keys.length === 5) {
+        return this.splitNode(node);
+      }
       return { didSplit: false, promotedKey: null };
     }
-    while (i >= 0 && cmpKey(k, node.keys[i]) < 0) i--;
-    i++;
-    let didSplit = false;
-    let promotedKey: string | null = null;
-    if (node.children[i].keys.length === 3) {
-      promotedKey = this.splitChild(node, i);
-      didSplit = true;
-      if (cmpKey(k, node.keys[i]) > 0) i++;
+
+    const childRes = this.insertRec(node.children[i], k);
+    if (childRes.overflow) {
+      node.keys.splice(i, 0, childRes.overflow.mid);
+      node.children.splice(i + 1, 0, childRes.overflow.right);
+      if (node.keys.length === 5) {
+        return this.splitNode(node);
+      }
+      return { didSplit: true, promotedKey: childRes.overflow.mid };
     }
-    const sub = this.insertNonFull(node.children[i], k);
-    return {
-      didSplit: didSplit || sub.didSplit,
-      promotedKey: sub.promotedKey ?? promotedKey,
-    };
+    return { didSplit: childRes.didSplit, promotedKey: childRes.promotedKey };
   }
 
-  /** Returns the real search path of node IDs and target key index */
+  private splitNode(node: BNode): { didSplit: boolean; promotedKey: string; overflow: { mid: string; right: BNode } } {
+    // 5 keys: [0, 1] stay left, [2] promoted, [3, 4] go right
+    const mid = node.keys[2];
+    const right: BNode = {
+      id: nextNodeId++,
+      keys: node.keys.slice(3),
+      children: node.leaf ? [] : node.children.slice(3),
+      leaf: node.leaf,
+    };
+    node.keys = node.keys.slice(0, 2);
+    if (!node.leaf) {
+      node.children = node.children.slice(0, 3);
+    }
+    return { didSplit: true, promotedKey: mid, overflow: { mid, right } };
+  }
+
   searchPath(k: string): { nodeIds: number[]; foundNodeId: number; keyIndex: number } {
     const nodeIds: number[] = [];
     let cur: BNode | undefined = this.root;
@@ -177,7 +179,6 @@ interface TimelineData {
   inserts: InsertEvent[];
   finalTree: NodeSnap;
   searches: SearchEvent[];
-  insertEndMs: number;
   searchStartMs: number;
   finaleStartMs: number;
   totalDurationMs: number;
@@ -185,13 +186,13 @@ interface TimelineData {
 
 function buildTimeline(): TimelineData {
   nextNodeId = 1;
-  const tree = new AlphaBTree();
+  const tree = new AlphaBTreeM5();
   const inserts: InsertEvent[] = [];
-  let t = 280;
+  let t = 240;
 
   for (const key of INSERT_ORDER) {
     const res = tree.insert(key);
-    const durMs = res.didSplit ? 340 : 190;
+    const durMs = res.didSplit ? 250 : 120;
     inserts.push({
       key,
       didSplit: res.didSplit,
@@ -204,14 +205,13 @@ function buildTimeline(): TimelineData {
   }
 
   const finalTree = cloneTree(tree.root);
-  const insertEndMs = t;
-  const searchStartMs = insertEndMs + 520;
+  const searchStartMs = t + 560;
 
   const searches: SearchEvent[] = [];
   let st = searchStartMs;
   MESSAGE_SLOTS.forEach((slot, slotIdx) => {
     const path = tree.searchPath(slot.searchKey);
-    const probeDurMs = path.nodeIds.length > 1 ? 260 : 180;
+    const probeDurMs = path.nodeIds.length >= 3 ? 290 : path.nodeIds.length === 2 ? 240 : 170;
     const flyDurMs = 340;
     searches.push({
       slotIdx,
@@ -221,28 +221,26 @@ function buildTimeline(): TimelineData {
       probeDurMs,
       flyDurMs,
     });
-    st += probeDurMs + (slot.wordGapBefore ? 200 : 145);
+    st += probeDurMs + (slot.wordGapBefore ? 210 : 150);
   });
 
   const finaleStartMs = st + 360;
-  const totalDurationMs = finaleStartMs + 2200;
+  const totalDurationMs = finaleStartMs + 2400;
 
   return {
     inserts,
     finalTree,
     searches,
-    insertEndMs,
     searchStartMs,
     finaleStartMs,
     totalDurationMs,
   };
 }
 
-// --- Tree Geometry Layout (Canvas logical space: 1080 x 520) ---
-const W = 1080;
-const H = 520;
-const CELL_W = 42;
-const CELL_H = 40;
+// --- Tree Geometry Layout (Canvas logical space: 1140 x 580) ---
+const W = 1140;
+const H = 580;
+const CELL_H = 38;
 
 interface LaidNode {
   id: number;
@@ -251,6 +249,7 @@ interface LaidNode {
   y: number;
   w: number;
   h: number;
+  cellW: number;
   depth: number;
   children: LaidNode[];
   keyPos: { key: string; cx: number; cy: number }[];
@@ -258,38 +257,50 @@ interface LaidNode {
 
 function layoutTree(root: NodeSnap): Map<number, LaidNode> {
   const map = new Map<number, LaidNode>();
-  // Count leaves per subtree to assign clean horizontal spans
-  const measureWidth = (n: NodeSnap): number => {
-    const ownW = Math.max(n.keys.length, 1) * CELL_W + 20;
-    if (n.children.length === 0) return ownW;
-    const childSum = n.children.reduce((acc, c) => acc + measureWidth(c), 0) + (n.children.length - 1) * 18;
-    return Math.max(ownW, childSum);
-  };
 
   const maxDepth = (n: NodeSnap): number =>
     n.children.length === 0 ? 0 : 1 + Math.max(...n.children.map(maxDepth));
 
   const depthCount = maxDepth(root);
-  const topY = depthCount === 0 ? 350 : depthCount === 1 ? 290 : 252;
-  const levelGap = depthCount <= 1 ? 128 : 96;
+
+  // Adaptive cell width so all 29 letters stay crisp with zero horizontal overlap
+  const leafCountTotal = (n: NodeSnap): number =>
+    n.children.length === 0 ? Math.max(n.keys.length, 1) : n.children.reduce((a, c) => a + leafCountTotal(c), 0);
+  const leafNodeCount = (n: NodeSnap): number =>
+    n.children.length === 0 ? 1 : n.children.reduce((a, c) => a + leafNodeCount(c), 0);
+
+  const totalLeafKeys = leafCountTotal(root);
+  const numLeaves = leafNodeCount(root);
+  const gap = numLeaves > 7 ? 10 : 16;
+  const maxAvail = W - 64 - Math.max(0, numLeaves - 1) * gap;
+  const cellW = Math.min(40, Math.max(28, Math.floor(maxAvail / Math.max(totalLeafKeys, 1))));
+
+  const measureWidth = (n: NodeSnap): number => {
+    const ownW = Math.max(n.keys.length, 1) * cellW + 4;
+    if (n.children.length === 0) return ownW;
+    const childSum = n.children.reduce((acc, c) => acc + measureWidth(c), 0) + (n.children.length - 1) * gap;
+    return Math.max(ownW, childSum);
+  };
+
+  const topY = depthCount === 0 ? 385 : depthCount === 1 ? 316 : 254;
+  const levelGap = depthCount <= 1 ? 140 : 124;
 
   const place = (n: NodeSnap, xMin: number, xMax: number, depth: number): LaidNode => {
     const cx = (xMin + xMax) / 2;
     const cy = topY + depth * levelGap;
-    const w = Math.max(n.keys.length, 1) * CELL_W;
+    const w = Math.max(n.keys.length, 1) * cellW;
     const left = cx - w / 2;
     const keyPos = n.keys.map((k, idx) => ({
       key: k,
-      cx: left + idx * CELL_W + CELL_W / 2,
+      cx: left + idx * cellW + cellW / 2,
       cy,
     }));
 
     const laidChildren: LaidNode[] = [];
     if (n.children.length > 0) {
       const widths = n.children.map(measureWidth);
-      const gap = 18;
       const totalW = widths.reduce((a, b) => a + b, 0) + gap * (n.children.length - 1);
-      const scale = Math.min(1, (W - 76) / Math.max(totalW, 1));
+      const scale = Math.min(1, (W - 56) / Math.max(totalW, 1));
       let cursor = cx - (totalW * scale) / 2;
       n.children.forEach((child, idx) => {
         const span = widths[idx] * scale;
@@ -305,6 +316,7 @@ function layoutTree(root: NodeSnap): Map<number, LaidNode> {
       y: cy,
       w,
       h: CELL_H,
+      cellW,
       depth,
       children: laidChildren,
       keyPos,
@@ -313,25 +325,23 @@ function layoutTree(root: NodeSnap): Map<number, LaidNode> {
     return laid;
   };
 
-  place(root, 40, W - 40, 0);
+  place(root, 28, W - 28, 0);
   return map;
 }
 
-// Compute exact target coordinates for "CẢM ƠN ĐÃ LẮNG NGHE!" along the top banner
 function computeBannerSlots(): { x: number; y: number; w: number; h: number }[] {
-  const slotW = 50;
-  const slotH = 60;
+  const slotW = 54;
+  const slotH = 64;
   const gap = 7;
-  const wordExtra = 18;
+  const wordExtra = 20;
   let totalW = 0;
   MESSAGE_SLOTS.forEach((s, idx) => {
     if (idx > 0) totalW += gap + (s.wordGapBefore ? wordExtra : 0);
     totalW += slotW;
   });
-  // Reserve room for "!" at right
-  const bangReserve = 30;
+  const bangReserve = 34;
   let x = (W - (totalW + bangReserve)) / 2;
-  const y = 94;
+  const y = 98;
   return MESSAGE_SLOTS.map((s, idx) => {
     if (idx > 0) x += gap + (s.wordGapBefore ? wordExtra : 0);
     const out = { x: x + slotW / 2, y, w: slotW, h: slotH };
@@ -374,8 +384,6 @@ interface ConfettiDot {
 
 export interface ThankYouController {
   playFrom: (ms?: number) => void;
-  togglePause: () => boolean;
-  jumpToPhase: (phase: 'insert' | 'search') => void;
   showStaticEnd: () => void;
   destroy: () => void;
 }
@@ -385,9 +393,6 @@ export function mountThankYouCanvas(
   ui: {
     logEl: HTMLElement;
     phaseBadgeEl: HTMLElement;
-    progEl: HTMLElement;
-    timeEl: HTMLElement;
-    toggleBtn: HTMLButtonElement;
   },
   getReducedMotion: () => boolean,
 ): ThankYouController {
@@ -398,7 +403,6 @@ export function mountThankYouCanvas(
   let rafId: number | null = null;
   let elapsedMs = 0;
   let lastTs = 0;
-  let paused = false;
   let lastSoundInsert = -1;
   let lastSoundSearch = -1;
   let playedFinaleSound = false;
@@ -406,12 +410,12 @@ export function mountThankYouCanvas(
 
   const spawnConfetti = () => {
     const palette = ['#004AAD', '#2563EB', '#16A34A', '#F59E0B', '#0EA5E9'];
-    confetti = Array.from({ length: 48 }, () => ({
-      x: W * 0.12 + Math.random() * W * 0.76,
-      y: 36 + Math.random() * 70,
-      vx: (Math.random() - 0.5) * 3.4,
-      vy: -2.2 - Math.random() * 2.6,
-      size: 5 + Math.random() * 4,
+    confetti = Array.from({ length: 54 }, () => ({
+      x: W * 0.1 + Math.random() * W * 0.8,
+      y: 36 + Math.random() * 80,
+      vx: (Math.random() - 0.5) * 3.6,
+      vy: -2.4 - Math.random() * 2.8,
+      size: 5 + Math.random() * 4.5,
       color: palette[Math.floor(Math.random() * palette.length)],
       rot: Math.random() * Math.PI * 2,
       vrot: (Math.random() - 0.5) * 0.16,
@@ -431,25 +435,24 @@ export function mountThankYouCanvas(
     ensureDpi();
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle light architectural grid inside white stage
+    // Subtle light architectural grid
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(0, 74, 173, 0.055)';
+    ctx.strokeStyle = 'rgba(0, 74, 173, 0.05)';
     ctx.lineWidth = 1;
-    for (let gx = 0; gx <= W; gx += 36) {
+    for (let gx = 0; gx <= W; gx += 38) {
       ctx.beginPath();
       ctx.moveTo(gx, 0);
       ctx.lineTo(gx, H);
       ctx.stroke();
     }
-    for (let gy = 0; gy <= H; gy += 36) {
+    for (let gy = 0; gy <= H; gy += 38) {
       ctx.beginPath();
       ctx.moveTo(0, gy);
       ctx.lineTo(W, gy);
       ctx.stroke();
     }
 
-    // Determine phase & active tree snapshot
     const inInsert = ms < timeline.searchStartMs;
     const inFinale = ms >= timeline.finaleStartMs;
 
@@ -463,7 +466,7 @@ export function mountThankYouCanvas(
       if (curIdx >= 0) {
         activeInsert = timeline.inserts[curIdx];
         activeTree = activeInsert.snapshot;
-        if (curIdx > lastSoundInsert && !paused) {
+        if (curIdx > lastSoundInsert) {
           lastSoundInsert = curIdx;
           if (activeInsert.didSplit) soundFx.playBStarSplit2to3();
           else soundFx.playStepTick(curIdx + 1, INSERT_ORDER.length, 'ch2');
@@ -476,7 +479,6 @@ export function mountThankYouCanvas(
     const laidMap = layoutTree(activeTree);
     const rootLaid = laidMap.get(activeTree.id);
 
-    // Track active search & revealed slots
     let activeSearch: SearchEvent | null = null;
     const hitKeysCount = new Map<string, number>();
 
@@ -489,7 +491,7 @@ export function mountThankYouCanvas(
         }
         if (ms >= hitTime) {
           hitKeysCount.set(ev.slot.searchKey, (hitKeysCount.get(ev.slot.searchKey) ?? 0) + 1);
-          if (i > lastSoundSearch && !paused) {
+          if (i > lastSoundSearch) {
             lastSoundSearch = i;
             soundFx.playStepTick(i + 1, MESSAGE_SLOTS.length, 'ch5');
           }
@@ -497,34 +499,32 @@ export function mountThankYouCanvas(
       }
     }
 
-    if (inFinale && !playedFinaleSound && !paused) {
+    if (inFinale && !playedFinaleSound) {
       playedFinaleSound = true;
       soundFx.playSparkleChime();
       spawnConfetti();
     }
 
-    // ---- 1. DRAW TOP MESSAGE BANNER SLOTS ----
+    // ---- 1. TOP MESSAGE BANNER ----
     ctx.save();
-    roundRect(ctx, 28, 22, W - 56, 152, 12);
+    roundRect(ctx, 26, 20, W - 52, 162, 12);
     ctx.fillStyle = inFinale ? '#EFF6FF' : '#F8FAFC';
     ctx.fill();
     ctx.strokeStyle = inFinale ? '#004AAD' : '#CBD5E1';
     ctx.lineWidth = inFinale ? 2.2 : 1.4;
     ctx.stroke();
 
-    // Small section kicker above letter slots
-    ctx.font = '800 11.5px "IBM Plex Mono", monospace';
+    ctx.font = '800 12px "IBM Plex Mono", monospace';
     ctx.fillStyle = inInsert ? '#1D4ED8' : inFinale ? '#15803D' : '#004AAD';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const bannerLabel = inInsert
-      ? 'PHA 1 · INSERT 15 CHỮ CÁI VÀO CÂY B-TREE BẢNG CHỮ CÁI (M = 4)'
+      ? 'PHA 1 · INSERT ĐỦ 29 CHỮ CÁI TIẾNG VIỆT VÀO CÂY B-TREE (M = 5)'
       : inFinale
-        ? '✓ HOÀN TẤT · 15 PHÉP INSERT + 15 PHÉP SEARCH B-TREE TRẢ VỀ LỜI KẾT'
-        : 'PHA 2 · SEARCH(CHỮ CÁI) TRÊN B-TREE BẢNG CHỮ CÁI ĐỂ GHÉP LỜI CẢM ƠN';
-    ctx.fillText(bannerLabel, W / 2, 43);
+        ? '✓ HOÀN TẤT · 29 CHỮ CÁI B-TREE TRẢ VỀ LỜI CẢM ƠN'
+        : 'PHA 2 · SEARCH(CHỮ CÁI) THEO THỨ TỰ TỪ ĐIỂN A → Y';
+    ctx.fillText(bannerLabel, W / 2, 42);
 
-    // Draw each target letter slot
     MESSAGE_SLOTS.forEach((slot, idx) => {
       const box = bannerSlots[idx];
       const ev = timeline.searches[idx];
@@ -545,16 +545,15 @@ export function mountThankYouCanvas(
         ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        ctx.font = '800 30px "Be Vietnam Pro", sans-serif';
+        ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(slot.display, 0, -2);
 
-        // tiny base key tag
-        ctx.font = '700 9px "IBM Plex Mono", monospace';
+        ctx.font = '700 9.5px "IBM Plex Mono", monospace';
         ctx.fillStyle = '#BFDBFE';
-        ctx.fillText(slot.searchKey, 0, 21);
+        ctx.fillText(slot.searchKey, 0, 22);
       } else {
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
@@ -564,7 +563,7 @@ export function mountThankYouCanvas(
         ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.font = '700 11px "IBM Plex Mono", monospace';
+        ctx.font = '700 12px "IBM Plex Mono", monospace';
         ctx.fillStyle = '#CBD5E1';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -573,44 +572,42 @@ export function mountThankYouCanvas(
       ctx.restore();
     });
 
-    // Draw exclamation mark "!" in finale
     if (inFinale) {
       const bangT = easeOutBack(Math.min(1, (ms - timeline.finaleStartMs) / 360));
       const lastBox = bannerSlots[bannerSlots.length - 1];
       ctx.save();
-      ctx.translate(lastBox.x + 44, lastBox.y - 2);
+      ctx.translate(lastBox.x + 48, lastBox.y - 2);
       ctx.scale(bangT, bangT);
-      ctx.font = '900 40px "Be Vietnam Pro", sans-serif';
+      ctx.font = '900 42px "Be Vietnam Pro", sans-serif';
       ctx.fillStyle = '#F59E0B';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('!', 0, 0);
       ctx.restore();
 
-      // Subtitle inside banner
       const subOp = easeOutCubic(Math.min(1, (ms - timeline.finaleStartMs - 140) / 400));
       ctx.save();
       ctx.globalAlpha = subOp;
-      ctx.font = '700 14px "Be Vietnam Pro", sans-serif';
+      ctx.font = '700 14.5px "Be Vietnam Pro", sans-serif';
       ctx.fillStyle = '#1E3A8A';
       ctx.textAlign = 'center';
-      ctx.fillText('NHÓM 10 · CẤU TRÚC DỮ LIỆU & GIẢI THUẬT · MỜI THẦY CÔ & CÁC BẠN ĐẶT CÂU HỎI (Q&A)', W / 2, 152);
+      ctx.fillText('NHÓM 10 · CẤU TRÚC DỮ LIỆU & GIẢI THUẬT · MỜI THẦY CÔ & CÁC BẠN ĐẶT CÂU HỎI (Q&A)', W / 2, 160);
       ctx.restore();
     } else {
-      ctx.font = '600 12.5px "Be Vietnam Pro", sans-serif';
+      ctx.font = '600 13px "Be Vietnam Pro", sans-serif';
       ctx.fillStyle = '#64748B';
       ctx.textAlign = 'center';
       ctx.fillText(
         inInsert
-          ? 'Mỗi khi nút đầy 3 chữ cái, B-tree tự động Split đẩy chữ cái giữa lên gốc...'
-          : 'Mỗi chữ cái được tìm đúng theo thứ tự bảng chữ cái (A < Ă < B < C < ... < T) rồi bay lên ghép lời kết.',
+          ? 'Đang chèn đủ 29 chữ cái (A, Ă, Â, B, C, ..., V, X, Y) — tự động Split mỗi khi nút đầy 4 khóa...'
+          : 'Hạt tìm kiếm lướt theo thứ tự bảng chữ cái và đưa từng chữ cái bay lên vị trí lời kết.',
         W / 2,
-        152,
+        160,
       );
     }
     ctx.restore();
 
-    // ---- 2. DRAW B-TREE EDGES ----
+    // ---- 2. DRAW EDGES ----
     const drawEdges = (n: LaidNode) => {
       const kCount = Math.max(n.keys.length, 1);
       n.children.forEach((child, ci) => {
@@ -629,37 +626,33 @@ export function mountThankYouCanvas(
         const midY = (portY + targetY) / 2;
         ctx.bezierCurveTo(portX, midY, targetX, midY, targetX, targetY);
         ctx.strokeStyle = isActiveEdge ? '#2563EB' : '#94A3B8';
-        ctx.lineWidth = isActiveEdge ? 3.2 : 1.9;
+        ctx.lineWidth = isActiveEdge ? 3.2 : 1.7;
         ctx.stroke();
 
         drawEdges(child);
       });
     };
-    if (rootLaid && rootLaid.keys.length > 0) {
-      drawEdges(rootLaid);
-    }
+    if (rootLaid && rootLaid.keys.length > 0) drawEdges(rootLaid);
 
-    // ---- 3. DRAW B-TREE NODES (Group 10 Clean Blueprint Card Style) ----
+    // ---- 3. DRAW NODES ----
     const drawNodes = (n: LaidNode) => {
       const left = n.x - n.w / 2;
       const top = n.y - n.h / 2;
 
-      // Crisp offset shadow matching deck's canva-card aesthetic
-      roundRect(ctx, left + 3, top + 4, n.w, n.h, 6);
-      ctx.fillStyle = 'rgba(0, 74, 173, 0.14)';
+      roundRect(ctx, left + 2.5, top + 3.5, n.w, n.h, 6);
+      ctx.fillStyle = 'rgba(0, 74, 173, 0.13)';
       ctx.fill();
 
-      // Node container
       roundRect(ctx, left, top, n.w, n.h, 6);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
       ctx.strokeStyle = n.depth === 0 ? '#004AAD' : '#2563EB';
-      ctx.lineWidth = n.depth === 0 ? 2.4 : 2;
+      ctx.lineWidth = n.depth === 0 ? 2.4 : 1.8;
       ctx.stroke();
 
-      // Individual key cells
+      const fontSize = n.cellW <= 31 ? 14.5 : 16.5;
       n.keyPos.forEach((kp, idx) => {
-        const cxLeft = left + idx * CELL_W;
+        const cxLeft = left + idx * n.cellW;
         const isJustInserted = inInsert && activeInsert !== null && activeInsert.key === kp.key;
         const isSplitPromoted = inInsert && activeInsert !== null && activeInsert.didSplit && activeInsert.promotedKey === kp.key;
         const isSearchHit =
@@ -670,21 +663,21 @@ export function mountThankYouCanvas(
         const wasUsed = (hitKeysCount.get(kp.key) ?? 0) > 0;
 
         if (isSearchHit || isSplitPromoted) {
-          roundRect(ctx, cxLeft + 2, top + 2, CELL_W - 4, n.h - 4, 4);
+          roundRect(ctx, cxLeft + 1.5, top + 2, n.cellW - 3, n.h - 4, 4);
           ctx.fillStyle = '#FEF08A';
           ctx.fill();
           ctx.strokeStyle = '#D97706';
-          ctx.lineWidth = 1.8;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         } else if (isJustInserted) {
-          roundRect(ctx, cxLeft + 2, top + 2, CELL_W - 4, n.h - 4, 4);
+          roundRect(ctx, cxLeft + 1.5, top + 2, n.cellW - 3, n.h - 4, 4);
           ctx.fillStyle = '#BBF7D0';
           ctx.fill();
           ctx.strokeStyle = '#16A34A';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.5;
           ctx.stroke();
         } else if (wasUsed) {
-          roundRect(ctx, cxLeft + 2, top + 2, CELL_W - 4, n.h - 4, 4);
+          roundRect(ctx, cxLeft + 1.5, top + 2, n.cellW - 3, n.h - 4, 4);
           ctx.fillStyle = '#DBEAFE';
           ctx.fill();
         }
@@ -694,38 +687,35 @@ export function mountThankYouCanvas(
           ctx.moveTo(cxLeft, top + 4);
           ctx.lineTo(cxLeft, top + n.h - 4);
           ctx.strokeStyle = '#CBD5E1';
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.1;
           ctx.stroke();
         }
 
-        ctx.font = '800 17px "Be Vietnam Pro", sans-serif';
+        ctx.font = `800 ${fontSize}px "Be Vietnam Pro", sans-serif`;
         ctx.fillStyle = isSearchHit || isSplitPromoted ? '#92400E' : isJustInserted ? '#14532D' : '#0F1D3A';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(kp.key, kp.cx, kp.cy + 1);
       });
 
-      // Tiny role badge on Root
       if (n.depth === 0) {
-        ctx.font = '800 10px "IBM Plex Mono", monospace';
+        ctx.font = '800 10.5px "IBM Plex Mono", monospace';
         ctx.fillStyle = '#004AAD';
         ctx.textAlign = 'center';
-        ctx.fillText('ROOT · B-TREE BẢNG CHỮ CÁI (M = 4)', n.x, top - 12);
+        ctx.fillText('ROOT · B-TREE BẢNG CHỮ CÁI TIẾNG VIỆT (29 CHỮ · M = 5)', n.x, top - 12);
       }
 
       n.children.forEach(drawNodes);
     };
 
-    if (rootLaid && rootLaid.keys.length > 0) {
-      drawNodes(rootLaid);
-    }
+    if (rootLaid && rootLaid.keys.length > 0) drawNodes(rootLaid);
 
-    // ---- 4. SPLIT CALLOUT BADGE IN PHASE 1 ----
+    // ---- 4. SPLIT CALLOUT BADGE ----
     if (inInsert && activeInsert && activeInsert.didSplit) {
       const splitProgress = Math.min(1, (ms - activeInsert.startMs) / activeInsert.durMs);
       ctx.save();
       ctx.globalAlpha = 1 - Math.max(0, splitProgress - 0.65) / 0.35;
-      roundRect(ctx, W / 2 - 126, 192, 252, 28, 6);
+      roundRect(ctx, W / 2 - 134, 196, 268, 28, 6);
       ctx.fillStyle = '#FEF3C7';
       ctx.fill();
       ctx.strokeStyle = '#F59E0B';
@@ -735,17 +725,16 @@ export function mountThankYouCanvas(
       ctx.fillStyle = '#92400E';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`SPLIT! Đẩy khóa '${activeInsert.promotedKey}' lên trên`, W / 2, 206);
+      ctx.fillText(`SPLIT! Đẩy khóa '${activeInsert.promotedKey}' lên trên`, W / 2, 210);
       ctx.restore();
     }
 
-    // ---- 5. SEARCH PROBE BEAD + FLYING PARABOLIC LETTERS (PHASE 2) ----
+    // ---- 5. SEARCH PROBE BEAD + PARABOLIC FLYING LETTERS ----
     if (!inInsert) {
       for (const ev of timeline.searches) {
         const hitTime = ev.startMs + ev.probeDurMs;
         const arriveTime = hitTime + ev.flyDurMs;
 
-        // 5a. Probe bead gliding down the B-tree path
         if (ms >= ev.startMs && ms < hitTime) {
           const p = easeOutCubic((ms - ev.startMs) / ev.probeDurMs);
           const pts: { x: number; y: number }[] = [];
@@ -758,9 +747,7 @@ export function mountThankYouCanvas(
               pts.push({ x: ln.x, y: ln.y });
             }
           });
-          if (pts.length === 1) {
-            pts.unshift({ x: pts[0].x, y: pts[0].y - 44 });
-          }
+          if (pts.length === 1) pts.unshift({ x: pts[0].x, y: pts[0].y - 44 });
           const segCount = Math.max(1, pts.length - 1);
           const scaled = p * segCount;
           const si = Math.min(segCount - 1, Math.floor(scaled));
@@ -768,7 +755,6 @@ export function mountThankYouCanvas(
           const bx = pts[si].x + (pts[si + 1].x - pts[si].x) * lt;
           const by = pts[si].y + (pts[si + 1].y - pts[si].y) * lt;
 
-          // Comet halo
           ctx.beginPath();
           ctx.arc(bx, by, 13, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
@@ -782,7 +768,6 @@ export function mountThankYouCanvas(
           ctx.stroke();
         }
 
-        // 5b. Ripple ring + Letter physically flying along parabolic curve from B-tree key to Banner Slot!
         if (ms >= hitTime && ms < arriveTime) {
           const fp = (ms - hitTime) / ev.flyDurMs;
           const e = easeOutCubic(fp);
@@ -791,7 +776,6 @@ export function mountThankYouCanvas(
           const dst = bannerSlots[ev.slotIdx];
 
           if (srcKey && dst) {
-            // Expanding ripple at source cell
             if (fp < 0.65) {
               const rp = fp / 0.65;
               ctx.beginPath();
@@ -801,14 +785,12 @@ export function mountThankYouCanvas(
               ctx.stroke();
             }
 
-            // Quadratic Bezier flight arc
             const ctrlX = (srcKey.cx + dst.x) / 2 + (srcKey.cx < dst.x ? -45 : 45);
             const ctrlY = Math.min(srcKey.cy, dst.y) - 55;
             const u = 1 - e;
             const fx = u * u * srcKey.cx + 2 * u * e * ctrlX + e * e * dst.x;
             const fy = u * u * srcKey.cy + 2 * u * e * ctrlY + e * e * dst.y;
 
-            // Subtle luminous flight trail
             ctx.beginPath();
             ctx.moveTo(srcKey.cx, srcKey.cy);
             ctx.quadraticCurveTo(ctrlX, ctrlY, fx, fy);
@@ -816,19 +798,18 @@ export function mountThankYouCanvas(
             ctx.lineWidth = 2.5;
             ctx.stroke();
 
-            // Flying glowing letter tile
             const tileScale = 0.72 + e * 0.36;
             ctx.save();
             ctx.translate(fx, fy);
             ctx.scale(tileScale, tileScale);
-            roundRect(ctx, -22, -25, 44, 50, 8);
+            roundRect(ctx, -23, -26, 46, 52, 8);
             ctx.fillStyle = '#004AAD';
             ctx.fill();
             ctx.strokeStyle = '#FACC15';
             ctx.lineWidth = 2.2;
             ctx.stroke();
 
-            ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
+            ctx.font = '800 28px "Be Vietnam Pro", sans-serif';
             ctx.fillStyle = '#FFFFFF';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -839,15 +820,13 @@ export function mountThankYouCanvas(
       }
     }
 
-    // ---- 6. SUBTLE GROUP-10 CONFETTI IN FINALE ----
+    // ---- 6. SUBTLE FINALE CONFETTI ----
     if (inFinale && confetti.length > 0) {
       for (const c of confetti) {
-        if (!paused) {
-          c.x += c.vx;
-          c.y += c.vy;
-          c.vy += 0.08;
-          c.rot += c.vrot;
-        }
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.08;
+        c.rot += c.vrot;
         if (c.y < H + 20) {
           ctx.save();
           ctx.translate(c.x, c.y);
@@ -860,35 +839,28 @@ export function mountThankYouCanvas(
       }
     }
 
-    // ---- 7. UPDATE PLAYER HUD ----
-    const pct = Math.min(100, (ms / timeline.finaleStartMs) * 100);
-    ui.progEl.style.width = `${pct.toFixed(1)}%`;
-
+    // ---- 7. TOP STATUS HUD ----
     if (inInsert) {
-      ui.phaseBadgeEl.textContent = 'PHA 1 · INSERT';
+      ui.phaseBadgeEl.textContent = 'PHA 1 · INSERT (29 CHỮ)';
       ui.phaseBadgeEl.className = 'ty2-phase is-insert';
       const idx = timeline.inserts.filter((e) => ms >= e.startMs).length;
-      ui.timeEl.textContent = `Insert ${String(idx).padStart(2, '0')}/15`;
       ui.logEl.textContent = activeInsert
         ? activeInsert.didSplit
-          ? `insert('${activeInsert.key}') → SPLIT! Đẩy '${activeInsert.promotedKey}' lên cha`
-          : `insert('${activeInsert.key}') → chèn theo thứ tự bảng chữ cái`
-        : 'Khởi tạo B-tree bảng chữ cái rỗng (M = 4)...';
+          ? `[${String(idx).padStart(2, '0')}/29] insert('${activeInsert.key}') → SPLIT! Đẩy '${activeInsert.promotedKey}'`
+          : `[${String(idx).padStart(2, '0')}/29] insert('${activeInsert.key}')`
+        : 'Khởi tạo B-tree bảng chữ cái tiếng Việt (M = 5)...';
     } else if (inFinale) {
       ui.phaseBadgeEl.textContent = 'HOÀN TẤT ✓';
       ui.phaseBadgeEl.className = 'ty2-phase is-done';
-      ui.timeEl.textContent = '15 / 15 chữ cái';
-      ui.logEl.textContent = 'BTree.insert(15) + BTree.search(15) → "CẢM ƠN ĐÃ LẮNG NGHE!"';
+      ui.logEl.textContent = '29 chữ cái · 15 phép search() → "CẢM ƠN ĐÃ LẮNG NGHE!" (Nhấp sân khấu để phát lại)';
     } else {
       ui.phaseBadgeEl.textContent = 'PHA 2 · SEARCH';
       ui.phaseBadgeEl.className = 'ty2-phase is-search';
-      const foundCount = timeline.searches.filter((e) => ms >= e.startMs + e.probeDurMs).length;
-      ui.timeEl.textContent = `Search ${String(foundCount).padStart(2, '0')}/15`;
       if (activeSearch) {
         const extra = activeSearch.slot.display !== activeSearch.slot.searchKey
           ? ` → '${activeSearch.slot.display}'`
           : '';
-        ui.logEl.textContent = `search('${activeSearch.slot.searchKey}') → bước ${activeSearch.path.nodeIds.length} tầng${extra}`;
+        ui.logEl.textContent = `search('${activeSearch.slot.searchKey}') → ${activeSearch.path.nodeIds.length} tầng${extra}`;
       }
     }
   };
@@ -897,18 +869,12 @@ export function mountThankYouCanvas(
     if (!lastTs) lastTs = ts;
     const dt = Math.min(50, ts - lastTs);
     lastTs = ts;
-
-    if (!paused) {
-      elapsedMs += dt;
-    }
-
+    elapsedMs += dt;
     drawFrame(elapsedMs);
-
-    if (elapsedMs < timeline.totalDurationMs && !paused) {
+    if (elapsedMs < timeline.totalDurationMs) {
       rafId = requestAnimationFrame(loop);
-    } else if (elapsedMs >= timeline.totalDurationMs) {
+    } else {
       rafId = null;
-      ui.toggleBtn.textContent = '▶ Phát lại';
     }
   };
 
@@ -927,49 +893,23 @@ export function mountThankYouCanvas(
     }
     elapsedMs = ms;
     lastTs = 0;
-    paused = false;
     lastSoundInsert = ms >= timeline.searchStartMs ? INSERT_ORDER.length : -1;
     lastSoundSearch = -1;
     playedFinaleSound = ms >= timeline.finaleStartMs;
     confetti = [];
-    ui.toggleBtn.textContent = '⏸ Tạm dừng';
     rafId = requestAnimationFrame(loop);
   };
 
   const showStaticEnd = () => {
     stop();
     elapsedMs = timeline.finaleStartMs + 500;
-    paused = true;
     playedFinaleSound = true;
     confetti = [];
     drawFrame(elapsedMs);
-    ui.toggleBtn.textContent = '▶ Phát lại';
-  };
-
-  const togglePause = (): boolean => {
-    if (elapsedMs >= timeline.totalDurationMs) {
-      playFrom(0);
-      return false;
-    }
-    paused = !paused;
-    ui.toggleBtn.textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
-    if (!paused) {
-      lastTs = 0;
-      rafId = requestAnimationFrame(loop);
-    } else {
-      stop();
-    }
-    return paused;
-  };
-
-  const jumpToPhase = (phase: 'insert' | 'search') => {
-    playFrom(phase === 'insert' ? 0 : timeline.searchStartMs);
   };
 
   return {
     playFrom,
-    togglePause,
-    jumpToPhase,
     showStaticEnd,
     destroy: stop,
   };

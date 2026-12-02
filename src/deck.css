@@ -10015,6 +10015,7 @@ button.stack-frame:hover {
   height: 100%;
   object-fit: contain;
   display: block;
+  cursor: pointer;
 }
 
 .ty2-controls {

@@ -2338,7 +2338,7 @@ const slide30: SlideDef = {
   number: 36,
   title: 'Bài toán CoW B-tree: Sao kê 00:00 & giao dịch trực tuyến',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
-  theme: 'xfs-blue',
+  theme: 'white',
   stepCount: 3,
   leadIn:
     '“Ví điện tử dùng B-tree lưu 100 triệu tài khoản. Đúng 00:00, sao kê cần đọc nguyên trạng #42 = 10tr trong khi giao dịch mới ghi ngay #42 = 15tr. Ghi đè tại chỗ sẽ gặp vấn đề gì?”',
@@ -2621,9 +2621,9 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
     );
 
     edges.push(
-      { id: 'e-r2-l', fromNode: 'root-v2', portIndex: 0, toNode: 'int-l', state: showShare ? 'dashed' : 'muted', label: showShare ? 'dùng chung' : undefined, arrow: true },
+      { id: 'e-r2-l', fromNode: 'root-v2', portIndex: 0, toNode: 'int-l', state: showShare ? 'dashed' : 'muted', arrow: true },
       { id: 'e-r2-m2', fromNode: 'root-v2', portIndex: 1, toNode: 'int-m2', state: 'active', arrow: true },
-      { id: 'e-r2-r', fromNode: 'root-v2', portIndex: 2, toNode: 'int-r', state: showShare ? 'dashed' : 'muted', label: showShare ? 'dùng chung' : undefined, arrow: true },
+      { id: 'e-r2-r', fromNode: 'root-v2', portIndex: 2, toNode: 'int-r', state: showShare ? 'dashed' : 'muted', arrow: true },
       { id: 'e-im2-l', fromNode: 'int-m2', portIndex: 0, toNode: 'lf-m2', state: 'active', arrow: true },
     );
   }
@@ -2660,7 +2660,7 @@ const slide31: SlideDef = {
   number: 37,
   title: 'Giải pháp CoW: Path Copying & Đọc–Ghi song song',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
-  theme: 'white',
+  theme: 'blue',
   stepCount: 3,
   leadIn:
     '“Không sửa đè lá cũ, không sao chép cả cây — Copy-on-Write chỉ tạo mới đúng một đường đi gồm h + 1 nút từ lá bị sửa lên gốc mới Root v2!”',
@@ -2964,58 +2964,29 @@ const slide33: SlideDef = {
         <div class="ty2-topbar">
           <div class="ty2-brand-chips">
             <span class="cover-chip-top">NHÓM 10 · CTDL &amp; GT</span>
-            <span class="ty2-phase is-insert" data-role="ty2-phase">PHA 1 · INSERT</span>
+            <span class="ty2-phase is-insert" data-role="ty2-phase">PHA 1 · INSERT (29 CHỮ)</span>
           </div>
-          <div class="ty2-log" data-role="ty2-log">BTree(M=4) · Bảng chữ cái tiếng Việt</div>
+          <div class="ty2-log" data-role="ty2-log">BTree(M=5) · Đủ 29 chữ cái tiếng Việt</div>
         </div>
 
-        <div class="canva-card ty2-canvas-card">
-          <canvas class="ty2-canvas" data-role="ty2-canvas" width="1080" height="520" aria-label="Video B-tree bảng chữ cái chạy Insert và Search tạo lời cảm ơn"></canvas>
-        </div>
-
-        <div class="canva-card ty2-controls">
-          <div class="ty2-btn-group">
-            <button type="button" class="ty2-btn is-primary" data-role="ty2-toggle">⏸ Tạm dừng</button>
-            <button type="button" class="ty2-btn" data-role="ty2-insert">1. Xem Insert</button>
-            <button type="button" class="ty2-btn" data-role="ty2-search">2. Xem Search</button>
-            <button type="button" class="ty2-btn" data-role="ty2-replay">↺ Phát lại</button>
-          </div>
-          <div class="ty2-timeline">
-            <div class="ty2-timeline-fill" data-role="ty2-prog"></div>
-          </div>
-          <div class="ty2-timecode" data-role="ty2-time">Insert 00/15</div>
+        <div class="canva-card ty2-canvas-card" title="Nhấp vào khung để phát lại hoạt ảnh">
+          <canvas class="ty2-canvas" data-role="ty2-canvas" width="1140" height="580" aria-label="Video B-tree đủ 29 chữ cái tiếng Việt chạy Insert và Search tạo lời cảm ơn"></canvas>
         </div>
       </div>
     `;
 
     const canvas = ctx.slideEl.querySelector<HTMLCanvasElement>('[data-role="ty2-canvas"]')!;
-    const toggleBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-toggle"]')!;
     const ctrl = mountThankYouCanvas(
       canvas,
       {
         logEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-log"]')!,
         phaseBadgeEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-phase"]')!,
-        progEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-prog"]')!,
-        timeEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-time"]')!,
-        toggleBtn,
       },
       () => ctx.getReducedMotion(),
     );
     s39Controllers.set(ctx.slideEl, ctrl);
 
-    toggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      ctrl.togglePause();
-    });
-    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-insert"]')!.addEventListener('click', (e) => {
-      e.stopPropagation();
-      ctrl.jumpToPhase('insert');
-    });
-    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-search"]')!.addEventListener('click', (e) => {
-      e.stopPropagation();
-      ctrl.jumpToPhase('search');
-    });
-    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-replay"]')!.addEventListener('click', (e) => {
+    canvas.addEventListener('click', (e) => {
       e.stopPropagation();
       ctrl.playFrom(0);
     });
