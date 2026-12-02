@@ -1,15 +1,15 @@
 import type { TransitionKind, TransitionSpec } from './types';
 
 export const TRANSITION_DURATIONS: Record<TransitionKind, number> = {
-  'open-chapter': 420,
-  'iris-bloom': 390,
-  'cube-turn': 400,
-  'split-curtain': 380,
-  'vertical-lift': 350,
-  'diagonal-wipe': 370,
-  'page-peel': 370,
-  'connect-shape': 330,
-  'swap-example': 320,
+  'open-chapter': 500,
+  'iris-bloom': 460,
+  'cube-turn': 470,
+  'split-curtain': 450,
+  'vertical-lift': 420,
+  'diagonal-wipe': 440,
+  'page-peel': 440,
+  'connect-shape': 400,
+  'swap-example': 380,
 };
 
 const KIND_LABELS: Record<TransitionKind, string> = {

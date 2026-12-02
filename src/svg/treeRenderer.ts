@@ -538,8 +538,8 @@ export function renderTreeScene(
   // Animate persistent IDs from prevPos -> nextPos via Web Animations API
   const shouldAnimate = (opts?.animate ?? true) && !opts?.reducedMotion;
   const anims: Animation[] = [];
-  const dur = Math.min(opts?.durationMs ?? 320, 360);
-  const easing = 'cubic-bezier(.2, .92, .28, 1)';
+  const dur = Math.min(opts?.durationMs ?? 380, 420);
+  const easing = 'cubic-bezier(.22, 1, .36, 1)';
 
   if (shouldAnimate && prevPos) {
     // Animate moved nodes as cohesive 3D units (bevel + outer frame + keys move together!)

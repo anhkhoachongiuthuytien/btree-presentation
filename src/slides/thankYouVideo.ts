@@ -206,7 +206,7 @@ function buildTimeline(): TimelineData {
   for (const entry of INSERT_ORDER) {
     const res = tree.insert(entry);
     runningSet.add(entry.key);
-    const durMs = res.didSplit ? 150 : 66;
+    const durMs = res.didSplit ? 205 : 96;
     inserts.push({
       entry,
       didSplit: res.didSplit,
@@ -220,14 +220,14 @@ function buildTimeline(): TimelineData {
   }
 
   const finalTree = cloneTree(tree.root);
-  const searchStartMs = t + 280;
+  const searchStartMs = t + 420;
 
   const searches: SearchEvent[] = [];
   let st = searchStartMs;
   MESSAGE_SLOTS.forEach((slot, slotIdx) => {
     const path = tree.searchPath(slot.searchKey);
-    const probeDurMs = path.nodeIds.length >= 3 ? 155 : path.nodeIds.length === 2 ? 128 : 96;
-    const flyDurMs = 220;
+    const probeDurMs = path.nodeIds.length >= 3 ? 235 : path.nodeIds.length === 2 ? 195 : 150;
+    const flyDurMs = 300;
     searches.push({
       slotIdx,
       slot,
@@ -236,10 +236,10 @@ function buildTimeline(): TimelineData {
       probeDurMs,
       flyDurMs,
     });
-    st += probeDurMs + (slot.wordGapBefore ? 120 : 84);
+    st += probeDurMs + (slot.wordGapBefore ? 170 : 125);
   });
 
-  const finaleStartMs = st + 240;
+  const finaleStartMs = st + 320;
   const totalDurationMs = finaleStartMs + 3200;
 
   return {
