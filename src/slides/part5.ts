@@ -2646,16 +2646,15 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
     nodes,
     edges,
     overlaySvg,
-    note:
-      step === 0
-        ? 'Cây v1 ban đầu: mọi nút ở trạng thái bất biến (chỉ đọc).'
-        : step === 1
-          ? 'Path Copying: chỉ cấp mới đúng h + 1 = 3 nút (① Lá → ② Cha → ③ Root v2).'
-          : step === 2
-            ? 'Structural Sharing: Root v2 trỏ thẳng dùng chung nhánh trái & phải (0 copy — trên 10⁸ TK chia sẻ > 99,999%).'
-            : 'MVCC & Snapshot O(1): Sao kê đi Root v1 đọc 10tr · Giao dịch đi Root v2 đọc 15tr song song không khóa!',
   };
 }
+
+const COW37_NOTES = [
+  'Cây v1 ban đầu: mọi nút ở trạng thái bất biến (chỉ đọc).',
+  'Path Copying: chỉ cấp mới đúng h + 1 = 3 nút (① Lá → ② Cha → ③ Root v2).',
+  'Structural Sharing: Root v2 trỏ thẳng dùng chung nhánh trái & phải (0 copy — trên 10⁸ TK chia sẻ > 99,999%).',
+  'MVCC & Snapshot O(1): Sao kê đi Root v1 đọc 10tr · Giao dịch đi Root v2 đọc 15tr song song không khóa!',
+];
 
 const slide31: SlideDef = {
   number: 37,
@@ -2699,6 +2698,7 @@ const slide31: SlideDef = {
 
         <div class="canva-card cow37-big-stage">
           <div class="cow37-tree-host" data-role="c37-tree"></div>
+          <div class="s28-foot" data-role="c37-note"></div>
         </div>
 
         <div class="cow37-foot-kpis">
@@ -2742,8 +2742,10 @@ const slide31: SlideDef = {
 function renderC37Tree(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
   const host = slideEl.querySelector<HTMLElement>('[data-role="c37-tree"]');
   if (host) {
-    renderTreeScene(host, buildCowTreeScene(step, reducedMotion), { reducedMotion, duration: 480 });
+    renderTreeScene(host, buildCowTreeScene(step, reducedMotion), { reducedMotion, durationMs: 480 });
   }
+  const noteEl = slideEl.querySelector<HTMLElement>('[data-role="c37-note"]');
+  if (noteEl) noteEl.textContent = COW37_NOTES[step] ?? COW37_NOTES[0];
   slideEl.querySelectorAll<HTMLElement>('[data-c37-step]').forEach((b) => {
     b.classList.toggle('is-on', Number(b.dataset.c37Step) === step);
   });
