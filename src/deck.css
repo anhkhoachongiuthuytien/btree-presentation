@@ -9830,6 +9830,254 @@ button.stack-frame:hover {
   text-align: right;
 }
 
+/* ==========================================================================
+   SLIDES 36–38 — Clean XFS-aligned Copy-on-Write styles
+   ========================================================================== */
+.cow-clean-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.cow-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.cow-actor-chip {
+  padding: 8px 13px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 12.6px;
+  font-weight: 800;
+  border: 1.6px solid transparent;
+}
+.cow-actor-chip.is-blue { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+.cow-actor-chip.is-warn { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+.cow-actor-chip.is-ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+
+.cow-arrow-mid {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.cow-arrow-mid.is-err { background: #fee2e2; color: #b91c1c; }
+.cow-arrow-mid.is-ok { background: #dcfce7; color: #15803d; }
+
+.cow-note-pill {
+  font-size: 12.2px;
+  font-weight: 800;
+  padding: 6px 11px;
+  border-radius: 5px;
+}
+.cow-note-pill.is-err { background: #fef2f2; color: #991b1b; border: 1.2px solid #fca5a5; }
+.cow-note-pill.is-ok { background: #f0fdf4; color: #15803d; border: 1.2px solid #86efac; }
+
+/* Slide 37: Full-width B-Tree Stage (using native renderTreeScene) */
+.cow37-big-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 14px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cow37-tree-host {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cow37-tree-host svg {
+  width: 100%;
+  height: 100%;
+  max-height: 412px;
+}
+
+.cow37-foot-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cow37-kpi-pill {
+  padding: 10px 14px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+.cow37-kpi-pill code {
+  flex: none;
+  font-size: 12.6px;
+  font-weight: 800;
+  padding: 4px 9px;
+}
+.cow37-kpi-pill strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f1d3a;
+}
+.cow37-kpi-pill.is-active {
+  background: #eff6ff;
+  border-color: #004aad;
+  transform: translateY(-2px);
+}
+.cow37-kpi-pill.is-done {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+
+/* ==========================================================================
+   SLIDE 39 — Group 10 Blueprint Light 60fps Canvas B-Tree Alphabet Finale
+   ========================================================================== */
+.ty2-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  height: 100%;
+  padding: 18px 28px 18px;
+}
+
+.ty2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ty2-brand-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ty2-phase {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.4px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1.5px solid transparent;
+}
+.ty2-phase.is-insert { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.ty2-phase.is-search { background: #dbeafe; border-color: #004aad; color: #004aad; }
+.ty2-phase.is-done { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+
+.ty2-log {
+  font-family: var(--font-mono);
+  font-size: 12.4px;
+  font-weight: 700;
+  color: #0f1d3a;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #2f65c4;
+  padding: 5px 13px;
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 rgba(0, 74, 173, 0.16);
+}
+
+.ty2-canvas-card {
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+  background: #ffffff;
+  border-color: #004aad;
+  box-shadow: 6px 6px 0 rgba(0, 74, 173, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ty2-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ty2-controls {
+  padding: 8px 14px;
+  background: #ffffff;
+  border-color: #004aad;
+  box-shadow: 4px 4px 0 rgba(0, 74, 173, 0.18);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.ty2-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ty2-btn {
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: 1.5px solid #93c5fd;
+  background: #f8fbff;
+  color: #004aad;
+  font-family: var(--font-sans);
+  font-size: 12.2px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.ty2-btn:hover {
+  background: #dbeafe;
+  border-color: #004aad;
+  transform: translateY(-1px);
+}
+.ty2-btn.is-primary {
+  background: #004aad;
+  border-color: #004aad;
+  color: #ffffff;
+}
+
+.ty2-timeline {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.ty2-timeline-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #004aad, #2563eb, #16a34a);
+}
+
+.ty2-timecode {
+  font-family: var(--font-mono);
+  font-size: 12.2px;
+  font-weight: 800;
+  color: #004aad;
+  min-width: 104px;
+  text-align: right;
+}
+
 /* Reduced Motion (placed last so it cleanly disables every on-slide animation) */
 @media (prefers-reduced-motion: reduce) {
   *,

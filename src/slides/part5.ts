@@ -2,6 +2,7 @@ import type { SlideDef, TreeSceneSpec } from '../types';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
 import { xfsBlockRowHtml } from '../svg/illustrations';
 import { soundFx } from '../soundEffects';
+import { mountThankYouCanvas, type ThankYouController } from './thankYouVideo';
 
 const XFS_REFS = [
   { label: 'Linux Kernel · XFS Filesystem Structure (PDF)', url: 'https://www.kernel.org/pub/linux/utils/fs/xfs/docs/xfs_filesystem_structure.pdf' },
@@ -2093,7 +2094,7 @@ const slide29: SlideDef = {
 
         <div class="xfs-conclusion-strip s29-closing-strip">
           <strong>Gộp vùng trống = nối các block liền nhau trên đĩa · Gộp nút = thao tác cân bằng B-tree</strong>
-          <span>Nhóm 10 cảm ơn thầy cô &amp; các bạn đã lắng nghe!</span>
+          <span>Tiếp theo: Copy-on-Write B-tree (Không ghi đè nút cũ) →</span>
         </div>
       </div>
     `;
@@ -2322,556 +2323,397 @@ function buildS29DualLeafSvg(step: number, reducedMotion: boolean): string {
 }
 
 // ============================================================================
-// SLIDE 30 (Deck #36) — Bài toán Copy-on-Write: Chốt sao kê 00:00 song song với giao dịch
+// SLIDE 30 (Deck #36) — Bài toán Copy-on-Write (Phong cách tối giản đối xứng Slide 33 XFS)
 // ============================================================================
-function buildS36CollisionSvg(step: number, reducedMotion: boolean): string {
-  const isConflict = step >= 1;
-  const isCopyCost = step === 2;
-  const isDirty = step >= 3;
-  const animFlow = reducedMotion ? '' : 'cow-flow-line';
-  const animShake = !reducedMotion && isDirty ? 'cow-node-shake' : '';
-
-  return `
-  <svg class="cow-svg" viewBox="0 0 760 320" role="img" aria-label="Minh họa xung đột đọc sao kê và ghi giao dịch trên cùng một nút lá B-tree tài khoản">
-    <defs>
-      <marker id="cow36-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1D4ED8"/>
-      </marker>
-      <marker id="cow36-arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#EA580C"/>
-      </marker>
-      <marker id="cow36-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
-      </marker>
-      <path id="cow36-read-path" d="M 176 92 C 258 92, 286 154, 304 198"/>
-      <path id="cow36-write-path" d="M 584 92 C 502 92, 474 154, 456 198"/>
-    </defs>
-
-    <!-- LEFT ACTOR: AUDIT / STATEMENT 00:00 -->
-    <g class="cow-actor">
-      <rect x="18" y="34" width="190" height="106" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
-      <rect x="18" y="34" width="190" height="28" rx="10" fill="#1D4ED8"/>
-      <rect x="18" y="50" width="190" height="12" fill="#1D4ED8"/>
-      <text x="113" y="53" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">LUỒNG A · SAO KÊ 00:00</text>
-      <text x="113" y="84" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">Duyệt B-tree tính tổng</text>
-      <text x="113" y="106" text-anchor="middle" fill="#1E40AF" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Cần đọc: #42 = 10tr</text>
-      <text x="113" y="126" text-anchor="middle" fill="#475569" font-size="11" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Không được nhảy số giữa chừng</text>
-    </g>
-
-    <!-- RIGHT ACTOR: LIVE TRANSACTION 00:00:01 -->
-    <g class="cow-actor">
-      <rect x="552" y="34" width="190" height="106" rx="10" fill="#FFF7ED" stroke="#EA580C" stroke-width="2.2"/>
-      <rect x="552" y="34" width="190" height="28" rx="10" fill="#EA580C"/>
-      <rect x="552" y="50" width="190" height="12" fill="#EA580C"/>
-      <text x="647" y="53" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">LUỒNG B · NẠP TIỀN</text>
-      <text x="647" y="84" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">50.000 giao dịch / giây</text>
-      <text x="647" y="106" text-anchor="middle" fill="#C2410C" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Ghi: #42 (10tr → 15tr)</text>
-      <text x="647" y="126" text-anchor="middle" fill="#7C2D12" font-size="11" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Phải xác nhận ngay &lt; 10 ms</text>
-    </g>
-
-    <!-- CENTER: B-TREE MINI STRUCTURE -->
-    <!-- Root -->
-    <rect x="314" y="24" width="132" height="44" rx="7" fill="#DBEAFE" stroke="#004AAD" stroke-width="2.2"/>
-    <text x="380" y="41" text-anchor="middle" fill="#1E40AF" font-size="10" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT · B-TREE</text>
-    <text x="380" y="59" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#30 | #60</text>
-
-    <!-- Root to Internal -->
-    <path d="M 346 68 L 284 114" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-    <path d="M 380 68 L 380 114" fill="none" stroke="#004AAD" stroke-width="2.2"/>
-    <path d="M 414 68 L 476 114" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-
-    <!-- Level 1 nodes -->
-    <rect x="234" y="114" width="82" height="34" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="275" y="136" text-anchor="middle" fill="#64748B" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">#10 | #20</text>
-
-    <rect x="334" y="114" width="92" height="34" rx="6" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
-    <text x="380" y="136" text-anchor="middle" fill="#0F1D3A" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">#42</text>
-
-    <rect x="444" y="114" width="82" height="34" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="485" y="136" text-anchor="middle" fill="#64748B" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">#75 | #90</text>
-
-    <!-- Internal to Target Leaf -->
-    <path d="M 380 148 L 380 188" fill="none" stroke="${isDirty ? '#DC2626' : '#004AAD'}" stroke-width="2.4"/>
-
-    <!-- Collision Flows from Luồng A & Luồng B into Target Leaf -->
-    <path d="M 208 92 C 254 92, 260 220, 276 222" fill="none" stroke="#1D4ED8" stroke-width="2.6" stroke-dasharray="7 5" class="${animFlow}" marker-end="url(#cow36-arr-b)"/>
-    <path d="M 552 92 C 506 92, 500 220, 484 222" fill="none" stroke="${isDirty ? '#DC2626' : '#EA580C'}" stroke-width="2.6" stroke-dasharray="7 5" class="${animFlow}" marker-end="${isDirty ? 'url(#cow36-arr-r)' : 'url(#cow36-arr-o)'}"/>
-
-    <!-- Animated beads moving into leaf -->
-    ${
-      !reducedMotion
-        ? `
-      <circle r="5" fill="#1D4ED8">
-        <animateMotion dur="2.1s" repeatCount="indefinite" path="M 208 92 C 254 92, 260 220, 276 222"/>
-      </circle>
-      <circle r="5" fill="${isDirty ? '#DC2626' : '#EA580C'}">
-        <animateMotion dur="2.1s" repeatCount="indefinite" path="M 552 92 C 506 92, 500 220, 484 222"/>
-      </circle>
-    `
-        : ''
-    }
-
-    <!-- TARGET LEAF NODE (THE BATTLEGROUND!) -->
-    <g class="${animShake}">
-      <rect x="280" y="192" width="200" height="66" rx="9" fill="${isDirty ? '#FEE2E2' : isConflict ? '#FEF3C7' : '#FFFFFF'}" stroke="${isDirty ? '#DC2626' : isConflict ? '#D97706' : '#004AAD'}" stroke-width="2.6"/>
-      <text x="380" y="213" text-anchor="middle" fill="${isDirty ? '#991B1B' : '#1E40AF'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isDirty ? '⚡ XUNG ĐỘT GHI ĐÈ TẠI CHỖ' : isCopyCost ? '100 TRIỆU TÀI KHOẢN → COPY O(N)?' : isConflict ? 'KHÓA LÁ → TREO LUỒNG B!' : 'TRANG LÁ #04 · DỮ LIỆU CHUNG'}
-      </text>
-      <rect x="294" y="222" width="78" height="26" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
-      <text x="333" y="239" text-anchor="middle" fill="#334155" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">#35: 4tr</text>
-
-      <rect x="380" y="222" width="88" height="26" rx="4" fill="${isDirty ? '#DC2626' : '#DBEAFE'}" stroke="${isDirty ? '#991B1B' : '#2563EB'}" stroke-width="1.5"/>
-      <text x="424" y="239" text-anchor="middle" fill="${isDirty ? '#FFFFFF' : '#1E3A8A'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isDirty ? '#42: 10→15?' : '#42: 10tr'}
-      </text>
-    </g>
-
-    <!-- Status Pill below Leaf -->
-    <rect x="86" y="274" width="588" height="34" rx="6" fill="${isDirty ? '#FEF2F2' : '#0F1D3A'}" stroke="${isDirty ? '#DC2626' : '#1D4ED8'}" stroke-width="1.4"/>
-    <text x="380" y="295" text-anchor="middle" fill="${isDirty ? '#991B1B' : '#FFFFFF'}" font-size="12.8" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-      ${
-        step === 0
-          ? 'Đúng 00:00:00 — Sao kê cần giữ nguyên #42 = 10tr, nhưng giao dịch nạp +5tr cũng phải ghi ngay!'
-          : step === 1
-            ? 'Cách 1 (Khóa toàn cây): Sao kê đúng nhưng 50.000 giao dịch/giây bị đứng hình chờ hàng phút!'
-            : step === 2
-              ? 'Cách 2 (Copy toàn bộ cây B-tree): 100 triệu tài khoản tốn O(N) thời gian & gấp đôi bộ nhớ!'
-              : 'Cách 3 (Ghi đè không khóa): Đọc lẫn số cũ–mới (Dirty Read), mất điện lúc Split làm hỏng cây!'
-      }
-    </text>
-  </svg>`;
-}
+const COW_ACCOUNTS: { id: string; balance: string; changed?: boolean }[] = [
+  { id: '#05', balance: '2 tr' },
+  { id: '#15', balance: '8 tr' },
+  { id: '#42', balance: '10 → 15 tr', changed: true },
+  { id: '#50', balance: '7 tr' },
+  { id: '#70', balance: '9 tr' },
+  { id: '#90', balance: '12 tr' },
+];
 
 const slide30: SlideDef = {
   number: 36,
-  title: 'Bài toán CoW B-tree: Sao kê 00:00 song song với giao dịch',
+  title: 'Bài toán CoW B-tree: Sao kê 00:00 & giao dịch trực tuyến',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'xfs-blue',
   stepCount: 3,
   leadIn:
-    '“XFS giúp tìm chỗ trống trên đĩa rất nhanh. Bây giờ xét một bài toán CSDL cực quen thuộc: ví điện tử 100 triệu tài khoản vừa phải chốt sao kê 00:00, vừa phải xử lý 50.000 giao dịch mỗi giây trên cùng một cây B-tree!”',
+    '“Ví điện tử dùng B-tree lưu 100 triệu tài khoản. Đúng 00:00, sao kê cần đọc nguyên trạng #42 = 10tr trong khi giao dịch mới ghi ngay #42 = 15tr. Ghi đè tại chỗ sẽ gặp vấn đề gì?”',
   fullScript:
-    'Hãy xét một bài toán thực tế gắn trực tiếp với chỉ mục B-tree: một hệ thống ví điện tử hoặc ngân hàng dùng B-tree để lưu số dư của 100 triệu tài khoản theo khóa ID. Đúng 0 giờ 00 phút, có hai tiến trình cùng truy cập vào nút lá chứa tài khoản #42 đang có 10 triệu: Luồng A là tiến trình kiểm toán chốt sao kê toàn hệ thống lúc 00:00, cần đọc chính xác trạng thái đóng băng #42 bằng 10 triệu. Cùng khoảnh khắc đó, Luồng B nhận giao dịch nạp thêm 5 triệu cho tài khoản #42 (cập nhật 10 triệu thành 15 triệu) ở tốc độ 50.000 giao dịch mỗi giây. Với B-tree ghi đè tại chỗ truyền thống, cả ba cách xử lý đều bế tắc: Khóa cây sẽ làm treo toàn bộ ứng dụng thanh toán; sao chép toàn bộ cây 100 triệu tài khoản tốn O(N) thời gian và nhân đôi dung lượng; còn cho ghi đè trực tiếp không khóa sẽ gây sai lệch số liệu sao kê và có nguy cơ hỏng cây nếu mất điện giữa phép tách nút. Làm sao cả hai luồng cùng thấy đúng phiên bản dữ liệu của mình mà không khóa cây và không copy cả cây?',
+    'Xét một bài toán quen thuộc trên CSDL B-tree lưu số dư 100 triệu tài khoản theo mã ID. Đúng 00:00, có hai tiến trình cùng chạy trên cây: Luồng A duyệt cây để chốt sao kê lúc 00:00 (cần thấy chính xác #42 = 10 triệu), đồng thời Luồng B nhận 50.000 giao dịch mỗi giây và nạp thêm 5 triệu vào chính tài khoản #42. Nếu dùng B-tree ghi đè tại chỗ truyền thống (Hàng A), ta mắc kẹt giữa hai lựa chọn: khóa cây sẽ làm treo giao dịch, còn cho ghi đè sẽ làm sai số sao kê hoặc hỏng cây khi mất điện. Ở Hàng B, mục tiêu của Copy-on-Write là giữ nguyên bản v1 (00:00) cho sao kê và chỉ cấp phát mới đúng đường đi 3 nút cho v2 — trong khi 5 trên 6 nhánh tài khoản còn lại không hề đổi và có thể dùng chung hoàn toàn!',
   fullView: {
-    summary: 'Bài toán thực tế trên B-tree chỉ mục số dư tài khoản: chạy đồng thời báo cáo chốt sao kê 00:00 và luồng giao dịch 50.000 GD/giây mà không khóa cây, không sao chép O(N) và không hỏng dữ liệu.',
+    summary: 'Đặt bài toán thực tế trên B-tree số dư tài khoản: vừa đọc bản chụp sao kê 00:00, vừa ghi 50.000 GD/giây mà không khóa cây và không sao chép cả cây O(N).',
     sections: [
       {
-        heading: 'Xung đột trên cùng một nút lá B-tree',
+        heading: 'Hàng A — Hạn chế của ghi đè tại chỗ (In-place)',
         bodyHtml:
-          '<p>B-tree lưu cặp <code>(ID → Số dư)</code> cho 100 triệu tài khoản. Tại thời điểm <code>00:00</code>, Luồng A cần đọc bản chụp nhất quán (<code>#42 = 10tr</code>) trong khi Luồng B phải ghi ngay giao dịch mới (<code>#42: 10tr → 15tr</code>).</p>',
+          '<p>Khóa toàn cây gây nghẽn 50.000 GD/giây; sao chép cả cây 100 triệu nút tốn $O(N)$; ghi đè không khóa làm sai số liệu sao kê (Dirty Read) và hỏng cây nếu mất điện lúc Split.</p>',
       },
       {
-        heading: 'Ba lối cụt của B-tree cập nhật tại chỗ (In-place)',
+        heading: 'Hàng B — Ý tưởng Copy-on-Write',
         bodyHtml:
-          '<ul>' +
-          '<li><strong>Khóa toàn cây (Global Lock):</strong> Treo 50.000 giao dịch/giây.</li>' +
-          '<li><strong>Nhân bản cả cây:</strong> Tốn $O(N)$ thời gian và gấp đôi bộ nhớ.</li>' +
-          '<li><strong>Ghi đè không khóa:</strong> Gây <em>Dirty Read</em> (sao kê sai lệch) và <em>Torn Write</em> nếu mất điện lúc tách nút.</li>' +
-          '</ul>',
+          '<p>Không sửa đè lá <code>#42: 10tr</code>; chỉ cấp mới đường dẫn lên <code>Root v2</code> ($h + 1$ trang) để hai phiên bản <code>v1</code> và <code>v2</code> dùng chung phần lớn cây con.</p>',
       },
     ],
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
-      <div class="slide-frame cow-frame">
+      <div class="slide-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title cow-title-anim"><span>Bài toán CoW:</span> Sao kê 00:00 &amp; 50.000 GD/giây</h1>
-            <p class="slide-lead">Cùng một cây B-tree lưu số dư <strong>100 triệu tài khoản</strong> — vừa phải đọc bản chốt <code>00:00</code>, vừa phải cập nhật số dư tức thì.</p>
+            <h1 class="slide-title"><span>Bài toán CoW:</span> Sao kê 00:00 &amp; 50.000 GD/giây</h1>
+            <p class="slide-lead">Cây B-tree lưu số dư <strong>100 triệu tài khoản</strong> — cần đọc đúng bản <code>00:00</code> trong khi vẫn ghi giao dịch mới tức thì.</p>
           </div>
-          <div class="cow-step-pills">
-            <button type="button" class="cow-pill is-on" data-c36-step="0">Tình huống</button>
-            <button type="button" class="cow-pill" data-c36-step="1">1. Khóa cây</button>
-            <button type="button" class="cow-pill" data-c36-step="2">2. Copy O(N)</button>
-            <button type="button" class="cow-pill is-danger" data-c36-step="3">3. Ghi đè</button>
+          <div class="xfs-legend">
+            <span><i class="s36-dot is-old"></i>Bản v1 (00:00)</span>
+            <span><i class="s36-dot is-new"></i>Bản v2 (Mới)</span>
+            <span><i class="s36-dot is-share"></i>Dùng chung</span>
           </div>
         </header>
 
-        <div class="canva-card cow-stage-card">
-          <div class="cow-svg-wrap" data-role="c36-svg"></div>
+        <div class="s27-rows">
+          <div class="canva-card s27-row cow-row" data-crow="a">
+            <div class="s27-row__head">
+              <strong>Hàng A · Ghi đè tại chỗ (In-place B-tree)</strong>
+              <span class="badge-err">Khóa cây → treo GD · Ghi đè → sai số #42!</span>
+            </div>
+            <div class="cow-bar-row">
+              <span class="cow-actor-chip is-blue">Sao kê 00:00 → đọc #42 = 10tr</span>
+              <span class="cow-arrow-mid is-err">⚡ ĐỤNG TẠI LÁ [#42]</span>
+              <span class="cow-actor-chip is-warn">Giao dịch → ghi #42 = 15tr</span>
+              <span class="cow-note-pill is-err">Copy cả cây 10⁸ nút = O(N)</span>
+            </div>
+          </div>
+
+          <div class="canva-card s27-row cow-row" data-crow="b">
+            <div class="s27-row__head">
+              <strong>Hàng B · Mục tiêu Copy-on-Write (Không ghi đè nút cũ)</strong>
+              <span class="badge-ok">Chạy song song · Chỉ ghi mới h + 1 trang!</span>
+            </div>
+            <div class="cow-bar-row">
+              <span class="cow-actor-chip is-blue">Root v1 → #42 = 10tr (bất biến)</span>
+              <span class="cow-arrow-mid is-ok">⇄ SONG SONG</span>
+              <span class="cow-actor-chip is-ok">Root v2 → #42 = 15tr (chỉ +3 nút)</span>
+              <span class="cow-note-pill is-ok">Snapshot O(1) · Không khóa</span>
+            </div>
+          </div>
         </div>
 
-        <div class="cow-trio">
-          <button type="button" class="canva-card cow-fail-card" data-c36-card="1">
-            <div class="cow-fail-top">
-              <span class="cow-badge is-warn">CÁCH 1 · KHÓA CÂY</span>
-              <strong>Treo giao dịch</strong>
-            </div>
-            <p>Chặn Luồng B chờ sao kê xong → app thanh toán đứng hình hàng phút.</p>
-          </button>
-
-          <button type="button" class="canva-card cow-fail-card" data-c36-card="2">
-            <div class="cow-fail-top">
-              <span class="cow-badge is-warn">CÁCH 2 · NHÂN BẢN CẢ CÂY</span>
-              <strong>Tốn O(N) đĩa &amp; giờ</strong>
-            </div>
-            <p>Sao chép toàn bộ 100 triệu nút B-tree → nhân đôi dung lượng lưu trữ.</p>
-          </button>
-
-          <button type="button" class="canva-card cow-fail-card" data-c36-card="3">
-            <div class="cow-fail-top">
-              <span class="cow-badge is-err">CÁCH 3 · GHI ĐÈ TẠI CHỖ</span>
-              <strong>Sai số &amp; hỏng cây</strong>
-            </div>
-            <p>Đọc lẫn số cũ–mới (Dirty Read), mất điện lúc Split làm đứt con trỏ.</p>
-          </button>
+        <div class="canva-card s27-extents" data-role="cow-accounts">
+          <div class="s27-ext-head">
+            <strong>6 nhóm tài khoản mẫu trong B-tree — chỉ <code>#42</code> thay đổi số dư</strong>
+            <span class="ext-hint">Nhấn từng tài khoản để kiểm tra: cần ghi mới hay dùng chung con trỏ?</span>
+          </div>
+          <div class="ext-grid">
+            ${COW_ACCOUNTS.map(
+              (acc, idx) => `
+              <button type="button" class="ext-card cow-acc-card" style="--ei:${idx}" data-changed="${acc.changed ? '1' : '0'}">
+                <span class="ext-tuple">${acc.id} · <strong>${acc.balance}</strong></span>
+                <span class="ext-badge" data-role="ab">${acc.changed ? 'Thay đổi · Nhấn kiểm tra' : 'Không đổi · Nhấn kiểm tra'}</span>
+              </button>
+            `,
+            ).join('')}
+          </div>
         </div>
 
-        <div class="xfs-conclusion-strip cow-q-strip">
-          <strong>Câu hỏi đặt ra:</strong> Làm sao <strong>không khóa cây</strong>, <strong>không copy cả cây</strong> mà Luồng A vẫn đọc <code>#42 = 10tr</code> còn Luồng B ghi ngay <code>15tr</code>?
-          <span>Đáp án: Copy-on-Write B-tree →</span>
+        <div class="xfs-conclusion-strip">
+          <strong>Câu hỏi:</strong> Khi chỉ có 1 lá <code>#42</code> đổi, làm sao tạo <code>Root v2</code> mà <strong>dùng chung 5/6 nhánh còn lại</strong> không cần copy?
+          <span>Xem giải pháp Path Copying ở trang sau →</span>
         </div>
       </div>
     `;
 
-    const selectStep = (st: number) => {
-      renderC36State(ctx.slideEl, st, ctx.getReducedMotion());
-    };
-
-    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-c36-step]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const st = Number(btn.dataset.c36Step);
-        if (st === 3) soundFx.playRootCollapse();
-        else soundFx.playOrderDial(st + 1);
-        selectStep(st);
-      });
-    });
-
-    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-c36-card]').forEach((card) => {
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('.cow-acc-card').forEach((card) => {
       card.addEventListener('click', (e) => {
         e.stopPropagation();
-        const st = Number(card.dataset.c36Card);
-        if (st === 3) soundFx.playRootCollapse();
-        else soundFx.playOrderDial(st + 1);
-        selectStep(st);
+        const isChanged = card.dataset.changed === '1';
+        card.classList.toggle('is-no', isChanged);
+        card.classList.toggle('is-ok', !isChanged);
+        card.querySelector<HTMLElement>('[data-role="ab"]')!.textContent = isChanged
+          ? 'Cấp mới đường đi (h+1)'
+          : 'Dùng chung 0 copy ✓';
       });
     });
   },
   renderStep(step, _prev, ctx) {
-    renderC36State(ctx.slideEl, step, ctx.getReducedMotion());
+    const rowA = ctx.slideEl.querySelector<HTMLElement>('[data-crow="a"]')!;
+    const rowB = ctx.slideEl.querySelector<HTMLElement>('[data-crow="b"]')!;
+    const accs = ctx.slideEl.querySelector<HTMLElement>('[data-role="cow-accounts"]')!;
+
+    rowA.classList.toggle('is-dim', step < 1);
+    rowA.classList.toggle('is-active-card', step === 1);
+    rowB.classList.toggle('is-dim', step < 2);
+    rowB.classList.toggle('is-active-card', step === 2);
+    accs.classList.toggle('is-dim', step < 3);
+    accs.classList.toggle('is-active-card', step === 3);
   },
 };
 
-function renderC36State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
-  const host = slideEl.querySelector<HTMLElement>('[data-role="c36-svg"]');
-  if (host) host.innerHTML = buildS36CollisionSvg(step, reducedMotion);
-
-  slideEl.querySelectorAll<HTMLElement>('[data-c36-step]').forEach((b) => {
-    b.classList.toggle('is-on', Number(b.dataset.c36Step) === step);
-  });
-
-  slideEl.querySelectorAll<HTMLElement>('[data-c36-card]').forEach((c) => {
-    const idx = Number(c.dataset.c36Card);
-    c.classList.toggle('is-dim', step > 0 && step < idx);
-    c.classList.toggle('is-active', step === idx);
-    c.classList.toggle('is-passed', step > idx);
-  });
-}
-
 // ============================================================================
-// SLIDE 31 (Deck #37) — Giải pháp Copy-on-Write: Path Copying & 2 Luồng Song Song
+// SLIDE 31 (Deck #37) — Giải pháp CoW: Path Copying bằng renderTreeScene chuẩn của deck
 // ============================================================================
-function buildS37PathCopySvg(step: number, reducedMotion: boolean): string {
-  const showPathCopy = step >= 1;
-  const showSharing = step >= 2;
-  const showDualRun = step >= 3;
+function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec {
+  const showV2 = step >= 1;
+  const showShare = step >= 2;
+  const showDual = step >= 3;
+  const v1Muted = step === 1 || step === 2;
 
-  const v1Op = step === 0 || showDualRun ? 1 : 0.56;
-  const flowCls = reducedMotion ? '' : 'cow-flow-line';
-  const pop1 = !reducedMotion && step === 1 ? 'cow-pop-1' : '';
-  const pop2 = !reducedMotion && step === 1 ? 'cow-pop-2' : '';
-  const pop3 = !reducedMotion && step === 1 ? 'cow-pop-3' : '';
-  const drawEdge = !reducedMotion && step === 1 ? 'cow-edge-draw' : '';
+  const nodes: TreeSceneSpec['nodes'] = [
+    // Root v1
+    {
+      id: 'root-v1',
+      x: showV2 ? 310 : 490,
+      y: 74,
+      cellW: 62,
+      cellH: 42,
+      state: showDual || step === 0 ? 'active' : 'normal',
+      opacity: v1Muted ? 0.58 : 1,
+      tag: showDual ? 'SAO KÊ 00:00 → Root v1' : 'Root v1 (00:00)',
+      tagPos: 'top',
+      tagTone: 'cobalt',
+      keys: [
+        { id: 'r1-30', label: '#30', tone: 'guide' },
+        { id: 'r1-60', label: '#60', tone: 'guide' },
+      ],
+    },
+    // Shared Left Internal
+    {
+      id: 'int-l',
+      x: 132,
+      y: 194,
+      cellW: 58,
+      cellH: 40,
+      state: showShare ? 'highlight-box' : 'normal',
+      tag: showShare ? 'Dùng chung v1+v2' : 'Nhánh trái',
+      tagPos: 'top',
+      tagTone: showShare ? 'warn' : 'default',
+      keys: [
+        { id: 'il-10', label: '#10', tone: showShare ? 'active' : 'default' },
+        { id: 'il-20', label: '#20', tone: showShare ? 'active' : 'default' },
+      ],
+    },
+    // Old Middle Internal v1
+    {
+      id: 'int-m1',
+      x: showV2 ? 344 : 490,
+      y: 194,
+      cellW: 66,
+      cellH: 40,
+      opacity: v1Muted ? 0.58 : 1,
+      tag: 'Cha v1',
+      tagPos: 'top',
+      tagTone: 'cobalt',
+      keys: [{ id: 'im1-42', label: '#42', tone: showDual ? 'guide' : 'default' }],
+    },
+    // Shared Right Internal
+    {
+      id: 'int-r',
+      x: 848,
+      y: 194,
+      cellW: 58,
+      cellH: 40,
+      state: showShare ? 'highlight-box' : 'normal',
+      tag: showShare ? 'Dùng chung v1+v2' : 'Nhánh phải',
+      tagPos: 'top',
+      tagTone: showShare ? 'warn' : 'default',
+      keys: [
+        { id: 'ir-75', label: '#75', tone: showShare ? 'active' : 'default' },
+        { id: 'ir-90', label: '#90', tone: showShare ? 'active' : 'default' },
+      ],
+    },
+    // Leaves
+    {
+      id: 'lf-l',
+      x: 132,
+      y: 320,
+      cellW: 62,
+      cellH: 42,
+      tag: showShare ? '0 copy' : undefined,
+      tagPos: 'bottom',
+      tagTone: 'warn',
+      keys: [
+        { id: 'l-05', label: '#05:2tr', tone: showShare ? 'active' : 'record' },
+        { id: 'l-15', label: '#15:8tr', tone: showShare ? 'active' : 'record' },
+      ],
+    },
+    {
+      id: 'lf-m1',
+      x: showV2 ? 344 : 490,
+      y: 320,
+      cellW: 88,
+      cellH: 42,
+      opacity: v1Muted ? 0.58 : 1,
+      state: showDual ? 'active' : 'normal',
+      tag: 'Lá v1 (giữ nguyên)',
+      tagPos: 'bottom',
+      tagTone: 'cobalt',
+      keys: [{ id: 'l-42-old', label: '#42: 10tr', tone: 'guide' }],
+    },
+    {
+      id: 'lf-r',
+      x: 848,
+      y: 320,
+      cellW: 62,
+      cellH: 42,
+      tag: showShare ? '0 copy' : undefined,
+      tagPos: 'bottom',
+      tagTone: 'warn',
+      keys: [
+        { id: 'l-70', label: '#70:9tr', tone: showShare ? 'active' : 'record' },
+        { id: 'l-90', label: '#90:12tr', tone: showShare ? 'active' : 'record' },
+      ],
+    },
+  ];
 
-  return `
-  <svg class="cow-svg" viewBox="0 0 740 426" role="img" aria-label="Hoạt họa Copy-on-Write Path Copying, dùng chung nhánh và đọc ghi song song MVCC trên B-tree tài khoản">
-    <defs>
-      <marker id="c37-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1D4ED8"/>
-      </marker>
-      <marker id="c37-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
-      </marker>
-      <marker id="c37-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7C3AED"/>
-      </marker>
-    </defs>
+  const edges: TreeSceneSpec['edges'] = [
+    { id: 'e-r1-l', fromNode: 'root-v1', portIndex: 0, toNode: 'int-l', state: v1Muted ? 'muted' : 'normal', arrow: true },
+    { id: 'e-r1-m1', fromNode: 'root-v1', portIndex: 1, toNode: 'int-m1', state: showDual ? 'active' : v1Muted ? 'muted' : 'normal', arrow: true },
+    { id: 'e-r1-r', fromNode: 'root-v1', portIndex: 2, toNode: 'int-r', state: v1Muted ? 'muted' : 'normal', arrow: true },
+    { id: 'e-il-l', fromNode: 'int-l', portIndex: 1, toNode: 'lf-l', state: showShare ? 'active' : 'normal', arrow: true },
+    { id: 'e-im1-l', fromNode: 'int-m1', portIndex: 0, toNode: 'lf-m1', state: showDual ? 'active' : v1Muted ? 'muted' : 'normal', arrow: true },
+    { id: 'e-ir-l', fromNode: 'int-r', portIndex: 1, toNode: 'lf-r', state: showShare ? 'active' : 'normal', arrow: true },
+  ];
 
-    <!-- TOP ROOT POINTER DIRECTORY -->
-    <rect x="18" y="8" width="704" height="48" rx="8" fill="#0F1D3A" stroke="#1D4ED8" stroke-width="1.6"/>
-    <text x="36" y="37" fill="#93C5FD" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT TABLE</text>
+  if (showV2) {
+    nodes.push(
+      {
+        id: 'root-v2',
+        x: 650,
+        y: 74,
+        cellW: 62,
+        cellH: 42,
+        state: 'success',
+        tag: showDual ? 'GIAO DỊCH LIVE → Root v2' : '③ Root v2 (Mới)',
+        tagPos: 'top',
+        tagTone: 'success',
+        keys: [
+          { id: 'r2-30', label: '#30', tone: 'success' },
+          { id: 'r2-60', label: '#60', tone: 'success' },
+        ],
+      },
+      {
+        id: 'int-m2',
+        x: 590,
+        y: 194,
+        cellW: 66,
+        cellH: 40,
+        state: 'success',
+        tag: '② Cha v2 (Mới)',
+        tagPos: 'top',
+        tagTone: 'success',
+        keys: [{ id: 'im2-42', label: '#42', tone: 'success' }],
+      },
+      {
+        id: 'lf-m2',
+        x: 590,
+        y: 320,
+        cellW: 88,
+        cellH: 42,
+        state: 'success',
+        tag: '① Lá mới (+5tr)',
+        tagPos: 'bottom',
+        tagTone: 'success',
+        keys: [{ id: 'l-42-new', label: '#42: 15tr', tone: 'success' }],
+      },
+    );
 
-    <!-- Pointer v1 -->
-    <rect x="148" y="17" width="246" height="30" rx="5" fill="${showDualRun || step === 0 ? '#1D4ED8' : 'rgba(148,163,184,0.22)'}" stroke="#60A5FA" stroke-width="1.4"/>
-    <text x="271" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-      ${showDualRun ? 'SAO KÊ 00:00 → Root v1 (O(1))' : 'v1 (00:00) → Root v1 · Bất biến'}
-    </text>
+    edges.push(
+      { id: 'e-r2-l', fromNode: 'root-v2', portIndex: 0, toNode: 'int-l', state: showShare ? 'dashed' : 'muted', label: showShare ? 'dùng chung' : undefined, arrow: true },
+      { id: 'e-r2-m2', fromNode: 'root-v2', portIndex: 1, toNode: 'int-m2', state: 'active', arrow: true },
+      { id: 'e-r2-r', fromNode: 'root-v2', portIndex: 2, toNode: 'int-r', state: showShare ? 'dashed' : 'muted', label: showShare ? 'dùng chung' : undefined, arrow: true },
+      { id: 'e-im2-l', fromNode: 'int-m2', portIndex: 0, toNode: 'lf-m2', state: 'active', arrow: true },
+    );
+  }
 
-    <!-- Pointer v2 -->
-    ${
-      showPathCopy
-        ? `
-      <rect x="412" y="17" width="294" height="30" rx="5" fill="#15803D" stroke="#4ADE80" stroke-width="1.5" class="${pop3}"/>
-      <text x="559" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${showDualRun ? 'GIAO DỊCH LIVE → Root v2 (Song song!)' : showSharing ? 'Dùng chung 6/9 nút (0 copy!)' : 'PATH COPY: cấp mới đúng 3 nút'}
-      </text>
-    `
-        : `
-      <text x="556" y="36" text-anchor="middle" fill="#CBD5E1" font-size="12" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Chờ giao dịch cập nhật #42: 10tr → 15tr</text>
-    `
-    }
-
-    <!-- Pointers from Root Table down -->
-    <path d="M 254 56 L 254 88" fill="none" stroke="#1D4ED8" stroke-width="2.5" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-    ${
-      showPathCopy
-        ? `<path d="M 516 56 L 516 88" fill="none" stroke="#16A34A" stroke-width="2.6" class="${flowCls}" marker-end="url(#c37-g)"/>`
-        : ''
-    }
-
-    <!-- LEVEL 0: ROOT v1 & ROOT v2 -->
-    <g opacity="${v1Op}">
-      <rect x="176" y="94" width="156" height="46" rx="7" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
-      <text x="254" y="112" text-anchor="middle" fill="#1E40AF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT v1 · 00:00</text>
-      <text x="254" y="131" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#30 | #60</text>
-    </g>
-
-    ${
-      showPathCopy
-        ? `
-      <g class="${pop3}">
-        <rect x="438" y="94" width="156" height="46" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
-        <text x="516" y="112" text-anchor="middle" fill="#15803D" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">③ ROOT v2 · MỚI</text>
-        <text x="516" y="131" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#30 | #60</text>
-      </g>
-    `
-        : ''
-    }
-
-    <!-- EDGES: L0 -> L1 -->
-    <path d="M 206 140 L 106 204" fill="none" stroke="#1D4ED8" stroke-width="2" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-    <path d="M 254 140 L 274 204" fill="none" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-    <path d="M 304 140 C 398 164, 540 174, 622 204" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-
-    ${
-      showPathCopy
-        ? `
-      <!-- Shared edges from Root v2 -->
-      <path d="M 464 140 C 330 162, 186 170, 126 204" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.8 : 2}" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#c37-p)" opacity="${showSharing ? 1 : 0.65}"/>
-      <path d="M 564 140 L 632 204" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.8 : 2}" stroke-dasharray="6 4" class="${flowCls}" marker-end="url(#c37-p)" opacity="${showSharing ? 1 : 0.65}"/>
-      <!-- New Path Copy edge L0 -> L1 -->
-      <path d="M 506 140 L 454 204" fill="none" stroke="#16A34A" stroke-width="2.8" pathLength="1" class="${drawEdge}" marker-end="url(#c37-g)"/>
-    `
-        : ''
-    }
-
-    <!-- LEVEL 1: INTERNAL NODES -->
-    <g>
-      <rect x="34" y="208" width="136" height="46" rx="7" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="2.2"/>
-      <text x="102" y="226" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#475569'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG v1+v2' : 'NHÁNH TRÁI'}</text>
-      <text x="102" y="245" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#10 | #20</text>
-    </g>
-
-    <g opacity="${v1Op}">
-      <rect x="210" y="208" width="128" height="46" rx="7" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.1"/>
-      <text x="274" y="226" text-anchor="middle" fill="#1E40AF" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">CHA CŨ (v1)</text>
-      <text x="274" y="245" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42</text>
-    </g>
-
-    ${
-      showPathCopy
-        ? `
-      <g class="${pop2}">
-        <rect x="384" y="208" width="136" height="46" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
-        <text x="452" y="226" text-anchor="middle" fill="#15803D" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">② CHA MỚI (v2)</text>
-        <text x="452" y="245" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42</text>
-      </g>
-    `
-        : ''
-    }
-
-    <g>
-      <rect x="564" y="208" width="142" height="46" rx="7" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="2.2"/>
-      <text x="635" y="226" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#475569'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG v1+v2' : 'NHÁNH PHẢI'}</text>
-      <text x="635" y="245" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#75 | #90</text>
-    </g>
-
-    <!-- EDGES: L1 -> L2 -->
-    <path d="M 76 254 L 62 318" fill="none" stroke="${showSharing ? '#7C3AED' : '#1D4ED8'}" stroke-width="1.9" marker-end="${showSharing ? 'url(#c37-p)' : 'url(#c37-b)'}"/>
-    <path d="M 130 254 L 154 318" fill="none" stroke="${showSharing ? '#7C3AED' : '#1D4ED8'}" stroke-width="1.9" marker-end="${showSharing ? 'url(#c37-p)' : 'url(#c37-b)'}"/>
-    <path d="M 254 254 L 254 318" fill="none" stroke="#1D4ED8" stroke-width="2.2" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-    <path d="M 304 254 C 366 284, 464 290, 514 318" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#c37-b)" opacity="${v1Op}"/>
-
-    ${
-      showPathCopy
-        ? `
-      <path d="M 426 254 L 392 318" fill="none" stroke="#16A34A" stroke-width="2.8" pathLength="1" class="${drawEdge}" marker-end="url(#c37-g)"/>
-      <path d="M 480 254 L 520 318" fill="none" stroke="#7C3AED" stroke-width="${showSharing ? 2.5 : 1.9}" stroke-dasharray="5 4" class="${flowCls}" marker-end="url(#c37-p)" opacity="${showSharing ? 1 : 0.65}"/>
-    `
-        : ''
-    }
-    <path d="M 635 254 L 635 318" fill="none" stroke="${showSharing ? '#7C3AED' : '#1D4ED8'}" stroke-width="1.9" marker-end="${showSharing ? 'url(#c37-p)' : 'url(#c37-b)'}"/>
-
-    <!-- LEVEL 2: LEAVES -->
-    <g>
-      <rect x="18" y="322" width="88" height="46" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="62" y="350" text-anchor="middle" fill="#0F1D3A" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#05|#10</text>
-    </g>
-    <g>
-      <rect x="114" y="322" width="88" height="46" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="158" y="350" text-anchor="middle" fill="#0F1D3A" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#15|#20</text>
-    </g>
-
-    <!-- Old Leaf v1 (#42 = 10tr) -->
-    <g opacity="${v1Op}">
-      <rect x="210" y="322" width="112" height="46" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
-      <text x="266" y="339" text-anchor="middle" fill="#1E40AF" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">LÁ CŨ · 00:00</text>
-      <text x="266" y="357" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42: 10tr</text>
-    </g>
-
-    <!-- New Leaf v2 (#42 = 15tr) -->
-    ${
-      showPathCopy
-        ? `
-      <g class="${pop1}">
-        <rect x="332" y="322" width="122" height="46" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2.5"/>
-        <text x="393" y="339" text-anchor="middle" fill="#15803D" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">① LÁ MỚI · v2</text>
-        <text x="393" y="357" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42: 15tr</text>
-      </g>
-    `
-        : ''
-    }
-
-    <!-- Shared Leaves -->
-    <g>
-      <rect x="466" y="322" width="106" height="46" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="519" y="339" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG' : 'LÁ #08'}</text>
-      <text x="519" y="357" text-anchor="middle" fill="#0F1D3A" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#50 | #55</text>
-    </g>
-    <g>
-      <rect x="582" y="322" width="140" height="46" rx="6" fill="${showSharing ? '#F5F3FF' : '#FFFFFF'}" stroke="${showSharing ? '#7C3AED' : '#004AAD'}" stroke-width="1.8"/>
-      <text x="652" y="339" text-anchor="middle" fill="${showSharing ? '#6D28D9' : '#64748B'}" font-size="8.8" font-weight="800" font-family="'IBM Plex Mono', monospace">${showSharing ? 'DÙNG CHUNG' : 'LÁ PHẢI'}</text>
-      <text x="652" y="357" text-anchor="middle" fill="#0F1D3A" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#70 | #85 | #90</text>
-    </g>
-
-    <!-- LIVE DUAL DATA BEADS (Step 3 — MVCC parallel reading without locks!) -->
-    ${
-      !reducedMotion && showDualRun
-        ? `
-      <circle r="6" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="2">
-        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 254 56 L 254 118 L 274 230 L 254 345"/>
+  // Dual animated MVCC beads at Step 3 (no clutter, ultra clean!)
+  const overlaySvg =
+    showDual && !reducedMotion
+      ? `
+      <circle r="7" fill="#004AAD" stroke="#FFFFFF" stroke-width="2.2">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 310 74 L 344 194 L 344 320"/>
       </circle>
-      <circle r="6" fill="#16A34A" stroke="#FFFFFF" stroke-width="2">
-        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 516 56 L 516 118 L 452 230 L 392 345"/>
+      <circle r="7" fill="#16A34A" stroke="#FFFFFF" stroke-width="2.2">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 650 74 L 590 194 L 590 320"/>
       </circle>
     `
-        : ''
-    }
+      : undefined;
 
-    <!-- BOTTOM CAPTION STRIP -->
-    <rect x="18" y="382" width="704" height="34" rx="6" fill="${showDualRun ? '#F0FDF4' : '#F8FAFC'}" stroke="${showDualRun ? '#16A34A' : '#CBD5E1'}" stroke-width="1.4"/>
-    <text x="370" y="403" text-anchor="middle" fill="${showDualRun ? '#15803D' : '#1E3A8A'}" font-size="12.4" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-      ${
-        step === 0
-          ? 'Cây B-tree v1 lưu 100 triệu tài khoản ở trạng thái chỉ đọc — chuẩn bị cập nhật #42: 10tr → 15tr.'
-          : step === 1
-            ? 'Path Copying: chỉ tạo mới đúng h + 1 = 3 nút (① Lá → ② Cha → ③ Root v2) · Lá cũ #42 = 10tr giữ nguyên!'
-            : step === 2
-              ? 'Structural Sharing: Root v2 trỏ thẳng sang 6/9 nút cũ (0 byte copy) · Với 10⁸ tài khoản chia sẻ > 99,999%!'
-              : '✓ Song song không khóa: Sao kê đi Root v1 đọc đúng 10tr · Giao dịch đi Root v2 đọc ngay 15tr!'
-      }
-    </text>
-  </svg>`;
+  return {
+    viewBox: [0, 0, 980, 384],
+    nodes,
+    edges,
+    overlaySvg,
+    note:
+      step === 0
+        ? 'Cây v1 ban đầu: mọi nút ở trạng thái bất biến (chỉ đọc).'
+        : step === 1
+          ? 'Path Copying: chỉ cấp mới đúng h + 1 = 3 nút (① Lá → ② Cha → ③ Root v2).'
+          : step === 2
+            ? 'Structural Sharing: Root v2 trỏ thẳng dùng chung nhánh trái & phải (0 copy — trên 10⁸ TK chia sẻ > 99,999%).'
+            : 'MVCC & Snapshot O(1): Sao kê đi Root v1 đọc 10tr · Giao dịch đi Root v2 đọc 15tr song song không khóa!',
+  };
 }
 
 const slide31: SlideDef = {
   number: 37,
-  title: 'Giải pháp CoW B-tree: Path Copying & Đọc–Ghi song song',
+  title: 'Giải pháp CoW: Path Copying & Đọc–Ghi song song',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'white',
   stepCount: 3,
   leadIn:
-    '“Để không bao giờ đụng vào bản sao kê 00:00 mà cũng không copy cả cây 100 triệu nút, Copy-on-Write B-tree dùng một ý tưởng cực đẹp: chỉ sao chép đúng một đường đi từ lá bị sửa lên gốc mới!”',
+    '“Không sửa đè lá cũ, không sao chép cả cây — Copy-on-Write chỉ tạo mới đúng một đường đi gồm h + 1 nút từ lá bị sửa lên gốc mới Root v2!”',
   fullScript:
-    'Hãy xem Copy-on-Write B-tree giải quyết bài toán số dư tài khoản #42 như thế nào qua 3 bước. Bước 1 — Path Copying: khi nạp thêm 5 triệu cho #42, ta tuyệt đối không ghi đè lá cũ [#42: 10tr]. Hệ thống cấp phát lá mới [#42: 15tr] ở vùng trống, rồi tạo bản sao mới cho nút cha và tạo gốc mới Root v2. Tổng số nút phải ghi mới đúng bằng chiều cao cộng 1 (ở đây là 3 trang — tức O(log_M N)). Bước 2 — Structural Sharing: toàn bộ các nhánh không liên quan (#10|#20, #50|#55, #75|#90) được Root v2 trỏ thẳng dùng chung với Root v1 mà không sao chép một byte nào. Trên cây thực tế 100 triệu tài khoản cao 4 tầng, mỗi giao dịch chỉ ghi mới 4 trang và chia sẻ trên 99,999% cây! Bước 3 — Đọc ghi song song không khóa và Snapshot O(1): Luồng sao kê cứ đi từ Root v1 để đọc đúng số dư 10 triệu lúc 00:00, trong khi luồng giao dịch mới chạy song song trên Root v2 với số dư 15 triệu. Chụp Snapshot cả CSDL chỉ tốn đúng 1 con trỏ gốc trong O(1)!',
+    'Nhìn trực tiếp lên cây B-tree chuẩn của chúng ta: ban đầu ở bước 0, toàn bộ cây v1 giữ trạng thái bất biến với #42 = 10 triệu. Sang bước 1 (Path Copying), khi nạp thêm 5 triệu, hệ thống chỉ cấp phát mới đúng 3 nút màu xanh lá từ dưới lên: lá mới #42 = 15 triệu, cha mới và Root v2. Sang bước 2 (Structural Sharing), Root v2 trỏ thẳng sang nhánh trái và nhánh phải của cây cũ — chia sẻ hoàn toàn không tốn một byte sao chép. Sang bước 3, hai luồng chạy song song không cần khóa: hạt xanh dương của sao kê đi từ Root v1 luôn đọc đúng 10 triệu, còn hạt xanh lá của giao dịch mới đi từ Root v2 đọc ngay 15 triệu. Tạo Snapshot 00:00 chỉ tốn đúng 1 con trỏ gốc trong O(1)!',
   fullView: {
-    summary: 'Giải quyết bài toán sao kê 00:00 + 50.000 GD/giây bằng Copy-on-Write Path Copying: chỉ ghi mới h + 1 nút, chia sẻ > 99,999% cây và đọc–ghi song song không khóa (MVCC).',
+    summary: 'Mô phỏng Path Copying, Structural Sharing và đọc–ghi song song (MVCC) trực tiếp trên cây B-tree tài khoản.',
     sections: [
       {
-        heading: 'Path Copying — O(log_M N) trang đĩa mới',
+        heading: '3 bước cốt lõi của Copy-on-Write B-tree',
         bodyHtml:
-          '<p>Cập nhật <code>#42: 10tr → 15tr</code> chỉ tạo mới đúng $h + 1$ nút dọc đường dẫn lên <code>Root v2</code>; lá cũ <code>#42: 10tr</code> được giữ nguyên bất biến.</p>',
-      },
-      {
-        heading: 'Structural Sharing & MVCC không khóa',
-        bodyHtml:
-          '<p><code>Root v1</code> và <code>Root v2</code> dùng chung toàn bộ các nhánh không đổi ($> 99{,}999\\%$ trên $10^8$ tài khoản). Luồng đọc sao kê đi theo <code>Root v1</code>, luồng giao dịch đi theo <code>Root v2</code> hoàn toàn không chặn nhau.</p>',
+          '<ol>' +
+          '<li><strong>Path Copying:</strong> Chỉ ghi mới $h + 1 = O(\\log_M N)$ trang dọc đường từ lá <code>#42</code> lên <code>Root v2</code>.</li>' +
+          '<li><strong>Structural Sharing:</strong> Dùng chung toàn bộ cây con không thay đổi ($> 99{,}999\\%$ trên $10^8$ tài khoản).</li>' +
+          '<li><strong>Snapshot $O(1)$ &amp; MVCC:</strong> Giữ lại con trỏ <code>Root v1</code> giúp sao kê và giao dịch chạy song song không cần khóa.</li>' +
+          '</ol>',
       },
     ],
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
-      <div class="slide-frame cow-frame">
+      <div class="slide-frame cow-clean-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title cow-title-anim"><span>Giải pháp CoW:</span> Path Copying &amp; Đọc–Ghi song song</h1>
-            <p class="slide-lead">Sửa <code>#42: 10tr → 15tr</code> mà <strong>không ghi đè lá cũ</strong> — sao kê và giao dịch chạy cùng lúc không cần khóa.</p>
+            <h1 class="slide-title"><span>Giải pháp CoW:</span> Path Copying &amp; Đọc–Ghi song song</h1>
+            <p class="slide-lead">Cập nhật <code>#42: 10tr → 15tr</code> bằng đúng <strong>h + 1 = 3 nút mới</strong> · hai phiên bản cùng tồn tại.</p>
           </div>
           <div class="cow-step-pills">
-            <button type="button" class="cow-pill is-on" data-c37-step="0">0. Cây v1</button>
+            <button type="button" class="cow-pill is-on" data-c37-step="0">0. Gốc v1</button>
             <button type="button" class="cow-pill" data-c37-step="1">1. Path Copy</button>
             <button type="button" class="cow-pill" data-c37-step="2">2. Dùng chung</button>
-            <button type="button" class="cow-pill is-ok" data-c37-step="3">3. Chạy song song</button>
+            <button type="button" class="cow-pill is-ok" data-c37-step="3">3. Song song MVCC</button>
           </div>
         </header>
 
-        <div class="cow37-layout">
-          <div class="canva-card cow-canvas-card">
-            <div class="cow-svg-wrap" data-role="c37-svg"></div>
-            <div class="s36-legend">
-              <span><i class="s36-dot is-new"></i>Ghi mới (h + 1 = 3 nút)</span>
-              <span><i class="s36-dot is-share"></i>Dùng chung con trỏ (0 copy)</span>
-              <span><i class="s36-dot is-old"></i>Bản gốc 00:00 (v1)</span>
-            </div>
+        <div class="canva-card cow37-big-stage">
+          <div class="cow37-tree-host" data-role="c37-tree"></div>
+        </div>
+
+        <div class="cow37-foot-kpis">
+          <div class="canva-card cow37-kpi-pill" data-c37-pt="1">
+            <code>O(log_M N)</code>
+            <strong>Chỉ ghi mới h + 1 = 3 trang</strong>
           </div>
-
-          <aside class="cow37-side">
-            <div class="canva-card cow37-steps">
-              <div class="cow-step-item" data-c37-pt="1">
-                <span class="cow-num">01</span>
-                <div>
-                  <strong>Chỉ ghi mới h + 1 nút</strong>
-                  <p>Sao chép đường đi <code>Lá → Cha → Root v2</code>; chi phí đúng <code>O(log_M N)</code>.</p>
-                </div>
-              </div>
-              <div class="cow-step-item" data-c37-pt="2">
-                <span class="cow-num">02</span>
-                <div>
-                  <strong>Chia sẻ cấu trúc &gt; 99,999%</strong>
-                  <p>Các nhánh không sửa được hai gốc dùng chung trực tiếp — không tốn bộ nhớ copy.</p>
-                </div>
-              </div>
-              <div class="cow-step-item" data-c37-pt="3">
-                <span class="cow-num">03</span>
-                <div>
-                  <strong>Snapshot O(1) &amp; MVCC</strong>
-                  <p>Giữ 1 con trỏ <code>Root v1</code> cho sao kê; giao dịch mới đi <code>Root v2</code> không bị chặn.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="canva-card cow37-kpi">
-              <div class="cow37-kpi-cell">
-                <strong>4 trang</strong>
-                <span>Ghi mới trên 10⁸ TK (h = 3)</span>
-              </div>
-              <div class="cow37-kpi-cell is-accent">
-                <strong>O(1)</strong>
-                <span>Chụp Snapshot 00:00</span>
-              </div>
-            </div>
-          </aside>
+          <div class="canva-card cow37-kpi-pill" data-c37-pt="2">
+            <code>&gt; 99,999%</code>
+            <strong>Chia sẻ con trỏ trên 10⁸ TK</strong>
+          </div>
+          <div class="canva-card cow37-kpi-pill" data-c37-pt="3">
+            <code>O(1) · MVCC</code>
+            <strong>Snapshot 1 con trỏ · không khóa</strong>
+          </div>
         </div>
       </div>
     `;
@@ -2884,19 +2726,24 @@ const slide31: SlideDef = {
         else if (st === 2) soundFx.playXfsDualIndexSync('alloc');
         else if (st === 3) soundFx.playSparkleChime();
         else soundFx.playOrderDial(3);
-        renderC37State(ctx.slideEl, st, ctx.getReducedMotion());
+        renderC37Tree(ctx.slideEl, st, ctx.getReducedMotion());
       });
     });
   },
   renderStep(step, _prev, ctx) {
-    renderC37State(ctx.slideEl, step, ctx.getReducedMotion());
+    renderC37Tree(ctx.slideEl, step, ctx.getReducedMotion());
+  },
+  cancelAnimations(slideEl) {
+    const t = slideEl.querySelector<HTMLElement>('[data-role="c37-tree"]');
+    if (t) cancelTreeAnimations(t);
   },
 };
 
-function renderC37State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
-  const host = slideEl.querySelector<HTMLElement>('[data-role="c37-svg"]');
-  if (host) host.innerHTML = buildS37PathCopySvg(step, reducedMotion);
-
+function renderC37Tree(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
+  const host = slideEl.querySelector<HTMLElement>('[data-role="c37-tree"]');
+  if (host) {
+    renderTreeScene(host, buildCowTreeScene(step, reducedMotion), { reducedMotion, duration: 480 });
+  }
   slideEl.querySelectorAll<HTMLElement>('[data-c37-step]').forEach((b) => {
     b.classList.toggle('is-on', Number(b.dataset.c37Step) === step);
   });
@@ -2908,87 +2755,72 @@ function renderC37State(slideEl: HTMLElement, step: number, reducedMotion: boole
 }
 
 // ============================================================================
-// SLIDE 32 (Deck #38) — Chốt giao dịch Nguyên tử (Atomic Switch), Đánh đổi & Tổng kết
+// SLIDE 32 (Deck #38) — Atomic Switch, Wandering Tree & Tổng kết Phần 5 (Tối giản 2 cột kiểu XFS)
 // ============================================================================
-function buildS38SwitchSvg(step: number, reducedMotion: boolean): string {
-  // 0: Phase A writing to free space; 1: Crash during Phase A -> v1 intact; 2+: Phase B atomic switch to v2
+function buildS38CleanSwitchSvg(step: number, reducedMotion: boolean): string {
   const isCrash = step === 1;
   const isFlip = step >= 2;
-  const flowCls = reducedMotion ? '' : 'cow-flow-line';
-  const pulseCls = !reducedMotion && isFlip ? 'cow-sonar-ring' : '';
   const shakeCls = !reducedMotion && isCrash ? 'cow-node-shake' : '';
 
   return `
-  <svg class="cow-svg" viewBox="0 0 640 340" role="img" aria-label="Hoạt họa lật con trỏ gốc nguyên tử Atomic Root Switch chống mất điện">
+  <svg class="cow-svg" viewBox="0 0 580 310" role="img" aria-label="Công tắc con trỏ gốc nguyên tử chống mất điện">
     <defs>
-      <marker id="c38-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <marker id="c38b-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
       </marker>
-      <marker id="c38-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1D4ED8"/>
+      <marker id="c38b-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#004AAD"/>
       </marker>
-      <marker id="c38-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <marker id="c38b-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
       </marker>
     </defs>
 
-    <!-- ATOMIC META-PAGE SWITCH TRACK -->
-    <rect x="20" y="14" width="600" height="72" rx="10" fill="#0F1D3A" stroke="#1D4ED8" stroke-width="1.8"/>
-    <text x="40" y="42" fill="#93C5FD" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">CON TRỎ GỐC</text>
-    <text x="40" y="62" fill="#94A3B8" font-size="10.2" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">Meta Page / Uberblock</text>
-
-    <!-- Sliding Switch Rail -->
-    <rect x="206" y="26" width="396" height="48" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1.4"/>
-    <!-- Active Sliding Thumb -->
-    <rect x="${isFlip ? 406 : 212}" y="31" width="190" height="38" rx="6" fill="${isFlip ? '#16A34A' : '#1D4ED8'}" class="cow-switch-thumb"/>
-
-    <text x="307" y="55" text-anchor="middle" fill="${isFlip ? '#94A3B8' : '#FFFFFF'}" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">
-      ${isFlip ? 'Root v1 (cũ)' : '● ACTIVE: Root v1'}
-    </text>
-    <text x="501" y="55" text-anchor="middle" fill="${isFlip ? '#FFFFFF' : isCrash ? '#FCA5A5' : '#94A3B8'}" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">
-      ${isFlip ? '✓ ACTIVE: Root v2' : isCrash ? '⚡ CHƯA LẬT' : 'Root v2 (chờ)'}
+    <!-- Meta Page / Superblock Toggle Rail -->
+    <rect x="20" y="14" width="540" height="62" rx="8" fill="#0F1D3A"/>
+    <text x="38" y="49" fill="#93C5FD" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">CON TRỎ GỐC</text>
+    <rect x="166" y="23" width="380" height="44" rx="6" fill="#1E293B"/>
+    <rect x="${isFlip ? 358 : 172}" y="28" width="182" height="34" rx="5" fill="${isFlip ? '#16A34A' : '#004AAD'}" class="cow-switch-thumb"/>
+    <text x="263" y="50" text-anchor="middle" fill="${isFlip ? '#94A3B8' : '#FFFFFF'}" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v1</text>
+    <text x="449" y="50" text-anchor="middle" fill="${isFlip ? '#FFFFFF' : isCrash ? '#FCA5A5' : '#94A3B8'}" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${isFlip ? '✓ Root v2' : isCrash ? '⚡ Chưa lật' : 'Root v2'}
     </text>
 
-    <!-- Arrows from Switch down to v1 & v2 -->
-    <path d="M 307 86 L 164 148" fill="none" stroke="${isFlip ? '#94A3B8' : '#16A34A'}" stroke-width="${isFlip ? 1.8 : 3}" marker-end="${isFlip ? 'url(#c38-b)' : 'url(#c38-g)'}"/>
-    <path d="M 501 86 L 478 148" fill="none" stroke="${isFlip ? '#16A34A' : isCrash ? '#DC2626' : '#3B82F6'}" stroke-width="${isFlip ? 3 : 2.2}" ${!isFlip ? 'stroke-dasharray="6 4"' : ''} class="${isFlip ? flowCls : ''}" marker-end="${isFlip ? 'url(#c38-g)' : isCrash ? 'url(#c38-r)' : 'url(#c38-b)'}"/>
+    <!-- Arrows -->
+    <path d="M 263 76 L 154 134" fill="none" stroke="${isFlip ? '#94A3B8' : '#16A34A'}" stroke-width="${isFlip ? 1.8 : 3}" marker-end="${isFlip ? 'url(#c38b-b)' : 'url(#c38b-g)'}"/>
+    <path d="M 449 76 L 426 134" fill="none" stroke="${isFlip ? '#16A34A' : isCrash ? '#DC2626' : '#2563EB'}" stroke-width="${isFlip ? 3 : 2.2}" ${!isFlip ? 'stroke-dasharray="6 4"' : ''} marker-end="${isFlip ? 'url(#c38b-g)' : isCrash ? 'url(#c38b-r)' : 'url(#c38b-b)'}"/>
 
-    <!-- LEFT CARD: VERSION v1 (ALWAYS SAFE!) -->
-    <g>
-      <rect x="20" y="154" width="286" height="118" rx="10" fill="${!isFlip ? '#EFF6FF' : '#F8FAFC'}" stroke="${!isFlip ? '#1D4ED8' : '#CBD5E1'}" stroke-width="2.2"/>
-      <text x="163" y="180" text-anchor="middle" fill="#1E40AF" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">CÂY v1 · TRẠNG THÁI 00:00</text>
-      <rect x="44" y="194" width="238" height="38" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
-      <text x="163" y="218" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v1 → Cha → #42: 10tr</text>
-      <text x="163" y="256" text-anchor="middle" fill="#15803D" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-        ${isCrash ? '✓ Nguyên vẹn 100% — bật máy chạy ngay!' : 'Không bao giờ bị ghi đè'}
-      </text>
-    </g>
+    <!-- Left Box: v1 -->
+    <rect x="20" y="140" width="254" height="106" rx="8" fill="#EFF6FF" stroke="#004AAD" stroke-width="2.2"/>
+    <text x="147" y="166" text-anchor="middle" fill="#004AAD" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">CÂY v1 · BẤT BIẾN</text>
+    <rect x="44" y="178" width="206" height="36" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+    <text x="147" y="201" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42: 10tr (00:00)</text>
+    <text x="147" y="234" text-anchor="middle" fill="#15803D" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">Luôn nguyên vẹn 100%</text>
 
-    <!-- RIGHT CARD: VERSION v2 (FREE SPACE WRITE) -->
+    <!-- Right Box: v2 -->
     <g class="${shakeCls}">
-      <rect x="334" y="154" width="286" height="118" rx="10" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#3B82F6'}" stroke-width="2.2" ${!isFlip ? 'stroke-dasharray="6 4"' : ''}/>
-      <text x="477" y="180" text-anchor="middle" fill="${isCrash ? '#B91C1C' : isFlip ? '#15803D' : '#1D4ED8'}" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isCrash ? '⚡ GHI DỞ 2/3 TRANG → BỎ QUA' : isFlip ? '✓ CÂY v2 · ĐÃ COMMIT' : 'PHA A · GHI VÀO VÙNG TRỐNG'}
+      <rect x="306" y="140" width="254" height="106" rx="8" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#2563EB'}" stroke-width="2.2" ${!isFlip ? 'stroke-dasharray="6 4"' : ''}/>
+      <text x="433" y="166" text-anchor="middle" fill="${isCrash ? '#B91C1C' : isFlip ? '#15803D' : '#1D4ED8'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${isCrash ? '⚡ GHI DỞ 2/3 → BỎ QUA' : isFlip ? '✓ ĐÃ COMMIT v2' : 'VÙNG TRỐNG (+3 TRANG)'}
       </text>
-      <rect x="358" y="194" width="238" height="38" rx="6" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="1.5"/>
-      <text x="477" y="218" text-anchor="middle" fill="${isCrash ? '#991B1B' : '#0F1D3A'}" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isCrash ? 'Root ✗ ← Cha ✓ ← #42: 15tr ✓' : 'Root v2 → Cha → #42: 15tr'}
+      <rect x="330" y="178" width="206" height="36" rx="5" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="1.5"/>
+      <text x="433" y="201" text-anchor="middle" fill="${isCrash ? '#991B1B' : '#0F1D3A'}" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${isCrash ? 'Root ✗ ← #42: 15tr' : '#42: 15tr (Mới)'}
       </text>
-      <text x="477" y="256" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#15803D' : '#475569'}" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-        ${isCrash ? 'Không có con trỏ trỏ tới → coi như vùng trống' : isFlip ? '1 thao tác lật con trỏ → có hiệu lực toàn bộ!' : 'Ghi đủ h+1 trang + checksum trước khi lật gốc'}
+      <text x="433" y="234" text-anchor="middle" fill="${isCrash ? '#991B1B' : '#475569'}" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+        ${isCrash ? 'Không ai trỏ tới → tự bỏ' : isFlip ? '1 nhịp đổi toàn bộ cây' : 'Ghi xong mới lật gốc'}
       </text>
-      ${isFlip ? `<circle cx="598" cy="176" r="9" fill="#16A34A" class="${pulseCls}" opacity="0.45"/>` : ''}
     </g>
 
-    <!-- BOTTOM VERDICT BAR -->
-    <rect x="20" y="288" width="600" height="38" rx="7" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#CBD5E1'}" stroke-width="1.5"/>
-    <text x="320" y="312" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#15803D' : '#1E3A8A'}" font-size="12.8" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
+    <!-- Verdict Bar -->
+    <rect x="20" y="262" width="540" height="36" rx="6" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#CBD5E1'}" stroke-width="1.4"/>
+    <text x="290" y="285" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#15803D' : '#004AAD'}" font-size="12.6" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
       ${
         isCrash
-          ? '⚡ Mất điện trước khi lật công tắc → tài khoản #42 vẫn nguyên vẹn 10tr · KHÔNG cần fsck!'
+          ? '⚡ Mất điện trước khi lật gốc → v1 nguyên vẹn 100%, khởi động ngay!'
           : isFlip
-            ? '✓ Pha B nguyên tử (All-or-Nothing): Giao dịch nạp +5tr chính thức có hiệu lực trong 1 nhịp!'
-            : 'Pha A ghi trước 3 trang mới xuống vùng trống — công tắc gốc chỉ lật sau khi đĩa ghi xong 100%.'
+            ? '✓ Pha B nguyên tử: đổi 1 con trỏ gốc → giao dịch +5tr có hiệu lực!'
+            : 'Pha A ghi trước 3 trang mới vào vùng trống · gốc vẫn giữ nguyên v1.'
       }
     </text>
   </svg>`;
@@ -2996,40 +2828,40 @@ function buildS38SwitchSvg(step: number, reducedMotion: boolean): string {
 
 const slide32: SlideDef = {
   number: 38,
-  title: 'Atomic Commit, Đánh đổi Wandering Tree & Tổng kết Phần 5',
+  title: 'Atomic Switch, Đánh đổi Wandering Tree & Tổng kết Phần 5',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'white',
   stepCount: 3,
   leadIn:
-    '“Còn một câu hỏi cuối cùng: nếu mất điện đúng lúc đang ghi 3 trang mới thì sao? Cơ chế lật công tắc gốc 2 pha sẽ biến CoW B-tree thành pháo đài bất tử — kèm theo một đánh đổi rất thú vị.”',
+    '“Nhờ chỉ lật duy nhất một con trỏ gốc sau khi ghi xong vùng trống, Copy-on-Write B-tree miễn nhiễm với mất điện — đổi lại một hiệu ứng rất đáng chú ý là Wandering Tree.”',
   fullScript:
-    'Copy-on-Write B-tree bảo vệ dữ liệu tuyệt đối trước mất điện bằng quy tắc 2 pha cực gọn. Ở Pha A, hệ thống ghi đủ h + 1 trang mới kèm checksum xuống vùng trống, trong khi công tắc gốc (Meta Page trong LMDB hay Uberblock trong ZFS) vẫn đang khóa chặt ở Root v1. Nếu mất điện ngay giữa Pha A, các trang ghi dở không hề có con trỏ nào trỏ tới nên tự động bị bỏ qua — cây v1 nguyên vẹn 100%, không cần quét sửa đĩa. Chỉ khi đĩa xác nhận đã ghi xong hoàn toàn, Pha B mới trượt công tắc gốc sang Root v2 trong đúng một thao tác nguyên tử. Đánh đổi duy nhất của CoW là hiệu ứng Wandering Tree: sửa 1 lá kéo theo cấp phát lại h + 1 nút đến gốc. Nhưng vì B-tree có bậc M rất lớn nên chiều cao h chỉ 3 đến 4 tầng, lại có thể gom hàng nghìn giao dịch trong RAM trước khi lật gốc một lần, nên chi phí khuếch đại ghi rất nhỏ. Đó là lý do các hệ thống hàng đầu như LMDB, CouchDB, ZFS và Btrfs đều xây dựng trên Copy-on-Write B-tree — khép lại Phần 5 về sức sống mạnh mẽ của họ cây B-tree.',
+    'Cơ chế chốt giao dịch của Copy-on-Write B-tree chỉ gồm 2 pha rõ ràng: Pha A ghi đủ h + 1 trang mới xuống vùng trống trong khi con trỏ gốc vẫn trỏ vào v1. Nếu mất điện ở Pha A, các trang ghi dở không có ai trỏ tới nên bị bỏ qua tự nhiên — cây v1 nguyên vẹn 100%. Khi đĩa đã ghi xong hoàn toàn, Pha B lật con trỏ gốc sang Root v2 trong một thao tác nguyên tử. Đánh đổi của CoW là hiệu ứng Wandering Tree: sửa 1 lá phải cấp phát lại h + 1 nút đến gốc. Nhưng vì B-tree có bậc M lớn nên chiều cao h chỉ 3 đến 4 tầng và có thể gom đợt giao dịch trong RAM (TXG), chi phí này rất nhỏ để đổi lấy độ tin cậy của LMDB, ZFS và Btrfs.',
   fullView: {
-    summary: 'Hoàn thiện kiến trúc Copy-on-Write B-tree: lật con trỏ gốc 2 pha (Atomic Root Switch), đánh đổi Wandering Tree và ứng dụng thực tế (LMDB, CouchDB, ZFS, Btrfs).',
+    summary: 'Giao thức 2 pha Atomic Root Switch chống mất điện, đánh đổi Wandering Tree và tổng kết Phần 5.',
     sections: [
       {
-        heading: 'Lật con trỏ gốc nguyên tử (Atomic Root Switch)',
+        heading: 'Atomic Root Switch (2 pha)',
         bodyHtml:
-          '<p><strong>Pha A:</strong> Ghi đủ $h+1$ trang mới vào vùng trống; mất điện ở Pha A bỏ qua trang dở, giữ nguyên <code>Root v1</code>. <strong>Pha B:</strong> Ghi 1 block Meta/Uberblock chuyển gốc sang <code>Root v2</code>.</p>',
+          '<p>Pha A ghi trước $h+1$ trang vào vùng trống; mất điện ở Pha A giữ nguyên <code>Root v1</code>. Pha B lật 1 con trỏ gốc sang <code>Root v2</code>.</p>',
       },
       {
-        heading: 'Đánh đổi Wandering Tree & Cách khấu hao',
+        heading: 'Đánh đổi Wandering Tree & Thực tế',
         bodyHtml:
-          '<p>Sửa 1 lá kéo theo ghi mới $h+1$ nút cha (Write Amplification). Nhờ B-tree có fanout $M$ lớn ($h \\approx 3\\text{–}4$) và gom nhiều giao dịch theo đợt (batching/TXG), chi phí ghi gốc được chia nhỏ tối đa.</p>',
+          '<p>Sửa 1 lá kéo theo ghi mới $h+1$ nút lên gốc. Nhờ B-tree có $M$ lớn ($h \\approx 3\\text{–}4$) và gom đợt giao dịch (TXG), chi phí khuếch đại ghi rất thấp.</p>',
       },
     ],
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
-      <div class="slide-frame cow-frame">
+      <div class="slide-frame cow-clean-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title cow-title-anim"><span>Atomic Switch</span> &amp; Đánh đổi Wandering Tree</h1>
-            <p class="slide-lead">Chốt giao dịch bằng <strong>1 nhịp lật con trỏ gốc</strong> — bất tử trước mất điện và bài toán đánh đổi thực tế.</p>
+            <h1 class="slide-title"><span>Atomic Switch</span> &amp; Đánh đổi Wandering Tree</h1>
+            <p class="slide-lead">Miễn nhiễm mất điện nhờ lật <strong>1 con trỏ gốc</strong> · đối chiếu nhanh <code>XFS</code> và <code>CoW</code>.</p>
           </div>
           <div class="cow-step-pills">
             <button type="button" class="cow-pill is-on" data-c38-step="0">Pha A: Ghi trống</button>
-            <button type="button" class="cow-pill is-danger" data-c38-step="1">⚡ Ngắt điện Pha A</button>
+            <button type="button" class="cow-pill is-danger" data-c38-step="1">⚡ Mất điện Pha A</button>
             <button type="button" class="cow-pill is-ok" data-c38-step="2">✓ Pha B: Lật gốc</button>
           </div>
         </header>
@@ -3042,33 +2874,24 @@ const slide32: SlideDef = {
           <aside class="cow38-side">
             <div class="canva-card cow38-wander" data-c38-box="wander">
               <div class="cow38-head">
-                <span class="cow-badge is-warn">ĐÁNH ĐỔI · WANDERING TREE</span>
+                <span class="cow-badge is-warn">WANDERING TREE</span>
                 <code>h ≈ 3–4</code>
               </div>
               <strong>1 lá đổi → ghi mới h + 1 trang lên gốc</strong>
-              <p>Tăng khuếch đại ghi &amp; phân mảnh tuần tự, nhưng B-tree có <strong>M rất lớn</strong> và gom hàng nghìn giao dịch theo đợt (<code>TXG</code>) nên chi phí thực tế cực thấp.</p>
+              <p>B-tree có bậc <strong>M lớn</strong> + gom đợt <code>TXG</code> trong RAM nên chi phí ghi thêm rất nhỏ.</p>
             </div>
 
             <div class="canva-card cow38-apps" data-c38-box="apps">
-              <div class="s36-card-kicker">ỨNG DỤNG THỰC TẾ &amp; ĐỐI CHIẾU XFS</div>
-              <div class="cow38-app-row">
-                <code>LMDB · BoltDB</code>
-                <span>CSDL đọc–ghi song song không khóa (MVCC)</span>
-              </div>
-              <div class="cow38-app-row">
-                <code>ZFS · Btrfs</code>
-                <span>Snapshot 10 TB trong O(1), miễn nhiễm mất điện</span>
-              </div>
-              <div class="cow38-app-row is-vs">
-                <code>XFS vs CoW</code>
-                <span><strong>XFS:</strong> ghi tại chỗ + Journal · <strong>CoW:</strong> bất biến + Atomic Flip</span>
-              </div>
+              <div class="s36-card-kicker">ỨNG DỤNG THỰC TẾ</div>
+              <div class="cow38-app-row"><code>LMDB · BoltDB</code><span>MVCC đọc–ghi không khóa</span></div>
+              <div class="cow38-app-row"><code>ZFS · Btrfs</code><span>Snapshot O(1) · bất tử mất điện</span></div>
+              <div class="cow38-app-row is-vs"><code>XFS vs CoW</code><span>Tại chỗ + Journal ⇄ Bất biến + Lật gốc</span></div>
             </div>
           </aside>
         </div>
 
         <div class="s36-foot">
-          <strong>Tổng kết Phần 5:</strong> Từ <code>B+ / B*</code> (hiệu năng I/O), <code>XFS</code> (2 cây <code>cntbt + bnobt</code>) đến <code>Copy-on-Write B-tree</code> (LMDB · ZFS · Btrfs) — B-tree là trụ cột của lưu trữ hiện đại.
+          <strong>Tổng kết Phần 5:</strong> <code>B+ / B*</code> (tối ưu I/O) · <code>XFS</code> (2 cây <code>cntbt + bnobt</code>) · <code>CoW B-tree</code> (LMDB · ZFS · Btrfs).
         </div>
       </div>
     `;
@@ -3080,19 +2903,19 @@ const slide32: SlideDef = {
         if (st === 1) soundFx.playRootCollapse();
         else if (st === 2) soundFx.playSparkleChime();
         else soundFx.playOrderDial(3);
-        renderC38State(ctx.slideEl, st, ctx.getReducedMotion());
+        renderC38CleanState(ctx.slideEl, st, ctx.getReducedMotion());
       });
     });
   },
   renderStep(step, _prev, ctx) {
-    renderC38State(ctx.slideEl, step, ctx.getReducedMotion());
+    renderC38CleanState(ctx.slideEl, step, ctx.getReducedMotion());
   },
 };
 
-function renderC38State(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
+function renderC38CleanState(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
   const phase = Math.min(step, 2);
   const host = slideEl.querySelector<HTMLElement>('[data-role="c38-svg"]');
-  if (host) host.innerHTML = buildS38SwitchSvg(phase, reducedMotion);
+  if (host) host.innerHTML = buildS38CleanSwitchSvg(phase, reducedMotion);
 
   slideEl.querySelectorAll<HTMLElement>('[data-c38-step]').forEach((b) => {
     b.classList.toggle('is-on', Number(b.dataset.c38Step) === phase);
@@ -3105,343 +2928,101 @@ function renderC38State(slideEl: HTMLElement, step: number, reducedMotion: boole
 }
 
 // ============================================================================
-// SLIDE 33 (Deck #39) — Trang Cảm Ơn: Video B-tree truy xuất từng chữ cái "CẢM ƠN ĐÃ LẮNG NGHE"
+// SLIDE 33 (Deck #39) — Trang Cảm Ơn: Video Canvas 60fps B-tree Bảng Chữ Cái (Insert + Search)
+// Đồng bộ 100% phong cách Xanh Blueprint sáng của Trang Bìa Nhóm 10!
 // ============================================================================
-interface ThankKeyDef {
-  key: number;
-  ch: string;
-  wordBreakAfter?: boolean;
-  /** Exact SVG coordinates of the key cell center on the B-tree */
-  x: number;
-  y: number;
-  /** Which leaf branch (0..3) or -1 if stored directly in Root */
-  branch: number;
-  /** Beam path from Root to this key */
-  beamPath: string;
-}
-
-const THANK_KEYS: ThankKeyDef[] = [
-  // Leaf 0: [1:C | 2:Ả | 3:M]
-  { key: 1, ch: 'C', x: 74, y: 238, branch: 0, beamPath: 'M 380 86 C 280 120, 146 146, 74 220' },
-  { key: 2, ch: 'Ả', x: 126, y: 238, branch: 0, beamPath: 'M 380 86 C 284 120, 168 148, 126 220' },
-  { key: 3, ch: 'M', wordBreakAfter: true, x: 178, y: 238, branch: 0, beamPath: 'M 380 86 C 292 120, 198 150, 178 220' },
-  // Root key 4: Ơ
-  { key: 4, ch: 'Ơ', x: 350, y: 74, branch: -1, beamPath: 'M 440 24 L 350 62' },
-  // Leaf 1: [5:N | 6:Đ | 7:Ã]
-  { key: 5, ch: 'N', wordBreakAfter: true, x: 292, y: 238, branch: 1, beamPath: 'M 392 86 C 350 132, 310 164, 292 220' },
-  { key: 6, ch: 'Đ', x: 344, y: 238, branch: 1, beamPath: 'M 392 86 C 366 132, 350 166, 344 220' },
-  { key: 7, ch: 'Ã', wordBreakAfter: true, x: 396, y: 238, branch: 1, beamPath: 'M 392 86 C 392 132, 396 166, 396 220' },
-  // Root key 8: L
-  { key: 8, ch: 'L', x: 440, y: 74, branch: -1, beamPath: 'M 440 24 L 440 62' },
-  // Leaf 2: [9:Ắ | 10:N | 11:G]
-  { key: 9, ch: 'Ắ', x: 486, y: 238, branch: 2, beamPath: 'M 486 86 C 486 132, 486 166, 486 220' },
-  { key: 10, ch: 'N', x: 538, y: 238, branch: 2, beamPath: 'M 486 86 C 510 132, 530 166, 538 220' },
-  { key: 11, ch: 'G', wordBreakAfter: true, x: 590, y: 238, branch: 2, beamPath: 'M 486 86 C 534 132, 574 164, 590 220' },
-  // Root key 12: N
-  { key: 12, ch: 'N', x: 530, y: 74, branch: -1, beamPath: 'M 440 24 L 530 62' },
-  // Leaf 3: [13:G | 14:H | 15:E]
-  { key: 13, ch: 'G', x: 702, y: 238, branch: 3, beamPath: 'M 548 86 C 618 122, 682 152, 702 220' },
-  { key: 14, ch: 'H', x: 754, y: 238, branch: 3, beamPath: 'M 548 86 C 640 122, 724 150, 754 220' },
-  { key: 15, ch: 'E', x: 806, y: 238, branch: 3, beamPath: 'M 548 86 C 664 122, 768 148, 806 220' },
-];
-
-const s39PlaybackMap = new WeakMap<HTMLElement, { timer: number | null; paused: boolean; idx: number }>();
-
-function stopS39Playback(slideEl: HTMLElement): void {
-  const st = s39PlaybackMap.get(slideEl);
-  if (st && st.timer !== null) {
-    window.clearTimeout(st.timer);
-    st.timer = null;
-  }
-}
-
-function buildS39TreeSvg(): string {
-  const renderCell = (k: ThankKeyDef, rx: number, ry: number, w: number, h: number) => `
-    <g class="ty-cell" data-ty-key="${k.key}">
-      <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="6" class="ty-cell-bg"/>
-      <text x="${rx + w / 2}" y="${ry + 15}" text-anchor="middle" class="ty-cell-k">${String(k.key).padStart(2, '0')}</text>
-      <text x="${rx + w / 2}" y="${ry + 36}" text-anchor="middle" class="ty-cell-ch">${k.ch}</text>
-    </g>
-  `;
-
-  const leafGroups = [
-    { idx: 0, x: 40, keys: THANK_KEYS.filter((k) => k.branch === 0), label: 'LÁ 0 (< 04)' },
-    { idx: 1, x: 258, keys: THANK_KEYS.filter((k) => k.branch === 1), label: 'LÁ 1 (04..08)' },
-    { idx: 2, x: 452, keys: THANK_KEYS.filter((k) => k.branch === 2), label: 'LÁ 2 (08..12)' },
-    { idx: 3, x: 668, keys: THANK_KEYS.filter((k) => k.branch === 3), label: 'LÁ 3 (> 12)' },
-  ];
-  const rootKeys = THANK_KEYS.filter((k) => k.branch === -1);
-
-  return `
-  <svg class="ty-svg" viewBox="0 0 880 286" role="img" aria-label="Cây B-tree bậc 4 truy xuất 15 chữ cái hiện ra lời kết CẢM ƠN ĐÃ LẮNG NGHE">
-    <defs>
-      <filter id="ty-glow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="4" result="blur"/>
-        <feMerge>
-          <feMergeNode in="blur"/>
-          <feMergeNode in="SourceGraphic"/>
-        </feMerge>
-      </filter>
-    </defs>
-
-    <!-- Entry probe arrow into Root -->
-    <line x1="440" y1="8" x2="440" y2="38" stroke="#60A5FA" stroke-width="2.2" stroke-dasharray="4 3"/>
-    <circle cx="440" cy="14" r="4" fill="#38BDF8"/>
-
-    <!-- Static Structural Edges (Root -> 4 Leaves) -->
-    <path d="M 332 98 C 254 134, 174 156, 126 198" fill="none" stroke="rgba(147,197,253,0.34)" stroke-width="2.2" data-ty-branch="0" class="ty-edge"/>
-    <path d="M 396 98 C 374 138, 356 164, 344 198" fill="none" stroke="rgba(147,197,253,0.34)" stroke-width="2.2" data-ty-branch="1" class="ty-edge"/>
-    <path d="M 484 98 C 506 138, 524 164, 538 198" fill="none" stroke="rgba(147,197,253,0.34)" stroke-width="2.2" data-ty-branch="2" class="ty-edge"/>
-    <path d="M 548 98 C 626 134, 706 156, 754 198" fill="none" stroke="rgba(147,197,253,0.34)" stroke-width="2.2" data-ty-branch="3" class="ty-edge"/>
-
-    <!-- Active Animated Beam Layer -->
-    <path data-role="ty-beam" d="" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" filter="url(#ty-glow)" opacity="0"/>
-    <circle data-role="ty-pulse" cx="440" cy="74" r="10" fill="none" stroke="#FACC15" stroke-width="2.6" opacity="0"/>
-
-    <!-- ROOT NODE [ 04:Ơ | 08:L | 12:N ] -->
-    <g class="ty-node-box">
-      <rect x="304" y="42" width="272" height="64" rx="10" fill="rgba(15,29,58,0.92)" stroke="#3B82F6" stroke-width="2"/>
-      <text x="318" y="34" fill="#93C5FD" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT · B-TREE M = 4 (h = 1)</text>
-      ${rootKeys.map((k, idx) => renderCell(k, 316 + idx * 86, 51, 76, 46)).join('')}
-    </g>
-
-    <!-- 4 LEAF NODES -->
-    ${leafGroups
-      .map(
-        (lg) => `
-      <g class="ty-node-box" data-ty-leaf="${lg.idx}">
-        <rect x="${lg.x}" y="204" width="172" height="64" rx="10" fill="rgba(15,29,58,0.88)" stroke="rgba(96,165,250,0.65)" stroke-width="1.8"/>
-        <text x="${lg.x + 86}" y="282" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700" font-family="'IBM Plex Mono', monospace">${lg.label}</text>
-        ${lg.keys.map((k, ki) => renderCell(k, lg.x + 10 + ki * 52, 213, 48, 46)).join('')}
-      </g>
-    `,
-      )
-      .join('')}
-  </svg>`;
-}
+const s39Controllers = new WeakMap<HTMLElement, ThankYouController>();
 
 const slide33: SlideDef = {
   number: 39,
-  title: 'Cảm ơn đã lắng nghe — B-tree In-order Finale',
+  title: 'Cảm ơn đã lắng nghe — Video B-tree Bảng Chữ Cái (Insert & Search)',
   chapter: 'Lời kết · Q&A',
   theme: 'cover',
   stepCount: 0,
   leadIn:
-    '“Và để khép lại bài thuyết trình, hãy xem chính cây B-tree bậc 4 duyệt trung thứ tự 15 khóa từ 01 đến 15 để gửi lời cảm ơn tới thầy cô và các bạn!”',
+    '“Để khép lại bài trình bày, hãy xem cây B-tree bảng chữ cái bậc 4 tự động INSERT 15 chữ cái (kèm tách nút Split) rồi chạy SEARCH từng chữ cái bay lên ghép thành lời cảm ơn của Nhóm 10!”',
   fullScript:
-    'Cảm ơn thầy cô và các bạn đã lắng nghe bài thuyết trình của nhóm về cấu trúc dữ liệu B-tree — từ bài toán bộ nhớ ngoài, các thao tác cơ bản, cài đặt Python, phân tích độ phức tạp cho đến các biến thể B+, B*, XFS và Copy-on-Write B-tree. Nhóm rất mong nhận được câu hỏi và góp ý từ thầy cô và các bạn!',
+    'Cảm ơn thầy cô và các bạn đã lắng nghe bài thuyết trình của Nhóm 10 về cấu trúc dữ liệu B-tree cùng các cải tiến và ứng dụng thực tế. Nhóm rất mong nhận được câu hỏi và góp ý từ thầy cô và các bạn!',
   fullView: {
-    summary: 'Trang kết thúc trực quan: mô phỏng dạng video cây B-tree bậc 4 duyệt trung thứ tự (In-order Traversal) 15 khóa 01..15 để lần lượt truy xuất các chữ cái tạo thành lời kết “CẢM ƠN ĐÃ LẮNG NGHE!”.',
+    summary: 'Trang kết thúc hoạt họa Canvas 60fps đồng bộ phong cách Blueprint sáng của Nhóm 10: B-tree bậc M = 4 lưu bảng chữ cái tiếng Việt thực hiện thật hai thao tác INSERT (có Split) và SEARCH truy xuất từng chữ cái ghép thành "CẢM ƠN ĐÃ LẮNG NGHE!".',
     sections: [
       {
-        heading: 'Cấu trúc cây B-tree bậc M = 4 của lời kết',
+        heading: 'Hai pha thuật toán trên cây B-tree Bảng Chữ Cái',
         bodyHtml:
-          '<p>Gốc chứa 3 khóa dẫn đường <code>[04:Ơ | 08:L | 12:N]</code>; 4 lá đầy đủ 3 khóa <code>[01:C, 02:Ả, 03:M]</code>, <code>[05:N, 06:Đ, 07:Ã]</code>, <code>[09:Ắ, 10:N, 11:G]</code>, <code>[13:G, 14:H, 15:E]</code>. Phép duyệt trung thứ tự trả đúng chuỗi <strong>CẢM ƠN ĐÃ LẮNG NGHE!</strong></p>',
+          '<ol>' +
+          '<li><strong>Pha 1 — Insert (15 chữ cái):</strong> Chèn lần lượt <code>A, Ă, B, C, Đ, E, G, H, I, K, L, M, N, Ơ, T</code> vào B-tree bậc 4, tự động tách nút <em>Split</em> khi đầy 3 khóa.</li>' +
+          '<li><strong>Pha 2 — Search (15 lần tìm):</strong> Tìm theo thứ tự từ điển từng chữ cái và bay lên ghép thành lời kết <strong>CẢM ƠN ĐÃ LẮNG NGHE!</strong></li>' +
+          '</ol>',
       },
     ],
   },
   mount(ctx) {
-    const letterSlotsHtml = THANK_KEYS.map(
-      (k) => `
-      <span class="ty-slot" data-ty-slot="${k.key}">
-        <span class="ty-slot-char">${k.ch}</span>
-        <span class="ty-slot-key">${String(k.key).padStart(2, '0')}</span>
-      </span>${k.wordBreakAfter ? '<span class="ty-space" aria-hidden="true"></span>' : ''}
-    `,
-    ).join('');
-
     ctx.slideEl.innerHTML = `
-      <div class="slide-frame ty-frame">
-        <div class="ty-top-bar">
-          <div class="ty-live-pill">
-            <span class="ty-rec-dot"></span>
-            <span>B-TREE IN-ORDER RETRIEVAL · LIVE PLAYBACK</span>
+      <div class="slide-frame ty2-frame">
+        <div class="ty2-topbar">
+          <div class="ty2-brand-chips">
+            <span class="cover-chip-top">NHÓM 10 · CTDL &amp; GT</span>
+            <span class="ty2-phase is-insert" data-role="ty2-phase">PHA 1 · INSERT</span>
           </div>
-          <div class="ty-query-readout" data-role="ty-log">READY · BTree(M=4).inorder_traverse()</div>
+          <div class="ty2-log" data-role="ty2-log">BTree(M=4) · Bảng chữ cái tiếng Việt</div>
         </div>
 
-        <!-- REVEALED MESSAGE STAGE -->
-        <div class="ty-message-stage" data-role="ty-stage">
-          <div class="ty-letters">${letterSlotsHtml}<span class="ty-bang" data-role="ty-bang">!</span></div>
-          <p class="ty-subline" data-role="ty-subline">
-            Cấu trúc dữ liệu &amp; Giải thuật · <strong>B-Tree &amp; Các Biến Thể Hiện Đại</strong> · Q&amp;A — Mời thầy cô &amp; các bạn đặt câu hỏi
-          </p>
+        <div class="canva-card ty2-canvas-card">
+          <canvas class="ty2-canvas" data-role="ty2-canvas" width="1080" height="520" aria-label="Video B-tree bảng chữ cái chạy Insert và Search tạo lời cảm ơn"></canvas>
         </div>
 
-        <!-- ANIMATED B-TREE VIDEO CANVAS -->
-        <div class="ty-tree-stage">
-          ${buildS39TreeSvg()}
-        </div>
-
-        <!-- VIDEO PLAYER CONTROLS -->
-        <div class="ty-player-bar">
-          <div class="ty-player-btns">
-            <button type="button" class="ty-ctrl-btn is-primary" data-role="ty-toggle">⏸ Tạm dừng</button>
-            <button type="button" class="ty-ctrl-btn" data-role="ty-replay">↺ Phát lại video</button>
+        <div class="canva-card ty2-controls">
+          <div class="ty2-btn-group">
+            <button type="button" class="ty2-btn is-primary" data-role="ty2-toggle">⏸ Tạm dừng</button>
+            <button type="button" class="ty2-btn" data-role="ty2-insert">1. Xem Insert</button>
+            <button type="button" class="ty2-btn" data-role="ty2-search">2. Xem Search</button>
+            <button type="button" class="ty2-btn" data-role="ty2-replay">↺ Phát lại</button>
           </div>
-          <div class="ty-timeline">
-            <div class="ty-timeline-fill" data-role="ty-prog"></div>
+          <div class="ty2-timeline">
+            <div class="ty2-timeline-fill" data-role="ty2-prog"></div>
           </div>
-          <div class="ty-timecode" data-role="ty-time">00 / 15 khóa</div>
+          <div class="ty2-timecode" data-role="ty2-time">Insert 00/15</div>
         </div>
       </div>
     `;
 
-    const stateObj = { timer: null as number | null, paused: false, idx: 0 };
-    s39PlaybackMap.set(ctx.slideEl, stateObj);
-
-    const logEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-log"]')!;
-    const progEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-prog"]')!;
-    const timeEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-time"]')!;
-    const toggleBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty-toggle"]')!;
-    const replayBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty-replay"]')!;
-    const stageEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-stage"]')!;
-    const bangEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-bang"]')!;
-    const sublineEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="ty-subline"]')!;
-    const beamEl = ctx.slideEl.querySelector<SVGPathElement>('[data-role="ty-beam"]')!;
-    const pulseEl = ctx.slideEl.querySelector<SVGCircleElement>('[data-role="ty-pulse"]')!;
-
-    const resetVisuals = () => {
-      stopS39Playback(ctx.slideEl);
-      stateObj.idx = 0;
-      stateObj.paused = false;
-      toggleBtn.textContent = '⏸ Tạm dừng';
-      stageEl.classList.remove('is-finished');
-      bangEl.classList.remove('is-shown');
-      sublineEl.classList.remove('is-shown');
-      progEl.style.width = '0%';
-      timeEl.textContent = '00 / 15 khóa';
-      logEl.textContent = 'EXEC: BTree(M=4).inorder_traverse(root)';
-      beamEl.setAttribute('opacity', '0');
-      pulseEl.setAttribute('opacity', '0');
-
-      ctx.slideEl.querySelectorAll<HTMLElement>('.ty-slot').forEach((el) => {
-        el.classList.remove('is-revealed', 'is-fresh');
-      });
-      ctx.slideEl.querySelectorAll<SVGElement>('.ty-cell').forEach((el) => {
-        el.classList.remove('is-hit', 'is-visited');
-      });
-      ctx.slideEl.querySelectorAll<SVGElement>('.ty-edge').forEach((el) => {
-        el.classList.remove('is-lit');
-      });
-    };
-
-    const revealInstant = () => {
-      resetVisuals();
-      THANK_KEYS.forEach((k) => {
-        ctx.slideEl.querySelector<HTMLElement>(`[data-ty-slot="${k.key}"]`)?.classList.add('is-revealed');
-        ctx.slideEl.querySelector<SVGElement>(`[data-ty-key="${k.key}"]`)?.classList.add('is-visited');
-      });
-      stageEl.classList.add('is-finished');
-      bangEl.classList.add('is-shown');
-      sublineEl.classList.add('is-shown');
-      progEl.style.width = '100%';
-      timeEl.textContent = '15 / 15 khóa';
-      logEl.textContent = 'DONE · 15/15 khóa → "CẢM ƠN ĐÃ LẮNG NGHE!"';
-      stateObj.idx = THANK_KEYS.length;
-      toggleBtn.textContent = '▶ Phát lại';
-    };
-
-    const runNextTick = () => {
-      if (stateObj.paused) return;
-      if (stateObj.idx >= THANK_KEYS.length) {
-        beamEl.setAttribute('opacity', '0');
-        pulseEl.setAttribute('opacity', '0');
-        ctx.slideEl.querySelectorAll<SVGElement>('.ty-cell.is-hit').forEach((c) => c.classList.remove('is-hit'));
-        ctx.slideEl.querySelectorAll<SVGElement>('.ty-edge.is-lit').forEach((e) => e.classList.remove('is-lit'));
-        stageEl.classList.add('is-finished');
-        bangEl.classList.add('is-shown');
-        sublineEl.classList.add('is-shown');
-        logEl.textContent = 'COMPLETE · 15/15 khóa · O(N) In-order Traversal ✓';
-        toggleBtn.textContent = '▶ Phát lại';
-        soundFx.playSparkleChime();
-        return;
-      }
-
-      const item = THANK_KEYS[stateObj.idx];
-      // Clear previous hit highlights
-      ctx.slideEl.querySelectorAll<SVGElement>('.ty-cell.is-hit').forEach((c) => {
-        c.classList.remove('is-hit');
-        c.classList.add('is-visited');
-      });
-      ctx.slideEl.querySelectorAll<SVGElement>('.ty-edge.is-lit').forEach((e) => e.classList.remove('is-lit'));
-      ctx.slideEl.querySelectorAll<HTMLElement>('.ty-slot.is-fresh').forEach((s) => s.classList.remove('is-fresh'));
-
-      // Highlight branch & beam
-      if (item.branch >= 0) {
-        ctx.slideEl.querySelector<SVGElement>(`[data-ty-branch="${item.branch}"]`)?.classList.add('is-lit');
-      }
-      beamEl.setAttribute('d', item.beamPath);
-      beamEl.setAttribute('opacity', '1');
-      beamEl.classList.remove('is-shooting');
-      void beamEl.getBoundingClientRect();
-      beamEl.classList.add('is-shooting');
-
-      pulseEl.setAttribute('cx', String(item.x));
-      pulseEl.setAttribute('cy', String(item.y));
-      pulseEl.setAttribute('opacity', '1');
-      pulseEl.classList.remove('is-pulsing');
-      void pulseEl.getBoundingClientRect();
-      pulseEl.classList.add('is-pulsing');
-
-      // Highlight cell & reveal letter slot
-      ctx.slideEl.querySelector<SVGElement>(`[data-ty-key="${item.key}"]`)?.classList.add('is-hit');
-      const slot = ctx.slideEl.querySelector<HTMLElement>(`[data-ty-slot="${item.key}"]`);
-      if (slot) {
-        slot.classList.add('is-revealed', 'is-fresh');
-      }
-
-      const count = stateObj.idx + 1;
-      progEl.style.width = `${Math.round((count / THANK_KEYS.length) * 100)}%`;
-      timeEl.textContent = `${String(count).padStart(2, '0')} / 15 khóa`;
-      const where = item.branch === -1 ? 'ROOT' : `LÁ ${item.branch}`;
-      logEl.textContent = `search(${String(item.key).padStart(2, '0')}) → [${where}] → '${item.ch}'`;
-
-      // Soft musical step chime
-      soundFx.playStepTick(count, THANK_KEYS.length, 'ch5');
-
-      stateObj.idx += 1;
-      const delay = item.wordBreakAfter ? 520 : 380;
-      stateObj.timer = window.setTimeout(runNextTick, delay);
-    };
-
-    const startPlayback = () => {
-      if (ctx.getReducedMotion()) {
-        revealInstant();
-        return;
-      }
-      resetVisuals();
-      stateObj.timer = window.setTimeout(runNextTick, 420);
-    };
+    const canvas = ctx.slideEl.querySelector<HTMLCanvasElement>('[data-role="ty2-canvas"]')!;
+    const toggleBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-toggle"]')!;
+    const ctrl = mountThankYouCanvas(
+      canvas,
+      {
+        logEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-log"]')!,
+        phaseBadgeEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-phase"]')!,
+        progEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-prog"]')!,
+        timeEl: ctx.slideEl.querySelector<HTMLElement>('[data-role="ty2-time"]')!,
+        toggleBtn,
+      },
+      () => ctx.getReducedMotion(),
+    );
+    s39Controllers.set(ctx.slideEl, ctrl);
 
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (stateObj.idx >= THANK_KEYS.length) {
-        startPlayback();
-        return;
-      }
-      stateObj.paused = !stateObj.paused;
-      toggleBtn.textContent = stateObj.paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
-      if (!stateObj.paused) {
-        runNextTick();
-      } else {
-        stopS39Playback(ctx.slideEl);
-      }
+      ctrl.togglePause();
     });
-
-    replayBtn.addEventListener('click', (e) => {
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-insert"]')!.addEventListener('click', (e) => {
       e.stopPropagation();
-      startPlayback();
+      ctrl.jumpToPhase('insert');
     });
-
-    (ctx.slideEl as HTMLElement & { __startS39?: () => void }).__startS39 = startPlayback;
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-search"]')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ctrl.jumpToPhase('search');
+    });
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="ty2-replay"]')!.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ctrl.playFrom(0);
+    });
   },
   renderStep(_step, _prev, ctx) {
-    const fn = (ctx.slideEl as HTMLElement & { __startS39?: () => void }).__startS39;
-    if (fn) fn();
+    s39Controllers.get(ctx.slideEl)?.playFrom(0);
   },
   cancelAnimations(slideEl) {
-    stopS39Playback(slideEl);
+    s39Controllers.get(slideEl)?.destroy();
   },
 };
 
