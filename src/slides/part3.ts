@@ -540,6 +540,16 @@ const slide15: SlideDef = {
   },
 };
 
+const s16Timers = new WeakMap<HTMLElement, number[]>();
+
+function clearSlide16Timers(slideEl: HTMLElement): void {
+  const list = s16Timers.get(slideEl);
+  if (list) {
+    list.forEach((id) => window.clearTimeout(id));
+    s16Timers.delete(slideEl);
+  }
+}
+
 // ============================================================================
 // SLIDE 16 — Python: _fix_underflow(parent, index) & 3 hàm xử lý
 // ============================================================================
@@ -570,8 +580,9 @@ const slide16: SlideDef = {
   mount(ctx) {
     ctx.slideEl.innerHTML = `
       <div class="slide-frame">
-        <header class="slide-header">
+        <header class="slide-header slide-header--split">
           <h1 class="slide-title"><span>Borrow</span> và <span>Merge</span> (_fix_underflow)</h1>
+          <button type="button" class="inline-action-btn" data-role="s16-replay">↺ Chạy lại animation</button>
         </header>
 
         <div class="s16-grid">
@@ -630,6 +641,12 @@ const slide16: SlideDef = {
       });
     });
 
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-replay"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const activeStep = Number(ctx.slideEl.dataset.s16Step ?? '1');
+      renderSlide16State(activeStep === 0 ? 1 : activeStep, ctx.slideEl, ctx.getReducedMotion());
+    });
+
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-zoom-all"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
       ctx.openCodeZoom('BTree._fix_underflow + _borrow_from_left / _right / _merge', 118, 160);
@@ -639,13 +656,271 @@ const slide16: SlideDef = {
     renderSlide16State(step, ctx.slideEl, ctx.getReducedMotion());
   },
   cancelAnimations(slideEl) {
+    clearSlide16Timers(slideEl);
     const t = slideEl.querySelector<HTMLElement>('[data-role="tree"]');
     if (t) cancelTreeAnimations(t);
   },
 };
 
+interface S16PhaseSpec {
+  branchHtml: string;
+  noteHtml: string;
+  mainHl: number[];
+  helperHl: number[];
+  scene: TreeSceneSpec;
+  sfx?: 'borrow' | 'merge' | 'done';
+  holdMs?: number;
+}
+
+function buildSlide16Phases(step: number): S16PhaseSpec[] {
+  if (step === 1) {
+    // 1. _borrow_from_left(parent, index): 3 phases (Prepare -> Keys + Child rotate -> Valid complete)
+    return [
+      {
+        branchHtml: 'Nhánh 1 · Pha 1/3: <code>left</code> dư khóa → chuẩn bị xoay <code>20 ↑</code> &amp; <code>30 ↓</code>',
+        noteHtml: '<strong>Bước 1 — Chèn khóa cha xuống đầu <code>child</code>:</strong> kiểm tra <code>len(left.keys) &gt; min_keys</code> đạt → chuẩn bị kéo <code>30 ↓</code> và đẩy <code>20 ↑</code>.',
+        mainHl: [122, 123],
+        helperHl: [137, 138, 139],
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 46, cellW: 64, cellH: 38, keys: [{ id: 'fk-30', label: '30', tone: 'active' }] },
+            { id: 'f-left', x: 132, y: 146, cellW: 50, cellH: 38, state: 'success', showPorts: true, tag: 'left dư (đưa c2 sang)', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-10', label: '10' }, { id: 'fk-20', label: '20', tone: 'active' }] },
+            { id: 'f-child', x: 422, y: 146, cellW: 56, cellH: 38, state: 'underflow', showPorts: true, tag: 'child[index] thiếu khóa', tagPos: 'bottom', tagTone: 'error', keys: [] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'error' },
+          ],
+          transfers: [
+            { id: 'ft-l1', fromX: 162, fromY: 122, toX: 256, toY: 52, ctrlX: 185, ctrlY: 52, label: '20 ↑ cha', tone: 'success' },
+            { id: 'ft-l2', fromX: 312, fromY: 56, toX: 404, toY: 120, ctrlX: 388, ctrlY: 66, label: '30 ↓ đầu child', tone: 'warn' },
+            { id: 'ft-lc', fromX: 170, fromY: 210, toX: 392, toY: 210, ctrlX: 280, ctrlY: 282, label: 'left.children.pop() → đầu child', tone: 'cobalt' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 1 · Pha 2/3: <code>20 ↑ cha</code>, <code>30 ↓ đầu child</code> &amp; chuyển nhánh con <code>c2</code>',
+        noteHtml: '<strong>Bước 2 — Đổi khóa &amp; chuyển con:</strong> <code>parent.keys[index-1] = left.keys.pop()</code> (20 lên cha), <code>30</code> vào đầu <code>child</code> và chuyển <code>left.children.pop()</code> sang đầu <code>child.children</code>.',
+        mainHl: [123],
+        helperHl: [139, 140, 141, 142],
+        sfx: 'borrow',
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 46, cellW: 64, cellH: 38, state: 'active', tag: 'parent.keys[index-1] = 20', tagPos: 'top', tagTone: 'cobalt', keys: [{ id: 'fk-20', label: '20', tone: 'active' }] },
+            { id: 'f-left', x: 132, y: 152, cellW: 54, cellH: 38, showPorts: true, tag: 'left còn [10] (≥ min)', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-10', label: '10' }] },
+            { id: 'f-child', x: 422, y: 152, cellW: 56, cellH: 38, state: 'active', showPorts: true, tag: 'child nhận [30] & nhánh c2', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-30', label: '30', tone: 'active' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left', state: 'active' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'active', arrow: true },
+          ],
+          transfers: [
+            { id: 'ft-lc2', fromX: 168, fromY: 214, toX: 392, toY: 214, ctrlX: 280, ctrlY: 278, label: 'c2 đã sang đầu child.children ✓', tone: 'cobalt' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 1 · Pha 3/3: Hoàn tất <code>_borrow_from_left</code> → <code>return</code> ✓',
+        noteHtml: '<strong>Hoàn tất mượn trái:</strong> mọi nút đều đạt <code>≥ min_keys</code> và thứ tự <code>10 &lt; 20 &lt; 30</code> giữ nguyên; lệnh <code>return</code> kết thúc ngay vì cha không mất khóa.',
+        mainHl: [122, 123, 124],
+        helperHl: [136, 137, 138, 139, 140, 141, 142],
+        sfx: 'done',
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 48, cellW: 64, cellH: 38, state: 'success', tag: 'Cha giữ nguyên số khóa ✓', tagPos: 'top', tagTone: 'success', keys: [{ id: 'fk-20', label: '20', tone: 'success' }] },
+            { id: 'f-left', x: 132, y: 162, cellW: 54, cellH: 38, state: 'success', tag: 'left = [10] · hợp lệ ✓', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }] },
+            { id: 'f-child', x: 422, y: 162, cellW: 56, cellH: 38, state: 'success', tag: 'child = [30] · hợp lệ ✓', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-30', label: '30', tone: 'success' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left', state: 'active' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'active' },
+          ],
+        },
+      },
+    ];
+  }
+
+  if (step === 2) {
+    // 2. _borrow_from_right(parent, index): 3 phases (Prepare -> Rotate 10 down & 12 up -> Valid complete)
+    return [
+      {
+        branchHtml: 'Nhánh 2 · Pha 1/3: <code>right</code> dư khóa → chuẩn bị xoay <code>10 ↓</code> &amp; <code>12 ↑</code>',
+        noteHtml: '<strong>Bước 1 — Chọn anh em phải dư khóa:</strong> <code>right = [12, 17]</code> dư khóa → chuẩn bị đưa <code>10 ↓</code> cuối <code>child[0]</code> và đẩy <code>12 ↑</code> thay vào cha.',
+        mainHl: [125, 126, 127, 128, 129],
+        helperHl: [145, 146, 147],
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 48, cellW: 58, cellH: 38, keys: [{ id: 'fk-10', label: '10', tone: 'active' }, { id: 'fk-20', label: '20' }] },
+            { id: 'f-child', x: 118, y: 174, cellW: 56, cellH: 38, state: 'underflow', tag: 'child[0] thiếu khóa', tagPos: 'bottom', tagTone: 'error', keys: [] },
+            { id: 'f-right', x: 295, y: 174, cellW: 52, cellH: 38, state: 'success', tag: 'right dư → đẩy 12 ↑', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-12', label: '12', tone: 'active' }, { id: 'fk-17', label: '17' }] },
+            { id: 'f-r2', x: 465, y: 174, cellW: 48, cellH: 38, keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-child', state: 'error' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-right' },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-r2' },
+          ],
+          transfers: [
+            { id: 'ft-r1', fromX: 244, fromY: 60, toX: 132, toY: 146, ctrlX: 158, ctrlY: 66, label: '10 ↓ cuối child', tone: 'warn' },
+            { id: 'ft-r2', fromX: 266, fromY: 148, toX: 256, toY: 70, ctrlX: 308, ctrlY: 110, label: '12 ↑ cha', tone: 'success' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 2 · Pha 2/3: <code>10 ↓ cuối child[0]</code> &amp; <code>parent.keys[0] = 12</code>',
+        noteHtml: '<strong>Bước 2 — Cập nhật 3 nút:</strong> <code>child.keys.append(10)</code>, <code>parent.keys[0] = right.keys.pop(0)</code> (đưa 12 lên cha); nếu là nút trong thì chuyển thêm <code>right.children.pop(0)</code>.',
+        mainHl: [129],
+        helperHl: [147, 148, 149, 150],
+        sfx: 'borrow',
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 48, cellW: 58, cellH: 38, state: 'active', tag: 'parent.keys[0] = 12', tagPos: 'top', tagTone: 'cobalt', keys: [{ id: 'fk-12', label: '12', tone: 'active' }, { id: 'fk-20', label: '20' }] },
+            { id: 'f-child', x: 118, y: 174, cellW: 56, cellH: 38, state: 'active', tag: 'child[0] = [10]', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-10', label: '10', tone: 'active' }] },
+            { id: 'f-right', x: 295, y: 174, cellW: 54, cellH: 38, tag: 'right còn [17] (≥ min)', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-17', label: '17' }] },
+            { id: 'f-r2', x: 465, y: 174, cellW: 48, cellH: 38, keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-child', state: 'active', arrow: true },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-right', state: 'active' },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-r2' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 2 · Pha 3/3: Hoàn tất <code>_borrow_from_right</code> → <code>return</code> ✓',
+        noteHtml: '<strong>Hoàn tất mượn phải:</strong> cây mới <code>[10] &lt; 12 &lt; [17] &lt; 20 &lt; [25]</code> hoàn toàn hợp lệ; <code>return</code> kết thúc ngay mà không lan lên tầng trên.',
+        mainHl: [125, 126, 127, 128, 129, 130],
+        helperHl: [144, 145, 146, 147, 148, 149, 150],
+        sfx: 'done',
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 48, cellW: 58, cellH: 38, state: 'success', tag: 'Cha giữ nguyên 2 khóa ✓', tagPos: 'top', tagTone: 'success', keys: [{ id: 'fk-12', label: '12', tone: 'success' }, { id: 'fk-20', label: '20' }] },
+            { id: 'f-child', x: 118, y: 174, cellW: 56, cellH: 38, state: 'success', tag: 'child[0] = [10] ✓', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }] },
+            { id: 'f-right', x: 295, y: 174, cellW: 54, cellH: 38, state: 'success', tag: 'right = [17] ✓', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-17', label: '17', tone: 'success' }] },
+            { id: 'f-r2', x: 465, y: 174, cellW: 48, cellH: 38, keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-child', state: 'active' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-right', state: 'active' },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-r2' },
+          ],
+        },
+      },
+    ];
+  }
+
+  if (step === 3) {
+    // 3. _merge(parent, index): 3 phases (Underflow + min sibling -> Pull separator 10 & extend -> Final merged tree)
+    return [
+      {
+        branchHtml: 'Nhánh 3 · Pha 1/3: Không mượn được → rút <code>separator = 10</code> từ cha',
+        noteHtml: '<strong>Bước 1 — Chuẩn bị gộp:</strong> anh em phải <code>[12]</code> chỉ có <code>1 == min_keys</code> (không thể cho mượn) → gọi <code>_merge(parent, 0)</code>, rút <code>separator = parent.keys.pop(0)</code>.',
+        mainHl: [131, 132],
+        helperHl: [153, 154, 155, 156],
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 48, cellW: 58, cellH: 38, keys: [{ id: 'fk-10', label: '10', tone: 'error' }, { id: 'fk-20', label: '20' }] },
+            { id: 'f-left', x: 118, y: 178, cellW: 56, cellH: 38, state: 'underflow', tag: 'left thiếu khóa (∅)', tagPos: 'bottom', tagTone: 'error', keys: [] },
+            { id: 'f-right', x: 295, y: 178, cellW: 54, cellH: 38, state: 'active', tag: 'right = [12] (không dư)', tagPos: 'bottom', tagTone: 'warn', keys: [{ id: 'fk-12', label: '12', tone: 'active' }] },
+            { id: 'f-r2', x: 465, y: 178, cellW: 48, cellH: 38, keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left', state: 'error' },
+            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-right', state: 'active' },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-r2' },
+          ],
+          transfers: [
+            { id: 'ft-m1', fromX: 244, fromY: 66, toX: 166, toY: 152, ctrlX: 176, ctrlY: 96, label: 'separator = 10 ↓', tone: 'error' },
+            { id: 'ft-m2', fromX: 264, fromY: 178, toX: 154, toY: 178, ctrlX: 210, ctrlY: 146, label: 'extend([12]) ←', tone: 'warn' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 3 · Pha 2/3: Nối <code>left + separator(10) + right([12])</code> &amp; bỏ con phải',
+        noteHtml: '<strong>Bước 2 — Gộp hai nút làm một:</strong> <code>left.keys.append(10)</code>, <code>left.keys.extend([12])</code>, nối <code>children</code> (nếu nút trong) và bỏ tham chiếu <code>right</code> khỏi <code>parent.children</code>.',
+        mainHl: [132],
+        helperHl: [155, 156, 157, 158, 159, 160],
+        sfx: 'merge',
+        holdMs: 1450,
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 50, cellW: 58, cellH: 38, state: 'active', tag: 'parent.keys.pop(0) & children.pop(1)', tagPos: 'top', tagTone: 'cobalt', keys: [{ id: 'fk-20', label: '20' }] },
+            { id: 'f-merged', x: 205, y: 184, cellW: 66, cellH: 42, state: 'active', tag: 'Đang gộp: left + 10 + 12', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-10', label: '10', tone: 'active' }, { id: 'fk-12', label: '12', tone: 'active' }] },
+            { id: 'f-r2', x: 430, y: 184, cellW: 54, cellH: 40, keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-merged', state: 'active', arrow: true },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 1, toNode: 'f-r2' },
+          ],
+        },
+      },
+      {
+        branchHtml: 'Nhánh 3 · Pha 3/3: Hoàn tất <code>_merge</code> · 2 nút thành <code>[10 | 12]</code> ✓',
+        noteHtml: '<strong>Hoàn tất gộp nút:</strong> nếu <code>index</code> là con cuối thì gọi <code>_merge(parent, index - 1)</code>. Cha mất 1 khóa nên <code>_delete()</code> sẽ tiếp tục kiểm tra cha khi quay lui lên tầng trên.',
+        mainHl: [131, 132, 133, 134],
+        helperHl: [152, 153, 154, 155, 156, 157, 158, 159, 160],
+        sfx: 'done',
+        scene: {
+          viewBox: [0, 0, 560, 290],
+          nodes: [
+            { id: 'f-par', x: 280, y: 50, cellW: 58, cellH: 38, state: 'success', tag: 'Cha còn [20] (1 ≥ min_keys) ✓', tagPos: 'top', tagTone: 'success', keys: [{ id: 'fk-20', label: '20', tone: 'success' }] },
+            { id: 'f-merged', x: 205, y: 184, cellW: 66, cellH: 42, state: 'success', tag: 'left = [10 | 12] · hợp lệ ✓', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }, { id: 'fk-12', label: '12', tone: 'success' }] },
+            { id: 'f-r2', x: 430, y: 184, cellW: 54, cellH: 40, state: 'success', keys: [{ id: 'fk-25', label: '25' }] },
+          ],
+          edges: [
+            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-merged', state: 'active' },
+            { id: 'fe2', fromNode: 'f-par', portIndex: 1, toNode: 'f-r2' },
+          ],
+        },
+      },
+    ];
+  }
+
+  // Step 0: Điều phối
+  return [
+    {
+      branchHtml: 'Điều phối: <code>left ← parent.children[index] → right</code>',
+      noteHtml: 'Nhận <code>(parent, index)</code> nên không cần con trỏ ngược về cha. Nếu <code>len(child.keys) &ge; min_keys</code> thì <code>return</code> ngay; ngược lại chọn 1 trong 3 hàm xử lý.',
+      mainHl: [118, 119, 120, 121],
+      helperHl: [],
+      scene: {
+        viewBox: [0, 0, 560, 290],
+        nodes: [
+          { id: 'f-par', x: 280, y: 54, cellW: 78, cellH: 40, keys: [{ id: 'fk-p0', label: 'k[idx-1]' }, { id: 'fk-p1', label: 'k[idx]' }] },
+          { id: 'f-left', x: 100, y: 184, cellW: 54, cellH: 38, tag: 'left', tagPos: 'bottom', keys: [{ id: 'fk-l', label: '…' }] },
+          { id: 'f-child', x: 280, y: 184, cellW: 68, cellH: 38, state: 'underflow', tag: 'child[index] thiếu', tagPos: 'bottom', tagTone: 'error', keys: [] },
+          { id: 'f-right', x: 460, y: 184, cellW: 54, cellH: 38, tag: 'right', tagPos: 'bottom', keys: [{ id: 'fk-r', label: '…' }] },
+        ],
+        edges: [
+          { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left' },
+          { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'error' },
+          { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-right' },
+        ],
+      },
+    },
+  ];
+}
+
 function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: boolean): void {
+  clearSlide16Timers(slideEl);
+  slideEl.dataset.s16Step = String(step);
+
   const codeMain = slideEl.querySelector('#s16-code-main');
+  const helperIds = ['', '#s16-h-left', '#s16-h-right', '#s16-h-merge'];
+  const codeHelper = helperIds[step] ? slideEl.querySelector(helperIds[step]) : null;
   const branch = slideEl.querySelector<HTMLElement>('[data-role="branch"]')!;
   const treeBox = slideEl.querySelector<HTMLElement>('[data-role="tree"]')!;
   const note = slideEl.querySelector<HTMLElement>('[data-role="note"]')!;
@@ -658,98 +933,45 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
     panel.hidden = Number(panel.dataset.s16Panel) !== step;
   });
 
-  const hlLines = [
-    [118, 119, 120, 121],
-    [122, 123, 124],
-    [125, 126, 127, 128, 129, 130],
-    [131, 132, 133, 134],
-  ][step];
-  updateCodeHighlight(codeMain, hlLines);
+  const phases = buildSlide16Phases(step);
 
-  const branchTitles = [
-    'Điều phối: <code>left ← parent.children[index] → right</code>',
-    'Nhánh 1 · Gọi <code>_borrow_from_left(parent, index)</code>',
-    'Nhánh 2 · Gọi <code>_borrow_from_right(parent, index)</code> (ví dụ <code>10 ↓, 12 ↑</code>)',
-    'Nhánh 3 · Gọi <code>_merge(parent, index)</code> (hoặc <code>index - 1</code>)',
-  ];
-  branch.innerHTML = branchTitles[step];
-  triggerStepPulse(branch, reducedMotion);
+  const applyPhase = (idx: number, animateTransition: boolean) => {
+    const p = phases[idx];
+    updateCodeHighlight(codeMain, p.mainHl);
+    if (codeHelper) updateCodeHighlight(codeHelper, p.helperHl);
+    branch.innerHTML = p.branchHtml;
+    note.innerHTML = p.noteHtml;
+    triggerStepPulse(branch, reducedMotion || !animateTransition);
+    renderTreeScene(treeBox, p.scene, {
+      reducedMotion: reducedMotion || !animateTransition,
+      durationMs: 520,
+    });
+    if (animateTransition && !reducedMotion) {
+      if (p.sfx === 'borrow') soundFx.playBorrowRotate();
+      else if (p.sfx === 'merge') soundFx.playMergeFold();
+      else if (p.sfx === 'done') soundFx.playSuccess();
+    }
+  };
 
-  const scene: TreeSceneSpec =
-    step === 0
-      ? {
-          viewBox: [0, 0, 560, 290],
-          nodes: [
-            { id: 'f-par', x: 280, y: 54, cellW: 78, cellH: 40, keys: [{ id: 'fk-p0', label: 'k[idx-1]' }, { id: 'fk-p1', label: 'k[idx]' }] },
-            { id: 'f-left', x: 100, y: 184, cellW: 54, cellH: 38, tag: 'left', tagPos: 'bottom', keys: [{ id: 'fk-l', label: '…' }] },
-            { id: 'f-child', x: 280, y: 184, cellW: 68, cellH: 38, state: 'underflow', tag: 'child[index] thiếu', tagPos: 'bottom', tagTone: 'error', keys: [] },
-            { id: 'f-right', x: 460, y: 184, cellW: 54, cellH: 38, tag: 'right', tagPos: 'bottom', keys: [{ id: 'fk-r', label: '…' }] },
-          ],
-          edges: [
-            { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left' },
-            { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'error' },
-            { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-right' },
-          ],
-        }
-      : step === 1
-        ? {
-            viewBox: [0, 0, 560, 290],
-            nodes: [
-              { id: 'f-par', x: 280, y: 44, cellW: 66, cellH: 38, keys: [{ id: 'fk-p0', label: '30', tone: 'active' }] },
-              { id: 'f-left', x: 132, y: 140, cellW: 50, cellH: 38, state: 'success', showPorts: true, tag: 'left dư (đưa c2 sang)', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-l1', label: '10' }, { id: 'fk-l2', label: '20', tone: 'active' }] },
-              { id: 'f-child', x: 422, y: 140, cellW: 54, cellH: 38, state: 'underflow', showPorts: true, tag: 'child[index] nhận 30 & c2', tagPos: 'bottom', tagTone: 'error', keys: [] },
-            ],
-            edges: [
-              { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left' },
-              { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-child', state: 'error' },
-            ],
-            transfers: [
-              { id: 'ft-l1', fromX: 162, fromY: 116, toX: 256, toY: 50, ctrlX: 185, ctrlY: 50, label: '20 ↑ cha', tone: 'success' },
-              { id: 'ft-l2', fromX: 312, fromY: 54, toX: 404, toY: 114, ctrlX: 388, ctrlY: 64, label: '30 ↓ đầu child', tone: 'warn' },
-              { id: 'ft-lc', fromX: 170, fromY: 204, toX: 392, toY: 204, ctrlX: 280, ctrlY: 286, label: 'left.children.pop() → đầu child', tone: 'cobalt' },
-            ],
-          }
-        : step === 2
-          ? {
-              viewBox: [0, 0, 560, 290],
-              nodes: [
-                { id: 'f-par', x: 280, y: 48, cellW: 58, cellH: 38, keys: [{ id: 'fk-10', label: '10', tone: 'active' }, { id: 'fk-20', label: '20' }] },
-                { id: 'f-child', x: 118, y: 174, cellW: 56, cellH: 38, state: 'underflow', tag: 'child[0] nhận 10', tagPos: 'bottom', tagTone: 'error', keys: [] },
-                { id: 'f-right', x: 295, y: 174, cellW: 52, cellH: 38, state: 'success', tag: 'right dư → đẩy 12 ↑', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-12', label: '12', tone: 'active' }, { id: 'fk-17', label: '17' }] },
-                { id: 'f-r2', x: 465, y: 174, cellW: 48, cellH: 38, keys: [{ id: 'fk-25', label: '25' }] },
-              ],
-              edges: [
-                { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-child', state: 'error' },
-                { id: 'fe1', fromNode: 'f-par', portIndex: 1, toNode: 'f-right' },
-                { id: 'fe2', fromNode: 'f-par', portIndex: 2, toNode: 'f-r2' },
-              ],
-              transfers: [
-                { id: 'ft-r1', fromX: 244, fromY: 60, toX: 132, toY: 146, ctrlX: 158, ctrlY: 66, label: '10 ↓ cuối child', tone: 'warn' },
-                { id: 'ft-r2', fromX: 266, fromY: 148, toX: 256, toY: 70, ctrlX: 308, ctrlY: 110, label: '12 ↑ cha', tone: 'success' },
-              ],
-            }
-          : {
-              viewBox: [0, 0, 560, 290],
-              nodes: [
-                { id: 'f-par', x: 280, y: 52, cellW: 58, cellH: 38, tag: 'separator = keys.pop(index) & children.pop(index+1)', tagTone: 'cobalt', keys: [{ id: 'fk-20', label: '20' }] },
-                { id: 'f-merged', x: 205, y: 184, cellW: 66, cellH: 42, state: 'success', tag: 'left + separator(10) + right', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }, { id: 'fk-12', label: '12', tone: 'success' }] },
-                { id: 'f-r2', x: 430, y: 184, cellW: 54, cellH: 40, keys: [{ id: 'fk-25', label: '25' }] },
-              ],
-              edges: [
-                { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-merged', state: 'active', arrow: true },
-                { id: 'fe2', fromNode: 'f-par', portIndex: 1, toNode: 'f-r2' },
-              ],
-            };
+  if (reducedMotion || phases.length <= 1) {
+    applyPhase(phases.length - 1, false);
+    return;
+  }
 
-  renderTreeScene(treeBox, scene, { reducedMotion });
-
-  const notes = [
-    'Nhận <code>(parent, index)</code> nên không cần con trỏ ngược về cha. Nếu <code>len(child.keys) &ge; min_keys</code> thì <code>return</code> ngay; ngược lại chọn 1 trong 3 hàm xử lý.',
-    '<strong><code>_borrow_from_left</code>:</strong> kéo <code>parent.keys[index-1]</code> xuống đầu <code>child</code>, đẩy <code>left.keys.pop()</code> lên cha và chuyển <code>left.children.pop()</code> nếu là nút trong.',
-    '<strong><code>_borrow_from_right</code>:</strong> đối xứng với mượn trái; <code>return</code> ngay khi mượn xong vì cha không mất khóa.',
-    '<strong><code>_merge</code>:</strong> nếu con ở cuối thì gọi <code>_merge(parent, index - 1)</code>; rút <code>separator</code> từ cha rồi gộp <code>left + separator + right</code>.',
-  ];
-  note.innerHTML = notes[step];
+  // Play Phase 0 immediately, then auto-advance through Phase 1 -> Phase 2 to completion
+  applyPhase(0, false);
+  const timers: number[] = [];
+  let elapsed = 0;
+  for (let i = 1; i < phases.length; i++) {
+    elapsed += phases[i - 1].holdMs ?? 1450;
+    const targetIdx = i;
+    const tid = window.setTimeout(() => {
+      if (slideEl.dataset.s16Step !== String(step)) return;
+      applyPhase(targetIdx, true);
+    }, elapsed);
+    timers.push(tid);
+  }
+  s16Timers.set(slideEl, timers);
 }
 
 // ============================================================================
