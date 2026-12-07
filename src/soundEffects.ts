@@ -55,6 +55,9 @@ class SoundEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private keystrokeBuffer: AudioBuffer | null = null;
+  private keystrokeLoadStarted = false;
+  private lastKeySlot = -1;
   private enabled = loadSavedAudioPref();
   private unlocked = false;
   private currentTheme: ChapterSoundTheme = 'intro';
@@ -109,6 +112,7 @@ class SoundEngine {
         this.ctx = ctx;
         this.master = master;
         this.noiseBuffer = buf;
+        this.loadKeystrokeSprite(ctx);
       } catch {
         return null;
       }
@@ -118,6 +122,22 @@ class SoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  private loadKeystrokeSprite(ctx: AudioContext): void {
+    if (this.keystrokeLoadStarted) return;
+    this.keystrokeLoadStarted = true;
+    const base = import.meta.env.BASE_URL || '/';
+    const url = `${base.endsWith('/') ? base : `${base}/`}audio/keystrokes.wav`;
+    fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((ab) => ctx.decodeAudioData(ab))
+      .then((decoded) => {
+        this.keystrokeBuffer = decoded;
+      })
+      .catch(() => {
+        // Fallback synthesis remains active if sprite cannot be loaded
+      });
   }
 
   private isReady(): boolean {
@@ -445,31 +465,80 @@ class SoundEngine {
   // ==========================================================================
 
   /**
-   * Mẫu #2 — Laptop Scissor-Switch synthesis (MacBook / ThinkPad physical noise-impulse model):
-   * Pure ultra-short filtered transients (5–12ms), zero synthetic oscillator whistle.
-   * - Normal chars: crisp plastic scissor contact (3.6kHz) + subtle flat board tap (1.05kHz)
-   * - Spacebar (' '): wider, lower flat stabilizer tap (2.2kHz / 680Hz)
-   * - Enter ('\n'): crisp return double-impulse (2.6kHz + 1.8kHz @ +12ms)
+   * Real sampled mechanical keyboard audio sprite (16 isolated hits @ 0.120s grid
+   * extracted from user's uploaded recording: slots 0..10 normal, 11..13 space, 14..15 enter).
+   * Falls back cleanly to ultra-short filtered noise impulse while decoding.
    */
   public playKeystroke(ch = 'a', colRatio?: number): void {
-    if (!this.isReady() || !this.ctx) return;
+    if (!this.isReady() || !this.ctx || !this.master) return;
 
     const nowMs = performance.now();
     if (ch !== '\n' && ch !== ' ' && nowMs - this.lastKeystrokeAt < 16) return;
     this.lastKeystrokeAt = nowMs;
     this.notifyPulse();
 
-    const j = 0.92 + Math.random() * 0.16;
     const isSpace = ch === ' ';
     const isEnter = ch === '\n';
     const isPunct = !isSpace && !isEnter && /[\[\](){}=:,.'"\+\-\*\/]/.test(ch);
     const pan = isSpace
       ? 0
       : isEnter
-        ? 0.25
+        ? 0.22
         : colRatio !== undefined
           ? -0.22 + Math.max(0, Math.min(1, colRatio)) * 0.44
-          : (Math.random() - 0.5) * 0.24;
+          : (Math.random() - 0.5) * 0.22;
+
+    if (this.keystrokeBuffer) {
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
+      let pool: number[];
+      let gainVal: number;
+      let rate: number;
+
+      if (isEnter) {
+        pool = [14, 15];
+        gainVal = 0.88;
+        rate = 0.96 + Math.random() * 0.06;
+      } else if (isSpace) {
+        pool = [11, 12, 13];
+        gainVal = 0.82;
+        rate = 0.92 + Math.random() * 0.06;
+      } else {
+        pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        gainVal = isPunct ? 0.78 : 0.72;
+        rate = 0.97 + Math.random() * 0.07;
+      }
+
+      let slot = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && slot === this.lastKeySlot) {
+        slot = pool[(pool.indexOf(slot) + 1) % pool.length];
+      }
+      this.lastKeySlot = slot;
+
+      const src = ctx.createBufferSource();
+      src.buffer = this.keystrokeBuffer;
+      src.playbackRate.value = rate;
+
+      const gain = ctx.createGain();
+      gain.gain.value = gainVal;
+      src.connect(gain);
+
+      if (typeof ctx.createStereoPanner === 'function') {
+        const panner = ctx.createStereoPanner();
+        panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+        gain.connect(panner);
+        panner.connect(this.master);
+      } else {
+        gain.connect(this.master);
+      }
+
+      const SLOT_SEC = 0.12;
+      const HIT_SEC = 0.105;
+      src.start(now, slot * SLOT_SEC, HIT_SEC);
+      return;
+    }
+
+    const j = 0.92 + Math.random() * 0.16;
 
     const fHi = isSpace ? 2200 : isEnter ? 2600 : (isPunct ? 3900 : 3600) * j;
     const fLo = isSpace ? 680 : isEnter ? 980 : 1050 * j;
