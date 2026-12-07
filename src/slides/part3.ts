@@ -36,7 +36,7 @@ const slide13: SlideDef = {
           '</ul>',
       },
     ],
-    codeSlice: { title: 'BTreeNode, BTree.__init__ & search', startLine: 1, endLine: 31 },
+    codeSlice: { title: 'BTreeNode, BTree.__init__ & search', startLine: 1, endLine: 33 },
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
@@ -47,8 +47,8 @@ const slide13: SlideDef = {
 
         <div class="code-slide-grid">
           <div class="code-col">
-            ${renderPythonWindow({ title: 'BTreeNode & BTree.__init__(M)', startLine: 5, endLine: 21, compact: true, blockId: 's13-code-init' })}
-            ${renderPythonWindow({ title: 'BTree.search(key, node=None)', startLine: 23, endLine: 31, compact: true, blockId: 's13-code-search' })}
+            ${renderPythonWindow({ title: 'BTreeNode & BTree.__init__(M)', startLine: 6, endLine: 21, compact: true, blockId: 's13-code-init' })}
+            ${renderPythonWindow({ title: 'BTree.search(key, node=None)', startLine: 23, endLine: 33, compact: true, blockId: 's13-code-search' })}
           </div>
 
           <div class="vis-col">
@@ -80,7 +80,7 @@ const slide13: SlideDef = {
       `;
       note.innerHTML = 'Sẵn sàng đối chiếu từng khối mã với đối tượng trong bộ nhớ và cây <code>Search(17)</code>.';
     } else if (step === 1) {
-      updateCodeHighlight(cInit, [6, 7, 8, 9]);
+      updateCodeHighlight(cInit, [7, 8, 9, 10]);
       updateCodeHighlight(cSearch, []);
       vis.innerHTML = `
         <div class="obj-stage">
@@ -92,7 +92,7 @@ const slide13: SlideDef = {
           <p class="vis-sub">Tạo <code>[]</code> bên trong <code>__init__</code> tránh lỗi dùng chung danh sách giữa các nút.</p>
         </div>
       `;
-      note.innerHTML = '<strong>BTreeNode.__init__():</strong> <code>leaf=True</code> cho phép khởi tạo nhanh nút lá rỗng <code>BTreeNode()</code>.';
+      note.innerHTML = '<strong>BTreeNode.__init__():</strong> <code>leaf: bool = True</code> cho phép khởi tạo nhanh nút lá rỗng <code>BTreeNode()</code>.';
     } else if (step === 2) {
       updateCodeHighlight(cInit, [14, 15, 16, 17, 18, 19, 20, 21]);
       updateCodeHighlight(cSearch, []);
@@ -141,7 +141,7 @@ const slide13: SlideDef = {
       note.innerHTML = '<strong>BTree.__init__(M):</strong> Kiểm tra <code>M &ge; 3</code>, tính sẵn ngưỡng dùng chung (nhấn <code>M=3..6</code> để xem cấu trúc nút).';
     } else {
       updateCodeHighlight(cInit, []);
-      updateCodeHighlight(cSearch, [23, 24, 25, 26, 27, 28, 29, 30, 31]);
+      updateCodeHighlight(cSearch, [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]);
       vis.innerHTML = `
         <div class="s13-search-sync">
           <div class="s13-mini-tree" data-role="s13-tree"></div>
@@ -156,11 +156,11 @@ const slide13: SlideDef = {
       const miniTree = vis.querySelector<HTMLElement>('[data-role="s13-tree"]')!;
       const renderSearchFrame = (f: number) => {
         const hlMap: Record<number, number[]> = {
-          1: [24, 25, 26, 31],
-          2: [26, 31],
-          3: [26, 27, 28],
+          1: [26, 27, 28, 33],
+          2: [28, 33],
+          3: [28, 29, 30],
         };
-        updateCodeHighlight(cSearch, hlMap[f] ?? [23, 24, 25, 26, 27, 28, 29, 30, 31]);
+        updateCodeHighlight(cSearch, hlMap[f] ?? [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]);
         vis.querySelectorAll<HTMLElement>('[data-s13f]').forEach((el) => {
           el.classList.toggle('is-selected', Number(el.dataset.s13f) === f);
         });
@@ -206,22 +206,23 @@ const slide14: SlideDef = {
   chapter: '3. Cài đặt Python và trực quan hóa',
   theme: 'white',
   stepCount: 4,
-  leadIn: '“Tại sao hàm chỉ trả khóa giữa và nút phải? Địa chỉ nút cũ mà cha đang giữ đã trỏ vào nửa trái.”',
+  leadIn: '“Tại sao _split() chỉ trả (promoted_key, right_node)? Vì địa chỉ node cũ mà cha đang giữ đã trỏ sẵn vào nửa trái.”',
   fullScript:
-    'Thao tác chèn tách làm 2 hàm: insert(key) công khai kiểm tra khóa trùng (nếu có trả False), gọi _insert(self.root, key); nếu gốc bị tách, insert tạo gốc mới nối 2 nửa cũ rồi trả True. Bên trong _insert(node, key), thuật toán đệ quy xuống lá để chèn khóa theo thứ tự. Trên đường quay lên, nếu len(node.keys) <= max_keys thì trả None; nếu tràn, cắt đôi keys (và cắt children tại mid+1 nếu là nút trong), giữ nửa trái ngay trong node cũ rồi trả về cặp (middle, right) cho cha chèn vào vị trí i và i+1.',
+    'Thao tác chèn tách rõ làm 3 hàm: insert(key) công khai kiểm tra khóa trùng (nếu có trả False), gọi _insert(self.root, key); nếu gốc bị tách, insert tạo new_root nối [old_root, right_node] rồi trả True. Bên trong _insert(node, key), thuật toán đệ quy xuống lá để chèn khóa theo thứ tự; trên đường quay lên nếu len(node.keys) > max_keys thì ủy quyền cho _split(node). Hàm _split(node) cắt đôi keys tại mid (và cắt children tại mid+1 nếu là nút trong), giữ nửa trái ngay trong node cũ rồi trả về cặp (promoted_key, right_node).',
   fullView: {
-    summary: 'Hợp đồng trả về giữa insert(key) và _insert(node, key) minh họa trên phép Insert(72).',
+    summary: 'Hợp đồng trả về giữa insert(key), _insert(node, key) và _split(node) minh họa trên phép Insert(72).',
     sections: [
       {
-        heading: 'Hợp đồng hai hàm',
+        heading: 'Vai trò ba hàm',
         bodyHtml:
           '<ul>' +
-          '<li><code>insert(key)</code>: kiểm tra trùng bằng <code>search(key)</code>; xử lý duy nhất trường hợp gốc tách để nâng chiều cao; trả <code>True/False</code>.</li>' +
-          '<li><code>_insert(node, key)</code>: trả <code>None</code> nếu con không tràn, hoặc trả <code>(middle, right)</code>. Không cần trả nút trái vì <code>node</code> cũ được cắt trực tiếp tại chỗ.</li>' +
+          '<li><code>insert(key)</code>: kiểm tra trùng bằng <code>search(key)</code>; xử lý duy nhất trường hợp gốc tách (tạo <code>new_root</code> nối <code>[old_root, right_node]</code>); trả <code>True/False</code>.</li>' +
+          '<li><code>_insert(node, key)</code>: đệ quy chèn xuống lá, nhận <code>result = (promoted_key, right_node)</code> từ con để chèn vào cha; nếu tràn thì gọi <code>self._split(node)</code>.</li>' +
+          '<li><code>_split(node)</code>: tách nút tràn tại <code>mid</code>, giữ nửa trái ngay trong <code>node</code> và trả <code>(promoted_key, right_node)</code>.</li>' +
           '</ul>',
       },
     ],
-    codeSlice: { title: 'BTree.insert & BTree._insert', startLine: 33, endLine: 66 },
+    codeSlice: { title: 'BTree.insert, _insert & _split', startLine: 47, endLine: 85 },
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
@@ -232,25 +233,26 @@ const slide14: SlideDef = {
 
         <div class="s14-grid">
           <div class="s14-left">
-            ${renderPythonWindow({ title: 'insert(key) -> bool', startLine: 34, endLine: 44, compact: true, blockId: 's14-pub' })}
+            ${renderPythonWindow({ title: 'insert(key) -> bool', startLine: 47, endLine: 58, compact: true, blockId: 's14-pub' })}
             <div class="canva-card contract-box" data-role="contract">
-              <h3>Hợp đồng trả về của <code>_insert</code></h3>
+              <h3>Hợp đồng trả về của <code>_insert</code> &amp; <code>_split</code></h3>
               <ul>
-                <li>Con không tách → trả <code>None</code></li>
-                <li>Con tách → trả <code>(middle, right)</code> (nút trái giữ nguyên tại địa chỉ cũ)</li>
+                <li>Không tràn → trả <code>None</code></li>
+                <li>Tràn → <code>_split(node)</code> trả <code>(promoted_key, right_node)</code> (nửa trái giữ tại <code>node</code>)</li>
               </ul>
             </div>
             <div class="ch3-trace-card" data-role="s14-trace">
               <div class="ch3-trace-head"><span>Luồng đệ quy · insert(72)</span><span>Bottom-up</span></div>
-              <div class="ch3-trace-item" data-t14="1"><span class="ch3-trace-num">1</span><span><code>search(72) → None</code>, đi xuống lá <code>[52,60,65]</code></span></div>
-              <div class="ch3-trace-item" data-t14="2"><span class="ch3-trace-num">2</span><span>Lá tràn → trả phiếu <code>(65, [72]) ↑</code></span></div>
-              <div class="ch3-trace-item" data-t14="3"><span class="ch3-trace-num">3</span><span>Cha nhận <code>65</code> bị tràn → tách <code>children</code></span></div>
-              <div class="ch3-trace-item" data-t14="4"><span class="ch3-trace-num">4</span><span><code>insert()</code> tạo gốc mới <code>[65]</code> → <code>True</code></span></div>
+              <div class="ch3-trace-item" data-t14="1"><span class="ch3-trace-num">1</span><span><code>search(72) → None</code>, xuống lá <code>[52,60,65]</code></span></div>
+              <div class="ch3-trace-item" data-t14="2"><span class="ch3-trace-num">2</span><span>Lá tràn → <code>_split()</code> trả <code>(65, [72]) ↑</code></span></div>
+              <div class="ch3-trace-item" data-t14="3"><span class="ch3-trace-num">3</span><span>Cha chèn <code>65</code> tràn → <code>_split()</code> cắt <code>children</code></span></div>
+              <div class="ch3-trace-item" data-t14="4"><span class="ch3-trace-num">4</span><span><code>insert()</code> tạo <code>new_root = [65]</code> → <code>True</code></span></div>
             </div>
           </div>
 
           <div class="s14-mid">
-            ${renderPythonWindow({ title: '_insert(node, key)', startLine: 46, endLine: 67, compact: true, blockId: 's14-priv' })}
+            ${renderPythonWindow({ title: '_insert(node, key)', startLine: 60, endLine: 74, compact: true, blockId: 's14-priv' })}
+            ${renderPythonWindow({ title: '_split(node) -> tuple[int, BTreeNode]', startLine: 76, endLine: 85, compact: true, blockId: 's14-split' })}
           </div>
 
           <div class="s14-right">
@@ -264,13 +266,16 @@ const slide14: SlideDef = {
   renderStep(step, _prev, ctx) {
     const cPub = ctx.slideEl.querySelector('#s14-pub');
     const cPriv = ctx.slideEl.querySelector('#s14-priv');
+    const cSplit = ctx.slideEl.querySelector('#s14-split');
     const ticket = ctx.slideEl.querySelector<HTMLElement>('[data-role="ticket"]')!;
     const treeBox = ctx.slideEl.querySelector<HTMLElement>('[data-role="tree"]')!;
 
-    const hlPub = [[], [35, 36, 37], [], [], [38, 39, 40, 41, 42, 43, 44]][step];
-    const hlPriv = [[], [47, 50, 51], [48, 49, 57, 59, 60, 61, 62, 63, 67], [52, 53, 54, 55, 56, 64, 65, 66, 67], []][step];
+    const hlPub = [[], [48, 49, 50], [], [], [51, 52, 53, 54, 55, 56, 57, 58]][step];
+    const hlPriv = [[], [63, 66, 67], [64, 65, 72, 73], [68, 69, 70, 71, 72, 73], []][step];
+    const hlSplit = [[], [], [76, 77, 78, 79, 80, 81, 85], [76, 77, 78, 82, 83, 84, 85], []][step];
     updateCodeHighlight(cPub, hlPub);
     updateCodeHighlight(cPriv, hlPriv);
+    updateCodeHighlight(cSplit, hlSplit);
 
     ctx.slideEl.querySelectorAll<HTMLElement>('[data-t14]').forEach((el) => {
       const idx = Number(el.dataset.t14);
@@ -280,10 +285,10 @@ const slide14: SlideDef = {
 
     const tickets = [
       'Chuẩn bị gọi <code>insert(72)</code> trên cây M = 4',
-      '<code>search(72) is None</code> → đệ quy xuống lá <code>[52, 60, 65]</code>',
-      'Lá tràn → cắt đôi tại <code>mid = 2</code>, giữ <code>[52, 60]</code>, tạo <code>right = [72]</code>',
-      'Trả phiếu <code>(65, [72])</code> ↑ cha → cha tràn, cắt <code>children[mid+1:]</code>',
-      'Gốc mới <code>[65]</code> nối <code>[30|50]</code> &amp; <code>[75]</code> → trả <code>True</code>',
+      '<code>search(72) is None</code> → <code>_insert</code> đi xuống lá <code>[52, 60, 65]</code>',
+      'Lá tràn → <code>_split(node)</code> cắt tại <code>mid = 2</code>, giữ <code>[52, 60]</code>, tạo <code>right_node = [72]</code>',
+      'Cha nhận <code>(65, [72])</code> → tràn, <code>_split(node)</code> cắt <code>children[mid+1:]</code>',
+      '<code>insert()</code> tạo <code>new_root = [65]</code> nối <code>[old_root, right_node]</code> → <code>True</code>',
     ];
     ticket.innerHTML = tickets[step];
     triggerStepPulse(ticket, ctx.getReducedMotion());
@@ -319,7 +324,7 @@ const slide14: SlideDef = {
               ],
               edges: [{ id: 'p14e2', fromNode: 'p14r', portIndex: 2, toNode: 'p14l2', state: 'active' }],
               transfers: [
-                { id: 'p14tr-up1', fromX: 204, fromY: 158, toX: 204, toY: 74, ctrlX: 254, ctrlY: 116, label: 'return (65, [72]) ↑', tone: 'error' },
+                { id: 'p14tr-up1', fromX: 204, fromY: 156, toX: 204, toY: 72, ctrlX: 248, ctrlY: 102, label: 'return (65, [72]) ↑', tone: 'error' },
               ],
             }
           : step === 3
@@ -328,7 +333,7 @@ const slide14: SlideDef = {
                 nodes: [
                   { id: 'p14r', x: 180, y: 70, cellW: 42, cellH: 36, state: 'overflow', tag: 'Tràn gốc! tách children', tagPos: 'bottom', tagTone: 'error', keys: [{ id: 'q30', label: '30' }, { id: 'q50', label: '50' }, { id: 'q65', label: '65', tone: 'active' }, { id: 'q75', label: '75' }] },
                   { id: 'p14l2', x: 102, y: 208, cellW: 38, cellH: 34, tag: 'node cũ (trái)', tagPos: 'bottom', keys: [{ id: 'q52', label: '52' }, { id: 'q60', label: '60' }] },
-                  { id: 'p14l2b', x: 256, y: 208, cellW: 38, cellH: 34, state: 'success', tag: 'right mới', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'q72', label: '72', tone: 'success' }] },
+                  { id: 'p14l2b', x: 256, y: 208, cellW: 38, cellH: 34, state: 'success', tag: 'right_node mới', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'q72', label: '72', tone: 'success' }] },
                 ],
                 edges: [
                   { id: 'p14e2', fromNode: 'p14r', portIndex: 2, toNode: 'p14l2' },
@@ -374,22 +379,23 @@ const slide15: SlideDef = {
   chapter: '3. Cài đặt Python và trực quan hóa',
   theme: 'blue',
   stepCount: 4,
-  leadIn: '“Sau khi gốc hiển thị 7, lời gọi đệ quy mang khóa nào? Nó phải xóa bản cũ của 7 dưới lá.”',
+  leadIn: '“Sau khi _get_predecessor() đưa 7 lên gốc, lời gọi đệ quy truyền thẳng predecessor (= 7) xuống để xóa bản cũ dưới lá.”',
   fullScript:
-    'Tương tự thao tác chèn, delete(key) gọi _delete(self.root, key) rồi kiểm tra: nếu sau khi xóa mà gốc rỗng và không phải nút lá, đẩy con duy nhất lên làm self.root để giảm chiều cao. Trong _delete(node, key), nếu ở lá và tìm thấy thì pop(i) trả True (không thấy trả False). Nếu tìm thấy ở nút trong, tìm predecessor bằng cách vào children[i] rồi đi tận cùng về phải (children[-1]), ghi đè node.keys[i] = predecessor.keys[-1], gán lại biến key thành giá trị đó rồi đệ quy xóa bản cũ ở lá. Khi quay lên, nếu deleted và con có ít hơn min_keys khóa thì gọi _fix_underflow(node, i).',
+    'Thao tác xóa gồm 3 hàm: delete(key) gọi _delete(self.root, key) rồi kiểm tra nếu len(self.root.keys) == 0 và không phải lá thì đẩy children[0] lên làm self.root để giảm chiều cao. Hàm _get_predecessor(node) đi tận cùng về phải (children[-1]) để lấy khóa lớn nhất của cây con trái. Trong _delete(node, key), nếu ở lá và tìm thấy thì pop(i) trả True (không thấy trả False); nếu khớp ở nút trong thì gọi _get_predecessor(node.children[i]), ghi đè node.keys[i] = predecessor rồi đệ quy _delete(node.children[i], predecessor). Khi quay lên, nếu con có ít hơn min_keys khóa thì gọi _fix_underflow(node, i).',
   fullView: {
-    summary: 'Cài đặt delete(key) và _delete(node, key) kèm đồng bộ biến key, i, deleted trên ví dụ Delete(10).',
+    summary: 'Cài đặt delete(key), _get_predecessor(node) và _delete(node, key) kèm đồng bộ biến trên ví dụ Delete(10).',
     sections: [
       {
-        heading: 'Vai trò hai hàm',
+        heading: 'Vai trò ba hàm',
         bodyHtml:
           '<ul>' +
           '<li><code>delete(key)</code>: tập trung việc thu gọn <code>self.root</code> khi gốc là nút trong rỗng (xem lại Trang 13).</li>' +
-          '<li><code>_delete(node, key)</code>: biến bài toán xóa nút trong về xóa tiền nhiệm ở lá, rồi dùng cờ <code>deleted</code> khi quay lui để gọi <code>_fix_underflow</code> khi cần.</li>' +
+          '<li><code>_get_predecessor(node)</code>: đi dọc <code>children[-1]</code> tới lá để lấy phần tử thế chỗ lớn nhất của nhánh trái.</li>' +
+          '<li><code>_delete(node, key)</code>: biến bài toán xóa nút trong về xóa <code>predecessor</code> ở lá, rồi kiểm tra thiếu khóa khi quay lui để gọi <code>_fix_underflow</code>.</li>' +
           '</ul>',
       },
     ],
-    codeSlice: { title: 'BTree.delete & BTree._delete', startLine: 68, endLine: 90 },
+    codeSlice: { title: 'BTree.delete, _get_predecessor & _delete', startLine: 87, endLine: 116 },
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
@@ -403,20 +409,21 @@ const slide15: SlideDef = {
 
         <div class="s15-grid">
           <div class="s15-left">
-            ${renderPythonWindow({ title: 'delete(key) -> bool', startLine: 70, endLine: 74, compact: true, blockId: 's15-pub' })}
+            ${renderPythonWindow({ title: 'delete(key) -> bool', startLine: 87, endLine: 91, compact: true, blockId: 's15-pub' })}
+            ${renderPythonWindow({ title: '_get_predecessor(node) -> int', startLine: 93, endLine: 97, compact: true, blockId: 's15-pred' })}
             <div class="canva-card var-watch" data-role="vars"></div>
             <div class="s15-tree" data-role="tree"></div>
           </div>
 
           <div class="s15-right">
-            ${renderPythonWindow({ title: '_delete(node, key)', startLine: 76, endLine: 92, compact: true, blockId: 's15-priv' })}
+            ${renderPythonWindow({ title: '_delete(node, key) -> bool', startLine: 99, endLine: 116, compact: true, blockId: 's15-priv' })}
             <div class="canva-card note-strip" data-role="note"></div>
             <div class="ch3-trace-card" data-role="s15-trace">
               <div class="ch3-trace-head"><span>Theo dõi thực thi · delete(10)</span><span>M = 3</span></div>
-              <div class="ch3-trace-item" data-t15="1"><span class="ch3-trace-num">1</span><span>Tìm <code>10</code> ở gốc (<code>found=True</code>, <code>leaf=False</code>)</span></div>
-              <div class="ch3-trace-item" data-t15="2"><span class="ch3-trace-num">2</span><span>Lấy tiền nhiệm <code>7</code> ghi đè gốc, đổi <code>key = 7</code></span></div>
+              <div class="ch3-trace-item" data-t15="1"><span class="ch3-trace-num">1</span><span>Khớp <code>10</code> ở gốc (<code>i=0</code>, <code>node.leaf=False</code>)</span></div>
+              <div class="ch3-trace-item" data-t15="2"><span class="ch3-trace-num">2</span><span><code>_get_predecessor()</code> → <code>7</code>, ghi đè <code>node.keys[0] = 7</code></span></div>
               <div class="ch3-trace-item" data-t15="3"><span class="ch3-trace-num">3</span><span>Đệ quy <code>_delete([5,7], 7)</code> → lá còn <code>[5]</code> (hợp lệ)</span></div>
-              <div class="ch3-trace-item" data-t15="4"><span class="ch3-trace-num">4</span><span>Gốc <code>[7,20]</code> không rỗng → giữ nguyên chiều cao</span></div>
+              <div class="ch3-trace-item" data-t15="4"><span class="ch3-trace-num">4</span><span><code>len(root.keys) == 2</code> ≠ 0 → giữ nguyên chiều cao</span></div>
             </div>
           </div>
         </div>
@@ -430,14 +437,17 @@ const slide15: SlideDef = {
   },
   renderStep(step, _prev, ctx) {
     const cPub = ctx.slideEl.querySelector('#s15-pub');
+    const cPred = ctx.slideEl.querySelector('#s15-pred');
     const cPriv = ctx.slideEl.querySelector('#s15-priv');
     const vars = ctx.slideEl.querySelector<HTMLElement>('[data-role="vars"]')!;
     const treeBox = ctx.slideEl.querySelector<HTMLElement>('[data-role="tree"]')!;
     const note = ctx.slideEl.querySelector<HTMLElement>('[data-role="note"]')!;
 
-    const hlPub = [[], [71], [], [], [72, 73, 74]][step];
-    const hlPriv = [[], [77, 78, 79, 80, 81, 82], [83, 84, 85, 86, 87, 88], [89, 90, 91, 92], []][step];
+    const hlPub = [[], [88], [], [], [89, 90, 91]][step];
+    const hlPred = [[], [], [93, 94, 95, 96, 97], [], []][step];
+    const hlPriv = [[], [100, 101, 106], [107, 108], [101, 102, 103, 104, 109, 110, 111, 112], []][step];
     updateCodeHighlight(cPub, hlPub);
+    updateCodeHighlight(cPred, hlPred);
     updateCodeHighlight(cPriv, hlPriv);
 
     ctx.slideEl.querySelectorAll<HTMLElement>('[data-t15]').forEach((el) => {
@@ -447,11 +457,11 @@ const slide15: SlideDef = {
     });
 
     const varHtml = [
-      '<strong>Biến theo dõi:</strong> <code>key = 10</code> · <code>i = ?</code> · <code>deleted = ?</code>',
-      '<strong>Biến:</strong> <code>key = 10</code> · <code>i = 0</code> · <code>found = True</code> · <code>node.leaf = False</code>',
-      '<strong>Biến:</strong> <code>key: 10 → <strong>7</strong></code> (predecessor) · <code>node.keys[0] = 7</code>',
-      '<strong>Biến:</strong> <code>_delete(children[0], 7)</code> → <code>deleted = True</code> · lá còn <code>[5]</code> (1 ≥ 1)',
-      '<strong>Kiểm tra gốc:</strong> <code>self.root.keys = [7, 20]</code> (không rỗng) → giữ nguyên chiều cao.',
+      '<strong>Biến:</strong> <code>key = 10</code> · <code>i = ?</code> · <code>predecessor = ?</code> · <code>deleted = ?</code>',
+      '<strong>Biến:</strong> <code>key = 10</code> · <code>i = 0</code> · <code>node.leaf = False</code> · khớp <code>node.keys[0]</code>',
+      '<strong>Biến:</strong> <code>predecessor = _get_predecessor(children[0]) → <strong>7</strong></code> · <code>node.keys[0] = 7</code>',
+      '<strong>Biến:</strong> <code>_delete(children[0], 7)</code> → <code>pop(1)</code> → <code>deleted = True</code> · <code>len([5]) ≥ 1</code>',
+      '<strong>Kiểm tra gốc:</strong> <code>len(self.root.keys) == 2</code> (không rỗng) → giữ nguyên chiều cao.',
     ];
     vars.innerHTML = varHtml[step];
     triggerStepPulse(vars, ctx.getReducedMotion());
@@ -465,10 +475,10 @@ const slide15: SlideDef = {
 
     const notes = [
       'Cây ví dụ Trang 11 (M = 3): chuẩn bị chạy <code>delete(10)</code>.',
-      'Nhánh <code>if node.leaf</code> xử lý xóa trực tiếp hoặc trả <code>False</code> nếu không tìm thấy. Ở đây 10 nằm tại nút trong.',
-      'Vòng <code>while not predecessor.leaf</code> đi tận cùng bên phải của nhánh trái → gặp <strong>7</strong>, gán đè lên 10 và đổi <code>key = 7</code>.',
-      'Lời gọi đệ quy xóa bản <strong>7</strong> cũ ở lá trả <code>True</code>. Vì <code>len([5]) == 1 ≥ min_keys</code> nên không cần gọi <code>_fix_underflow</code>.',
-      'Dòng <code>if not self.root.keys and not self.root.leaf</code> chỉ kích hoạt khi gốc bị rỗng (như ví dụ Delete(5) ở Trang 13).',
+      'Nhánh <code>if node.leaf</code> xử lý xóa trực tiếp ở lá. Vì <code>10</code> nằm tại nút trong nên rẽ vào nhánh <code>keys[i] == key</code>.',
+      'Hàm <code>_get_predecessor()</code> đi tận cùng bên phải nhánh trái → trả <strong>7</strong>, gán đè lên <code>node.keys[0]</code>.',
+      'Đệ quy <code>_delete(children[0], predecessor)</code> xóa bản <strong>7</strong> cũ ở lá. Vì <code>len([5]) == 1 ≥ min_keys</code> nên không gọi <code>_fix_underflow</code>.',
+      'Dòng <code>if len(self.root.keys) == 0 and not self.root.leaf</code> chỉ chạy khi gốc rỗng (như Delete(5) ở Trang 13).',
     ];
     note.innerHTML = notes[step];
 
@@ -527,31 +537,31 @@ const slide15: SlideDef = {
 };
 
 // ============================================================================
-// SLIDE 16 — Python: _fix_underflow(parent, i)
+// SLIDE 16 — Python: _fix_underflow(parent, index) & 3 hàm xử lý
 // ============================================================================
 const slide16: SlideDef = {
   number: 16,
-  title: 'Python: _fix_underflow(parent, i)',
+  title: 'Python: _fix_underflow(parent, index)',
   chapter: '3. Cài đặt Python và trực quan hóa',
   theme: 'white',
   stepCount: 3,
   leadIn: '“Một phép mượn ở nút trong còn mang theo cả một khoảng giá trị. Nếu quên chuyển cạnh, khóa nhìn vẫn đúng nhưng tìm kiếm sẽ rẽ sai.”',
   fullScript:
-    'Hàm _fix_underflow(parent, i) nhận nút cha và chỉ số i của nút con đang thiếu khóa nên từng nút không cần lưu con trỏ ngược về cha. Thứ tự ưu tiên 3 nhánh: (1) Nếu anh em trái dư khóa, kéo parent.keys[i-1] xuống đầu child, đưa left.keys.pop() lên cha; nếu là nút trong phải chuyển luôn left.children.pop() sang đầu child.children rồi return. (2) Nếu anh em phải dư khóa, làm đối xứng với parent.keys[i] và right.keys.pop(0) (cùng right.children.pop(0) nếu là nút trong) rồi return. (3) Nếu không mượn được, chọn cặp liền kề (lùi i nếu thiếu anh em phải), nối left.keys + parent.keys.pop(i) + right.keys và nối children, rồi bỏ tham chiếu nút phải khỏi parent.',
+    'Hàm _fix_underflow(parent, index) đóng vai trò bộ điều phối: nhận nút cha và chỉ số index của nút con đang thiếu khóa nên từng nút không cần con trỏ ngược về cha. Sau bước kiểm tra bảo vệ len(child.keys) >= min_keys, hàm xét đúng 3 hướng và ủy quyền sang 3 hàm nhỏ: (1) _borrow_from_left(parent, index) khi anh em trái dư khóa — kéo parent.keys[index-1] xuống đầu child, đưa left.keys.pop() lên cha, và chuyển left.children.pop() nếu là nút trong; (2) _borrow_from_right(parent, index) đối xứng với anh em phải; (3) _merge(parent, index) (hoặc index - 1 nếu là con cuối cùng) rút separator = parent.keys.pop(index), gộp left + separator + right và bỏ con phải khỏi parent.',
   fullView: {
-    summary: 'Ba nhánh ưu tiên trong _fix_underflow(parent, i): mượn trái, mượn phải (chuyển kèm nhánh con nếu nút trong), và gộp nút.',
+    summary: 'Bộ điều phối _fix_underflow(parent, index) cùng 3 hàm chuyên biệt: _borrow_from_left, _borrow_from_right và _merge.',
     sections: [
       {
-        heading: 'Chi tiết 3 nhánh',
+        heading: 'Chi tiết 3 hàm xử lý',
         bodyHtml:
           '<ol>' +
-          '<li><strong>Mượn trái:</strong> <code>parent.keys[i-1]</code> → đầu <code>child</code>; khóa cuối của <code>left</code> → cha; con cuối của <code>left</code> → đầu <code>child.children</code>.</li>' +
-          '<li><strong>Mượn phải:</strong> <code>parent.keys[i]</code> → cuối <code>child</code>; khóa đầu của <code>right</code> → cha; con đầu của <code>right</code> → cuối <code>child.children</code>.</li>' +
-          '<li><strong>Gộp nút:</strong> nếu <code>right is None</code> thì <code>i -= 1</code>; nối <code>left + parent.keys.pop(i) + right</code> và nối <code>children</code>, bỏ nút phải khỏi <code>parent.children</code>.</li>' +
+          '<li><code>_borrow_from_left(parent, index)</code>: <code>parent.keys[index-1]</code> → đầu <code>child</code>; <code>left.keys.pop()</code> → cha; nếu nút trong chuyển <code>left.children.pop()</code> → đầu <code>child.children</code>.</li>' +
+          '<li><code>_borrow_from_right(parent, index)</code>: <code>parent.keys[index]</code> → cuối <code>child</code>; <code>right.keys.pop(0)</code> → cha; nếu nút trong chuyển <code>right.children.pop(0)</code> → cuối <code>child.children</code>.</li>' +
+          '<li><code>_merge(parent, index)</code>: rút <code>separator = parent.keys.pop(index)</code> và <code>parent.children.pop(index+1)</code>; nối <code>left + separator + right</code> cùng <code>children</code>.</li>' +
           '</ol>',
       },
     ],
-    codeSlice: { title: 'BTree._fix_underflow(parent, i)', startLine: 92, endLine: 113 },
+    codeSlice: { title: 'BTree._fix_underflow & 3 hàm Borrow / Merge', startLine: 118, endLine: 160 },
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
@@ -562,17 +572,39 @@ const slide16: SlideDef = {
 
         <div class="s16-grid">
           <div class="s16-code">
-            ${renderPythonWindow({ title: '_fix_underflow(parent, i)', startLine: 95, endLine: 118, compact: true, blockId: 's16-code' })}
+            ${renderPythonWindow({ title: '_fix_underflow(parent, index) — Điều phối', startLine: 118, endLine: 134, compact: true, blockId: 's16-code-main' })}
+            <div class="s16-helper-slot" data-role="s16-helper">
+              <div class="canva-card s16-helper-map" data-s16-panel="0">
+                <div class="s16-helper-map__head">
+                  <strong>3 hàm chuyên biệt được gọi từ <code>_fix_underflow</code></strong>
+                  <button type="button" class="s16-zoom-all-btn" data-role="s16-zoom-all">Xem trọn 4 hàm</button>
+                </div>
+                <div class="s16-helper-map__list">
+                  <button type="button" class="s16-helper-chip" data-b16-jump="1"><code>_borrow_from_left(parent, index)</code><span>Ưu tiên 1 · Mượn trái</span></button>
+                  <button type="button" class="s16-helper-chip" data-b16-jump="2"><code>_borrow_from_right(parent, index)</code><span>Ưu tiên 2 · Mượn phải</span></button>
+                  <button type="button" class="s16-helper-chip" data-b16-jump="3"><code>_merge(parent, index)</code><span>Ưu tiên 3 · Gộp cặp liền kề</span></button>
+                </div>
+              </div>
+              <div data-s16-panel="1" hidden>
+                ${renderPythonWindow({ title: '_borrow_from_left(parent, index)', startLine: 136, endLine: 142, compact: true, blockId: 's16-h-left', highlightLines: [137, 138, 139, 140, 141, 142] })}
+              </div>
+              <div data-s16-panel="2" hidden>
+                ${renderPythonWindow({ title: '_borrow_from_right(parent, index)', startLine: 144, endLine: 150, compact: true, blockId: 's16-h-right', highlightLines: [145, 146, 147, 148, 149, 150] })}
+              </div>
+              <div data-s16-panel="3" hidden>
+                ${renderPythonWindow({ title: '_merge(parent, index)', startLine: 152, endLine: 160, compact: true, blockId: 's16-h-merge', highlightLines: [153, 154, 155, 156, 157, 158, 159, 160] })}
+              </div>
+            </div>
           </div>
 
           <div class="s16-right">
             <div class="s16-tabs" data-role="s16-tabs">
-              <button type="button" class="s16-tab" data-b16="0">0. Tham số</button>
+              <button type="button" class="s16-tab" data-b16="0">0. Điều phối</button>
               <button type="button" class="s16-tab" data-b16="1">1. Mượn trái</button>
               <button type="button" class="s16-tab" data-b16="2">2. Mượn phải</button>
               <button type="button" class="s16-tab" data-b16="3">3. Gộp nút</button>
             </div>
-            <div class="s16-branch-pill" data-role="branch">Cấu trúc tham số: <code>left ← parent.children[i] → right</code></div>
+            <div class="s16-branch-pill" data-role="branch">Bộ điều phối: <code>_fix_underflow(parent, index)</code></div>
             <div class="s16-tree" data-role="tree"></div>
             <div class="canva-card s16-note" data-role="note"></div>
           </div>
@@ -586,6 +618,18 @@ const slide16: SlideDef = {
         renderSlide16State(Number(btn.dataset.b16), ctx.slideEl, ctx.getReducedMotion());
       });
     });
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-b16-jump]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderSlide16State(Number(btn.dataset.b16Jump), ctx.slideEl, ctx.getReducedMotion());
+      });
+    });
+
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-zoom-all"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ctx.openCodeZoom('BTree._fix_underflow + _borrow_from_left / _right / _merge', 118, 160);
+    });
   },
   renderStep(step, _prev, ctx) {
     renderSlide16State(step, ctx.slideEl, ctx.getReducedMotion());
@@ -597,7 +641,7 @@ const slide16: SlideDef = {
 };
 
 function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: boolean): void {
-  const codeEl = slideEl.querySelector('#s16-code');
+  const codeMain = slideEl.querySelector('#s16-code-main');
   const branch = slideEl.querySelector<HTMLElement>('[data-role="branch"]')!;
   const treeBox = slideEl.querySelector<HTMLElement>('[data-role="tree"]')!;
   const note = slideEl.querySelector<HTMLElement>('[data-role="note"]')!;
@@ -606,19 +650,23 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
     b.classList.toggle('is-active', Number(b.dataset.b16) === step);
   });
 
+  slideEl.querySelectorAll<HTMLElement>('[data-s16-panel]').forEach((panel) => {
+    panel.hidden = Number(panel.dataset.s16Panel) !== step;
+  });
+
   const hlLines = [
-    [95, 96, 97, 98],
-    [99, 100, 101, 102, 103, 104],
-    [105, 106, 107, 108, 109, 110],
-    [111, 112, 113, 114, 115, 116, 117, 118],
+    [118, 119, 120, 121],
+    [122, 123, 124],
+    [125, 126, 127, 128, 129, 130],
+    [131, 132, 133, 134],
   ][step];
-  updateCodeHighlight(codeEl, hlLines);
+  updateCodeHighlight(codeMain, hlLines);
 
   const branchTitles = [
-    'Cấu trúc: <code>left ← child[i] → right</code> dưới cùng <code>parent</code>',
-    'Nhánh 1 · Mượn từ anh em trái (<code>len(left.keys) &gt; min_keys</code>)',
-    'Nhánh 2 · Mượn từ anh em phải (ví dụ <code>10 ↓, 12 ↑</code> ở Trang 12)',
-    'Nhánh 3 · Gộp cặp liền kề &amp; trả quyền kiểm tra cha cho <code>_delete</code>',
+    'Điều phối: <code>left ← parent.children[index] → right</code>',
+    'Nhánh 1 · Gọi <code>_borrow_from_left(parent, index)</code>',
+    'Nhánh 2 · Gọi <code>_borrow_from_right(parent, index)</code> (ví dụ <code>10 ↓, 12 ↑</code>)',
+    'Nhánh 3 · Gọi <code>_merge(parent, index)</code> (hoặc <code>index - 1</code>)',
   ];
   branch.innerHTML = branchTitles[step];
   triggerStepPulse(branch, reducedMotion);
@@ -628,9 +676,9 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
       ? {
           viewBox: [0, 0, 560, 290],
           nodes: [
-            { id: 'f-par', x: 280, y: 54, cellW: 68, cellH: 40, keys: [{ id: 'fk-p0', label: 'k[i-1]' }, { id: 'fk-p1', label: 'k[i]' }] },
+            { id: 'f-par', x: 280, y: 54, cellW: 78, cellH: 40, keys: [{ id: 'fk-p0', label: 'k[idx-1]' }, { id: 'fk-p1', label: 'k[idx]' }] },
             { id: 'f-left', x: 100, y: 184, cellW: 54, cellH: 38, tag: 'left', tagPos: 'bottom', keys: [{ id: 'fk-l', label: '…' }] },
-            { id: 'f-child', x: 280, y: 184, cellW: 64, cellH: 38, state: 'underflow', tag: 'child[i] thiếu', tagPos: 'bottom', tagTone: 'error', keys: [] },
+            { id: 'f-child', x: 280, y: 184, cellW: 68, cellH: 38, state: 'underflow', tag: 'child[index] thiếu', tagPos: 'bottom', tagTone: 'error', keys: [] },
             { id: 'f-right', x: 460, y: 184, cellW: 54, cellH: 38, tag: 'right', tagPos: 'bottom', keys: [{ id: 'fk-r', label: '…' }] },
           ],
           edges: [
@@ -645,7 +693,7 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
             nodes: [
               { id: 'f-par', x: 280, y: 44, cellW: 66, cellH: 38, keys: [{ id: 'fk-p0', label: '30', tone: 'active' }] },
               { id: 'f-left', x: 132, y: 140, cellW: 50, cellH: 38, state: 'success', showPorts: true, tag: 'left dư (đưa c2 sang)', tagPos: 'bottom', tagTone: 'cobalt', keys: [{ id: 'fk-l1', label: '10' }, { id: 'fk-l2', label: '20', tone: 'active' }] },
-              { id: 'f-child', x: 422, y: 140, cellW: 54, cellH: 38, state: 'underflow', showPorts: true, tag: 'child[i] nhận 30 & c2', tagPos: 'bottom', tagTone: 'error', keys: [] },
+              { id: 'f-child', x: 422, y: 140, cellW: 54, cellH: 38, state: 'underflow', showPorts: true, tag: 'child[index] nhận 30 & c2', tagPos: 'bottom', tagTone: 'error', keys: [] },
             ],
             edges: [
               { id: 'fe0', fromNode: 'f-par', portIndex: 0, toNode: 'f-left' },
@@ -679,8 +727,8 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
           : {
               viewBox: [0, 0, 560, 290],
               nodes: [
-                { id: 'f-par', x: 280, y: 52, cellW: 58, cellH: 38, tag: 'parent.keys.pop(i) & children.pop(i+1)', tagTone: 'cobalt', keys: [{ id: 'fk-20', label: '20' }] },
-                { id: 'f-merged', x: 205, y: 184, cellW: 66, cellH: 42, state: 'success', tag: 'left + sep(10) + right', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }, { id: 'fk-12', label: '12', tone: 'success' }] },
+                { id: 'f-par', x: 280, y: 52, cellW: 58, cellH: 38, tag: 'separator = keys.pop(index) & children.pop(index+1)', tagTone: 'cobalt', keys: [{ id: 'fk-20', label: '20' }] },
+                { id: 'f-merged', x: 205, y: 184, cellW: 66, cellH: 42, state: 'success', tag: 'left + separator(10) + right', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'fk-10', label: '10', tone: 'success' }, { id: 'fk-12', label: '12', tone: 'success' }] },
                 { id: 'f-r2', x: 430, y: 184, cellW: 54, cellH: 40, keys: [{ id: 'fk-25', label: '25' }] },
               ],
               edges: [
@@ -692,10 +740,10 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
   renderTreeScene(treeBox, scene, { reducedMotion });
 
   const notes = [
-    'Nhận <code>(parent, i)</code> nên không cần con trỏ ngược về cha. Xác định <code>left</code> và <code>right</code> rồi xét theo đúng thứ tự 3 nhánh.',
-    '<strong>Mượn trái:</strong> chuyển cả khóa biên <em>lẫn nhánh con ngoài cùng</em> nếu là nút trong — quên chuyển cạnh sẽ khiến khoảng tìm kiếm sai lệch!',
-    '<strong>Mượn phải:</strong> đối xứng với mượn trái; lệnh <code>return</code> kết thúc ngay khi mượn thành công vì cha không mất khóa.',
-    '<strong>Gộp nút:</strong> nếu <code>right is None</code> lùi <code>i -= 1</code> để gộp với trái. Việc kiểm tra cha có bị thiếu khóa hay không do <code>_delete()</code> tiếp tục ở tầng trên.',
+    'Nhận <code>(parent, index)</code> nên không cần con trỏ ngược về cha. Nếu <code>len(child.keys) &ge; min_keys</code> thì <code>return</code> ngay; ngược lại chọn 1 trong 3 hàm xử lý.',
+    '<strong><code>_borrow_from_left</code>:</strong> kéo <code>parent.keys[index-1]</code> xuống đầu <code>child</code>, đẩy <code>left.keys.pop()</code> lên cha và chuyển <code>left.children.pop()</code> nếu là nút trong.',
+    '<strong><code>_borrow_from_right</code>:</strong> đối xứng với mượn trái; <code>return</code> ngay khi mượn xong vì cha không mất khóa.',
+    '<strong><code>_merge</code>:</strong> nếu con ở cuối thì gọi <code>_merge(parent, index - 1)</code>; rút <code>separator</code> từ cha rồi gộp <code>left + separator + right</code>.',
   ];
   note.innerHTML = notes[step];
 }
@@ -795,12 +843,12 @@ const PY_DEMO_BLOCKS: PyDemoBlock[] = [
     lines: [
       'for k in [30, 17]:',
       '    tree.insert(k)',
-      'print("root:", tree.root.keys)',
+      'print("traverse:", tree.traverse())',
     ],
-    stdout: ['root: [10, 20]', 'leaves: [[5, 6], [12, 17], [30]]'],
-    cmdBadge: 'insert(30), insert(17) → Tách lá phải',
+    stdout: ['root: [10, 20]', 'traverse: [5, 6, 10, 12, 17, 20, 30]'],
+    cmdBadge: 'insert(30, 17) → _split() & traverse()',
     meta: 'M = 3 · 7 khóa · h = 1',
-    note: '<strong>Chèn 30 &amp; 17:</strong> lá <code>[12, 20, 30]</code> tràn → trả phiếu <code>(20, [30])</code> lên gốc thành <code>[10 | 20]</code>; sau đó <code>17</code> rơi vào lá giữa <code>[12 | 17]</code>.',
+    note: '<strong>Chèn 30 &amp; 17:</strong> lá <code>[12, 20, 30]</code> tràn → <code>_split()</code> trả <code>(20, [30])</code> lên gốc thành <code>[10 | 20]</code>; gọi <code>traverse()</code> trả đúng danh sách tăng dần.',
     scene: {
       viewBox: [0, 0, 560, 270],
       nodes: [
@@ -936,10 +984,10 @@ const PY_DEMO_BLOCKS: PyDemoBlock[] = [
       'print("delete(30) ->", ok)',
       'print("root:", tree.root.keys)',
     ],
-    stdout: ['delete(30) -> True', 'root: [10, 17]  # Borrow từ anh em trái'],
-    cmdBadge: 'delete(30) → _fix_underflow (Borrow trái)',
+    stdout: ['delete(30) -> True', 'root: [10, 17]  # _borrow_from_left()'],
+    cmdBadge: 'delete(30) → _fix_underflow → _borrow_from_left',
     meta: 'M = 3 · 6 khóa · h = 1',
-    note: '<strong>Xóa 30 kích hoạt <code>_fix_underflow</code>:</strong> lá phải rỗng, anh em trái <code>[12, 17]</code> dư khóa → đẩy <code>17 ↑</code> gốc và kéo <code>20 ↓</code> lấp lá phải.',
+    note: '<strong>Xóa 30 kích hoạt <code>_fix_underflow → _borrow_from_left</code>:</strong> lá phải rỗng, anh em trái <code>[12, 17]</code> dư khóa → đẩy <code>17 ↑</code> gốc và kéo <code>20 ↓</code> lấp lá phải.',
     scene: {
       viewBox: [0, 0, 560, 270],
       nodes: [

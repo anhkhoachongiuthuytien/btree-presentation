@@ -291,12 +291,12 @@ export const chapter03Slide = buildChapterDividerSlide({
   rangeLabel: 'TRANG 16 – 20',
   pills: [
     { label: 'BTreeNode, BTree & search', targetSlide: 16 },
-    { label: 'insert & tách nút _insert', targetSlide: 17 },
-    { label: 'delete & _fix_underflow', targetSlide: 18 },
+    { label: 'insert, _insert & _split', targetSlide: 17 },
+    { label: 'delete, _get_predecessor & underflow', targetSlide: 18 },
     { label: 'Chạy thử live demo_btree.py', targetSlide: 20 },
   ],
-  leadIn: '“Bây giờ ta biến toàn bộ quy tắc hình học vừa rồi thành 113 dòng Python sạch sẽ và chạy kiểm chứng trực tiếp.”',
-  fullScript: 'Phần 3 trình bày chi tiết từng phương thức Python (search, insert/_insert, delete/_delete, _fix_underflow) kèm theo dõi biến thời gian thực và màn chạy thử trực tiếp demo_btree.py.',
+  leadIn: '“Bây giờ ta biến toàn bộ quy tắc hình học vừa rồi thành bộ mã Python chuẩn sạch, tách rõ _split, _get_predecessor, borrow và merge rồi chạy kiểm chứng trực tiếp.”',
+  fullScript: 'Phần 3 trình bày chi tiết từng phương thức Python (search, traverse, insert/_insert/_split, delete/_get_predecessor/_delete, _fix_underflow cùng _borrow_from_left/_borrow_from_right/_merge) kèm theo dõi biến thời gian thực và màn chạy thử trực tiếp demo_btree.py.',
   artSvg: `
     <svg viewBox="0 0 480 400" class="chd-svg" role="img" aria-label="Minh họa mã Python đồng bộ cây B-tree trong RAM">
       <defs>
@@ -315,10 +315,10 @@ export const chapter03Slide = buildChapterDividerSlide({
       <text x="56" y="108" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">search</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#F472B6" font-style="italic" font-weight="400">self</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">k</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">: </tspan><tspan fill="#7C93B8" font-style="italic" font-weight="400"># bisect_left</tspan></text>
       <rect x="26" y="119" width="428" height="28" rx="3" fill="rgba(56,189,248,0.2)"/>
       <rect x="26" y="119" width="4" height="28" fill="#FDE047"/>
-      <text x="56" y="138" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">insert</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#F472B6" font-style="italic" font-weight="400">self</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">k</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">: </tspan><tspan fill="#2DD4BF" font-weight="600">_split_if_full</tspan><tspan fill="#93C5FD" font-weight="400">()</tspan></text>
-      <text x="56" y="168" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">delete</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#F472B6" font-style="italic" font-weight="400">self</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">k</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">: </tspan><tspan fill="#7C93B8" font-style="italic" font-weight="400"># predecessor</tspan></text>
-      <text x="56" y="198" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">_fix_underflow</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#FDBA74" font-weight="400">parent</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">i</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">:</tspan></text>
-      <rect x="318" y="185" width="8" height="17" fill="#FEF08A" class="chd-caret"/>
+      <text x="56" y="138" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">insert</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#F472B6" font-style="italic" font-weight="400">self</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">k</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">: </tspan><tspan fill="#2DD4BF" font-weight="600">self._split</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#E2ECFF" font-weight="400">node</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan></text>
+      <text x="56" y="168" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">delete</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#F472B6" font-style="italic" font-weight="400">self</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">k</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">: </tspan><tspan fill="#7C93B8" font-style="italic" font-weight="400"># _get_predecessor</tspan></text>
+      <text x="56" y="198" fill="#C084FC" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">def <tspan fill="#38BDF8">_fix_underflow</tspan><tspan fill="#93C5FD" font-weight="400">(</tspan><tspan fill="#FDBA74" font-weight="400">parent</tspan><tspan fill="#94A3B8" font-weight="400">, </tspan><tspan fill="#FDBA74" font-weight="400">index</tspan><tspan fill="#93C5FD" font-weight="400">)</tspan><tspan fill="#94A3B8" font-weight="400">:</tspan></text>
+      <rect x="352" y="185" width="8" height="17" fill="#FEF08A" class="chd-caret"/>
 
       <!-- Glowing fiber conduit from Python to RAM Tree -->
       <line x1="240" y1="232" x2="240" y2="286" stroke="#004AAD" stroke-width="3" class="chd-flow"/>
