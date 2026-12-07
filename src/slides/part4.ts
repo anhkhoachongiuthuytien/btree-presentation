@@ -1027,7 +1027,7 @@ const slide18: SlideDef = {
       selectOp(curOp);
     });
   },
-  renderStep(step, prev, ctx) {
+  renderStep(step, _prev, ctx) {
     const rows = ctx.slideEl.querySelectorAll<HTMLElement>('.complexity-table tbody tr');
     const worstCells = ctx.slideEl.querySelectorAll<HTMLElement>('[data-col="worst"]');
     const bestCells = ctx.slideEl.querySelectorAll<HTMLElement>('[data-col="best"]');
@@ -1043,10 +1043,6 @@ const slide18: SlideDef = {
     goto19.classList.toggle('is-lit', step >= 4);
 
     const activeOp = step === 2 ? 2 : step === 3 ? 3 : step >= 4 ? 4 : 1;
-    // Avoid restarting Search (0 -> 1) when already showing Search
-    if (prev === 0 && step === 1 && ctx.slideEl.dataset.activeOp === '1') {
-      return;
-    }
     startS18CompareLoop(ctx.slideEl, activeOp, ctx.getReducedMotion());
   },
   cancelAnimations(slideEl) {
@@ -1485,14 +1481,12 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
       stopS18Loop(slideEl);
       return;
     }
-    const sec = slideEl.closest('section.slide-section');
-    if (sec && !sec.classList.contains('present') && !sec.classList.contains('is-entering-slide')) {
-      stopS18Loop(slideEl);
-      return;
-    }
     s18LoopTimers.set(
       slideEl,
       window.setTimeout(() => {
+        if (slideEl.dataset.activeOp !== String(opIdx)) {
+          return;
+        }
         const s = slideEl.closest('section.slide-section');
         if (s && !s.classList.contains('present') && !s.classList.contains('is-entering-slide')) {
           stopS18Loop(slideEl);
