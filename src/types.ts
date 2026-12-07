@@ -49,7 +49,7 @@ export interface SlideDef {
   number: number; // 1..29
   title: string;
   chapter: string;
-  chapterStart?: number; // 3, 6, 13, 17, 22
+  chapterStart?: number; // 3, 7, 15, 21, 27
   theme: SlideTheme;
   /** Number of click steps AFTER step 0 (so total states = stepCount + 1) */
   stepCount: number;

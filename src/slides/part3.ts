@@ -17,7 +17,6 @@ const slide13: SlideDef = {
   number: 13,
   title: 'Python: khởi tạo và search',
   chapter: '3. Cài đặt Python và trực quan hóa',
-  chapterStart: 13,
   theme: 'blue',
   stepCount: 3,
   leadIn: '“Hàm chỉ chọn gốc khi người gọi chưa truyền nút. Mỗi lần đệ quy đã biết chính xác cây con phải xét.”',
@@ -72,7 +71,7 @@ const slide13: SlideDef = {
         <div class="obj-stage">
           <h3>Kiến trúc 2 lớp Python</h3>
           <div class="obj-cards">
-            <div class="obj-box"><strong>BTreeNode</strong><code>leaf: bool</code><code>keys: list[int]</code><code>children: list[BTreeNode]</code></div>
+            <div class="obj-box"><strong>BTreeNode</strong><code>leaf: bool = True</code><code>keys = []</code><code>children = []</code></div>
             <div class="obj-box"><strong>BTree</strong><code>M, max_keys</code><code>min_children, min_keys</code><code>root: BTreeNode</code></div>
           </div>
           <p class="vis-sub">Mỗi khung nút B-tree ánh xạ thành cặp danh sách <code>keys</code> / <code>children</code>.</p>
@@ -154,6 +153,11 @@ const slide13: SlideDef = {
         </div>
       `;
       const miniTree = vis.querySelector<HTMLElement>('[data-role="s13-tree"]')!;
+      const frameNotes: Record<number, string> = {
+        1: '<strong>Khung 1 · <code>search(17)</code>:</strong> <code>node is None → self.root ([10])</code>; <code>bisect_left([10], 17) → i = 1</code> → đệ quy <code>children[1]</code>.',
+        2: '<strong>Khung 2 · <code>search(17, [20])</code>:</strong> <code>bisect_left([20], 17) → i = 0</code> (không khớp 20, chưa phải lá) → đệ quy <code>children[0]</code>.',
+        3: '<strong>Khung 3 · <code>search(17, [12, 17])</code>:</strong> <code>bisect_left → i = 1</code>, khớp <code>node.keys[1] == 17</code> → trả về <code>(node, 1)</code>.',
+      };
       const renderSearchFrame = (f: number) => {
         const hlMap: Record<number, number[]> = {
           1: [26, 27, 28, 33],
@@ -161,6 +165,7 @@ const slide13: SlideDef = {
           3: [28, 29, 30],
         };
         updateCodeHighlight(cSearch, hlMap[f] ?? [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]);
+        note.innerHTML = frameNotes[f] ?? '<strong>3 nhánh của <code>search</code>:</strong> khớp trả <code>(node, i)</code> · ở lá chưa khớp trả <code>None</code> · còn lại đệ quy <code>children[i]</code>.';
         vis.querySelectorAll<HTMLElement>('[data-s13f]').forEach((el) => {
           el.classList.toggle('is-selected', Number(el.dataset.s13f) === f);
         });
@@ -192,7 +197,6 @@ const slide13: SlideDef = {
           renderSearchFrame(Number(btn.dataset.s13f));
         });
       });
-      note.innerHTML = '<strong>3 nhánh của <code>search</code>:</strong> khớp trả <code>(node, i)</code> · ở lá chưa khớp trả <code>None</code> · còn lại đệ quy <code>children[i]</code>.';
     }
   },
 };
@@ -272,7 +276,7 @@ const slide14: SlideDef = {
 
     const hlPub = [[], [48, 49, 50], [], [], [51, 52, 53, 54, 55, 56, 57, 58]][step];
     const hlPriv = [[], [63, 66, 67], [64, 65, 72, 73], [68, 69, 70, 71, 72, 73], []][step];
-    const hlSplit = [[], [], [76, 77, 78, 79, 80, 81, 85], [76, 77, 78, 82, 83, 84, 85], []][step];
+    const hlSplit = [[], [], [76, 77, 78, 79, 80, 81, 85], [76, 77, 78, 79, 80, 81, 82, 83, 84, 85], []][step];
     updateCodeHighlight(cPub, hlPub);
     updateCodeHighlight(cPriv, hlPriv);
     updateCodeHighlight(cSplit, hlSplit);
@@ -790,9 +794,10 @@ const PY_DEMO_BLOCKS: PyDemoBlock[] = [
       'for k in [10, 20, 5, 6, 12]:',
       '    tree.insert(k)',
       'print("root:", tree.root.keys)',
+      'print("traverse:", tree.traverse())',
     ],
-    stdout: ['root: [10]', 'leaves: [[5, 6], [12, 20]]'],
-    cmdBadge: 'insert([10, 20, 5, 6, 12]) → Split gốc',
+    stdout: ['root: [10]', 'traverse: [5, 6, 10, 12, 20]'],
+    cmdBadge: 'insert([10, 20, 5, 6, 12]) → _split() gốc',
     meta: 'M = 3 · 5 khóa · h = 1',
     note: '<strong>Chèn 5 khóa đầu:</strong> khi chèn <code>5</code>, nút gốc <code>[5, 10, 20]</code> tràn (&gt; 2 khóa) → đẩy <code>10</code> lên làm gốc mới, tách thành 2 lá.',
     scene: {
@@ -843,6 +848,7 @@ const PY_DEMO_BLOCKS: PyDemoBlock[] = [
     lines: [
       'for k in [30, 17]:',
       '    tree.insert(k)',
+      'print("root:", tree.root.keys)',
       'print("traverse:", tree.traverse())',
     ],
     stdout: ['root: [10, 20]', 'traverse: [5, 6, 10, 12, 17, 20, 30]'],
@@ -984,7 +990,7 @@ const PY_DEMO_BLOCKS: PyDemoBlock[] = [
       'print("delete(30) ->", ok)',
       'print("root:", tree.root.keys)',
     ],
-    stdout: ['delete(30) -> True', 'root: [10, 17]  # _borrow_from_left()'],
+    stdout: ['delete(30) -> True', 'root: [10, 17]'],
     cmdBadge: 'delete(30) → _fix_underflow → _borrow_from_left',
     meta: 'M = 3 · 6 khóa · h = 1',
     note: '<strong>Xóa 30 kích hoạt <code>_fix_underflow → _borrow_from_left</code>:</strong> lá phải rỗng, anh em trái <code>[12, 17]</code> dư khóa → đẩy <code>17 ↑</code> gốc và kéo <code>20 ↓</code> lấp lá phải.',

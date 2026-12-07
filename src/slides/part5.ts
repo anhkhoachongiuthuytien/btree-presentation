@@ -26,7 +26,6 @@ const slide22: SlideDef = {
   number: 23,
   title: 'B+ tree và truy vấn khoảng [22, 66]',
   chapter: '5. Các biến thể và ứng dụng',
-  chapterStart: 23,
   theme: 'white',
   stepCount: 3,
   leadIn: '“Đường dọc đưa mình đến điểm bắt đầu. Từ đó, mình còn cần gốc bao nhiêu lần để đọc hết khoảng này?”',

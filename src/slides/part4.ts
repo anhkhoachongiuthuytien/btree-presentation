@@ -163,7 +163,6 @@ const slide17: SlideDef = {
   number: 18,
   title: 'Chiều cao h đến từ đâu?',
   chapter: '4. Độ phức tạp thời gian và không gian',
-  chapterStart: 18,
   theme: 'blue',
   stepCount: 3,
   leadIn: '“Cả hai hình đều có ba tầng. Chỉ thay mức độ lấp đầy, số khóa mà cây có thể giữ đã khác nhau thế nào?”',

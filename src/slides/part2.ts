@@ -9,7 +9,6 @@ const slide06: SlideDef = {
   number: 6,
   title: 'Tìm kiếm khóa 17',
   chapter: '2. Các phép toán trong B-tree',
-  chapterStart: 6,
   theme: 'white',
   stepCount: 3,
   leadIn: '“Đến đúng lá đã đủ để kết luận tìm thấy chưa?” (Thử 16: cùng xuống lá [12|17], vị trí ứng viên chứa 17 ≠ 16 nên trả None.)',

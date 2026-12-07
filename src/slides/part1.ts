@@ -240,7 +240,7 @@ const slide02: SlideDef = {
           '<ol>' +
           '<li><strong>Bài toán và cơ sở lý thuyết (Trang 03–06):</strong> Động lực bộ nhớ ngoài, đầu vào/đầu ra, M-way Search Tree và định nghĩa B-tree.</li>' +
           '<li><strong>Tìm kiếm, chèn và xóa trên B-tree (Trang 07–14):</strong> Search(17), Insert + split dây chuyền, minh họa xóa, Borrow/Merge, thu gọn gốc và cây quyết định Delete.</li>' +
-          '<li><strong>Cài đặt Python và trực quan hóa (Trang 15–20):</strong> BTreeNode, BTree, search, insert/_insert, delete/_delete, _fix_underflow và chạy thử trực tiếp bằng Python.</li>' +
+          '<li><strong>Cài đặt Python và trực quan hóa (Trang 15–20):</strong> BTreeNode, BTree, search, insert/_insert/_split, delete/_get_predecessor/_delete, _fix_underflow (_borrow_from_left/_right, _merge), traverse và chạy thử trực tiếp bằng Python.</li>' +
           '<li><strong>Độ phức tạp thời gian và không gian (Trang 21–26):</strong> Chiều cao h, chi phí các thao tác, kỳ vọng trung bình, RAM vs I/O và bộ nhớ phụ.</li>' +
           '<li><strong>Các biến thể và ứng dụng (Trang 27–39):</strong> B+ Tree (duyệt khoảng, copy-up), B* Tree (phân phối lại, tách 2 thành 3), InnoDB/HFS+/Berkeley DB, bài toán XFS (cntbt, bnobt), chuỗi 3 trang Copy-on-Write B-tree và trang Cảm ơn hoạt họa B-tree.</li>' +
           '</ol>',
@@ -291,7 +291,7 @@ const slide02: SlideDef = {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const target = Number(btn.dataset.targetSlide);
-        if (target >= 1 && target <= 36) ctx.goToSlide(target);
+        if (target >= 1 && target <= 39) ctx.goToSlide(target);
       });
     });
   },
@@ -319,7 +319,6 @@ const slide03: SlideDef = {
   number: 3,
   title: 'Bài toán, đầu vào và đầu ra',
   chapter: '1. Bài toán và cơ sở lý thuyết',
-  chapterStart: 3,
   theme: 'blue',
   stepCount: 3,
   leadIn:
