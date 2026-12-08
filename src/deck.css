@@ -331,7 +331,7 @@ body:not(.podium-hidden) .ghost-corner-dock {
 }
 
 .theme-blue .slide-title span {
-  color: #ffffff;
+  color: var(--title-blue);
 }
 
 .slide-title .hl-cobalt {
@@ -1790,7 +1790,7 @@ code {
    SLIDE 05 — M-WAY TO B-TREE (4 Full-Height Architectural Property Cards)
    ============================================================================ */
 .slide-section.theme-blue .slide-title span {
-  text-shadow: 0 2px 10px rgba(0, 42, 118, 0.26);
+  text-shadow: none;
 }
 
 .s05-grid {
@@ -10889,7 +10889,7 @@ button.stack-frame:hover {
    cards & animation canvases to cohesive blueprint ice-sky instead of stark white.
    ========================================================================== */
 :is(.theme-blue, .theme-xfs-blue, .theme-cover) :is(
-  .canva-card:not(.s07-bottomup),
+  .canva-card:not(.s07-bottomup):not(.s11-card-merge):not(.s03-card--dark),
   .vis-panel,
   .stage-skinned,
   .s03-col,
@@ -10925,7 +10925,6 @@ button.stack-frame:hover {
   .s29-timeline,
   .s29-dual-box,
   .xfs-band-card,
-  .def-banner,
   .ch3-trace-card,
   .cow-stage-card,
   .cow-canvas-card,
@@ -10938,12 +10937,21 @@ button.stack-frame:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 5px 5px 0 rgba(0, 74, 173, 0.22);
 }
 
-/* Preserve rich cobalt white-text cards on Slide 09 & crisp brand chip on Slide 39 */
-.theme-blue .s07-right .canva-card:first-child,
-.theme-blue .s07-bottomup {
-  background: linear-gradient(155deg, #3b71e8 0%, #1e4ec8 100%) !important;
+/* Preserve rich cobalt white-text cards on Slides 09, 10, 29 & crisp brand chip on Slide 39 */
+.slide-section.theme-blue .s07-right .canva-card:first-child:not(.x),
+.slide-section.theme-blue .s07-bottomup:not(.x),
+.slide-section.theme-blue .s23-side .canva-card:last-child:not(.x),
+.slide-section.theme-xfs-blue .s23-side .canva-card:last-child:not(.x) {
+  background: linear-gradient(155deg, #2b5ed7 0%, #163fa8 100%) !important;
   border: 1.5px solid #003b8e !important;
   box-shadow: 4px 4px 0 rgba(0, 53, 148, 0.28) !important;
+}
+
+.slide-section.theme-blue .s11-defs .s11-card-merge:not(.x) {
+  background: linear-gradient(155deg, #0f1d3a 0%, #004aad 100%) !important;
+  border-color: #0f1d3a !important;
+  border-left-color: #fde047 !important;
+  box-shadow: 4px 4px 0 rgba(15, 29, 58, 0.22) !important;
 }
 
 .ty2-brand-chips .cover-chip-top {
@@ -10955,17 +10963,31 @@ button.stack-frame:hover {
 
 :is(.theme-blue, .theme-xfs-blue, .theme-cover) :is(
   .ty2-log,
-  .step-chip,
-  .s08-btn,
-  .s17-pill,
-  .s29-btn,
-  .xfs-pill,
+  .step-chip:not(.is-now):not(.is-done),
+  .s08-btn:not(.is-active):not(.is-on),
+  .s17-pill:not(.is-active):not(.is-on),
+  .s29-btn:not(.is-active):not(.is-on),
+  .xfs-pill:not(.is-active):not(.is-on):not(.is-now),
   .cow-pill:not(.is-on):not(.is-danger):not(.is-ok),
   .ext-card:not(.is-chosen):not(.is-fit),
   .s14-cell:not(.is-cut):not(.is-new)
 ) {
   background: rgba(232, 244, 255, 0.94);
   border-color: #3b82f6;
+  color: #0f1d3a;
+}
+
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) .step-chip.is-now {
+  background: #004aad;
+  border-color: #0b1b59;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 74, 173, 0.3);
+}
+
+:is(.theme-blue, .theme-xfs-blue, .theme-cover) .step-chip.is-done {
+  background: var(--ok-bg);
+  border-color: var(--ok-fg);
+  color: #0f1d3a;
 }
 
 :is(.theme-blue, .theme-xfs-blue, .theme-cover) .canva-card.is-active,
