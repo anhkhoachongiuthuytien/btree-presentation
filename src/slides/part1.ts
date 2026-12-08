@@ -4,8 +4,242 @@ import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
 import { iconSvg } from '../svg/illustrations';
 
 // ============================================================================
-// SLIDE 01 — B-tree, các cải tiến và ứng dụng (Architectural Editorial Cover)
+// SLIDE 01 — B-tree, các cải tiến và ứng dụng (Crisp Light Architectural Cover)
 // ============================================================================
+function buildCoverHeroSvg(step: number, reducedMotion: boolean): string {
+  const anim = !reducedMotion;
+
+  if (step === 0) {
+    // 01 · Crisp Light 3D Architectural Disk Page 4 KB rising from SSD Platter
+    return `
+    <svg class="cov-hero-svg" viewBox="0 0 560 448" role="img" aria-label="Trang đĩa 4 KB nạp từ ổ đĩa lên RAM">
+      <defs>
+        <linearGradient id="c0-disk-top" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#EFF6FF"/>
+          <stop offset="100%" stop-color="#DBEAFE"/>
+        </linearGradient>
+        <linearGradient id="c0-disk-side" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#93C5FD"/>
+          <stop offset="50%" stop-color="#BFDBFE"/>
+          <stop offset="100%" stop-color="#60A5FA"/>
+        </linearGradient>
+        <path id="c0-beam-l" d="M 210 312 L 210 232"/>
+        <path id="c0-beam-c" d="M 280 312 L 280 232"/>
+        <path id="c0-beam-r" d="M 350 312 L 350 232"/>
+      </defs>
+
+      <!-- Subtle architectural blueprint reference ticks -->
+      <g opacity="0.22" stroke="#2563EB" stroke-width="0.8">
+        <line x1="28" y1="26" x2="42" y2="26"/><line x1="28" y1="26" x2="28" y2="40"/>
+        <line x1="532" y1="26" x2="518" y2="26"/><line x1="532" y1="26" x2="532" y2="40"/>
+        <line x1="28" y1="426" x2="42" y2="426"/><line x1="28" y1="426" x2="28" y2="412"/>
+        <line x1="532" y1="426" x2="518" y2="426"/><line x1="532" y1="426" x2="532" y2="412"/>
+      </g>
+
+      <!-- Top Status Pill -->
+      <rect x="164" y="16" width="232" height="28" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+      <circle cx="183" cy="30" r="4" fill="#16A34A" class="${anim ? 's26-pulse' : ''}"/>
+      <text x="287" y="34" text-anchor="middle" fill="#004AAD" font-size="11.2" font-weight="800" font-family="'IBM Plex Mono', monospace">1 DISK READ · 4–16 KB PAGE</text>
+
+      <!-- Grounded soft shadow on platter -->
+      <ellipse cx="280" cy="326" rx="146" ry="20" fill="#1E3A8A" opacity="0.08"/>
+
+      <!-- Levitating Crisp White 3D Page Slab -->
+      <g class="${anim ? 'cov-float' : ''}">
+        <polygon points="66,72 82,56 494,56 478,72" fill="#DBEAFE" stroke="#004AAD" stroke-width="1.6" stroke-linejoin="round"/>
+        <polygon points="478,72 494,56 494,212 478,228" fill="#60A5FA" stroke="#004AAD" stroke-width="1.6" stroke-linejoin="round"/>
+        <rect x="66" y="72" width="412" height="156" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="2"/>
+
+        <!-- Page Header Strip -->
+        <rect x="67" y="73" width="410" height="34" rx="2" fill="#EFF6FF"/>
+        <line x1="66" y1="107" x2="478" y2="107" stroke="#BFDBFE" stroke-width="1.2"/>
+        <text x="84" y="95" fill="#004AAD" font-size="11.6" font-weight="800" font-family="'IBM Plex Mono', monospace">PAGE #001 · B-TREE NODE</text>
+        <rect x="372" y="80" width="90" height="20" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.1"/>
+        <text x="417" y="94" text-anchor="middle" fill="#15803D" font-size="10" font-weight="800" font-family="'IBM Plex Mono', monospace">RAM READY</text>
+
+        <!-- Key Slots Inside Page -->
+        <rect x="86" y="122" width="114" height="58" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+        <text x="143" y="160" text-anchor="middle" fill="#0A1A4A" font-size="25" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
+        <rect x="214" y="122" width="114" height="58" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
+        <text x="271" y="160" text-anchor="middle" fill="#0A1A4A" font-size="25" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
+        <rect x="342" y="122" width="114" height="58" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <text x="399" y="156" text-anchor="middle" fill="#64748B" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">còn chỗ</text>
+
+        <text x="272" y="208" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" font-family="'Be Vietnam Pro', sans-serif">
+          Gom nhiều khóa có thứ tự vào đúng một trang đĩa duy nhất
+        </text>
+      </g>
+
+      <!-- Rising Crisp Data Conduits from Storage -->
+      <line x1="210" y1="312" x2="210" y2="232" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5 5"/>
+      <line x1="280" y1="312" x2="280" y2="232" stroke="#2563EB" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <line x1="350" y1="312" x2="350" y2="232" stroke="#93C5FD" stroke-width="2" stroke-dasharray="5 5"/>
+      ${
+        anim
+          ? `
+        <circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"><animateMotion dur="1.15s" repeatCount="indefinite"><mpath href="#c0-beam-c"/></animateMotion></circle>
+        <circle r="3.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="1.35s" begin="-0.45s" repeatCount="indefinite"><mpath href="#c0-beam-l"/></animateMotion></circle>
+        <circle r="3.6" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2"><animateMotion dur="1.35s" begin="-0.9s" repeatCount="indefinite"><mpath href="#c0-beam-r"/></animateMotion></circle>
+      `
+          : ''
+      }
+
+      <!-- Crisp Light 3D Isometric External Disk Platter Base -->
+      <g>
+        <ellipse cx="280" cy="364" rx="184" ry="36" fill="#0F1D3A" opacity="0.06"/>
+        <path d="M 96 332 L 96 356 A 184 36 0 0 0 464 356 L 464 332 Z" fill="url(#c0-disk-side)" stroke="#004AAD" stroke-width="1.6"/>
+        <ellipse cx="280" cy="332" rx="184" ry="36" fill="url(#c0-disk-top)" stroke="#004AAD" stroke-width="1.9"/>
+        <ellipse cx="280" cy="332" rx="132" ry="24" fill="none" stroke="#60A5FA" stroke-width="1.2" stroke-dasharray="7 5"/>
+        <ellipse cx="280" cy="332" rx="74" ry="13" fill="none" stroke="#3B82F6" stroke-width="1.2"/>
+        <ellipse cx="280" cy="332" rx="20" ry="4.5" fill="#004AAD"/>
+        <text x="280" y="422" text-anchor="middle" fill="#1E3A8A" font-size="11.4" font-weight="800" font-family="'IBM Plex Mono', monospace" letter-spacing="1">EXTERNAL STORAGE · SSD / HDD</text>
+      </g>
+    </svg>`;
+  }
+
+  if (step === 1) {
+    // 02 · Crisp Light 3D Root Node [10 | 20] with 3 Royal-Blue Partition Conduits
+    return `
+    <svg class="cov-hero-svg" viewBox="0 0 560 448" role="img" aria-label="Nút gốc [10 | 20] với 3 cổng phân vùng khóa">
+      <defs>
+        <marker id="c1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#004AAD"/>
+        </marker>
+        <path id="c1-p0" d="M 164 206 C 142 256 118 282 102 314"/>
+        <path id="c1-p1" d="M 280 206 L 280 314"/>
+        <path id="c1-p2" d="M 396 206 C 418 256 442 282 458 314"/>
+      </defs>
+
+      <!-- Header Pill -->
+      <rect x="130" y="26" width="300" height="30" rx="15" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+      <text x="280" y="45" text-anchor="middle" fill="#92400E" font-size="11.3" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT NODE · 2 KHÓA → 3 CỔNG RẼ NHÁNH</text>
+
+      <!-- Hero Crisp White 3D Extruded Root Node [10 | 20] -->
+      <g class="${anim ? 'cov-float' : ''}">
+        <rect x="162" y="132" width="256" height="84" rx="6" fill="#0F1D3A" opacity="0.06"/>
+        <polygon points="154,122 170,106 422,106 406,122" fill="#DBEAFE" stroke="#004AAD" stroke-width="1.7" stroke-linejoin="round"/>
+        <polygon points="406,122 422,106 422,190 406,206" fill="#3B82F6" stroke="#004AAD" stroke-width="1.7" stroke-linejoin="round"/>
+        <rect x="154" y="122" width="252" height="84" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="2.2"/>
+        <line x1="280" y1="122" x2="280" y2="206" stroke="#93C5FD" stroke-width="1.8"/>
+        <text x="217" y="176" text-anchor="middle" fill="#0A1A4A" font-size="34" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
+        <text x="343" y="176" text-anchor="middle" fill="#0A1A4A" font-size="34" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
+
+        <!-- 3 Crisp Port Sockets -->
+        <circle cx="164" cy="206" r="6" fill="#FEF08A" stroke="#004AAD" stroke-width="2"/>
+        <circle cx="280" cy="206" r="6" fill="#FEF08A" stroke="#004AAD" stroke-width="2"/>
+        <circle cx="396" cy="206" r="6" fill="#FEF08A" stroke="#004AAD" stroke-width="2"/>
+      </g>
+
+      <!-- 3 Crisp Partition Conduits -->
+      <path d="M 164 206 C 142 256 118 282 102 314" fill="none" stroke="#2563EB" stroke-width="2.6" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c1-arr)"/>
+      <path d="M 280 206 L 280 314" fill="none" stroke="#2563EB" stroke-width="2.6" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c1-arr)"/>
+      <path d="M 396 206 C 418 256 442 282 458 314" fill="none" stroke="#2563EB" stroke-width="2.6" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c1-arr)"/>
+      ${
+        anim
+          ? `
+        <circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#c1-p0"/></animateMotion></circle>
+        <circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.2s" begin="-0.4s" repeatCount="indefinite"><mpath href="#c1-p1"/></animateMotion></circle>
+        <circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.2s" begin="-0.8s" repeatCount="indefinite"><mpath href="#c1-p2"/></animateMotion></circle>
+      `
+          : ''
+      }
+
+      <!-- 3 Clean Light Interval Cards -->
+      <rect x="34" y="328" width="136" height="62" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+      <text x="102" y="355" text-anchor="middle" fill="#004AAD" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">k &lt; 10</text>
+      <text x="102" y="376" text-anchor="middle" fill="#475569" font-size="11.2" font-weight="700">Cây con trái</text>
+
+      <rect x="204" y="328" width="152" height="62" rx="8" fill="#EFF6FF" stroke="#004AAD" stroke-width="2"/>
+      <text x="280" y="355" text-anchor="middle" fill="#0A1A4A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">10 &lt; k &lt; 20</text>
+      <text x="280" y="376" text-anchor="middle" fill="#1E40AF" font-size="11.2" font-weight="700">Cây con giữa</text>
+
+      <rect x="390" y="328" width="136" height="62" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+      <text x="458" y="355" text-anchor="middle" fill="#004AAD" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">k &gt; 20</text>
+      <text x="458" y="376" text-anchor="middle" fill="#475569" font-size="11.2" font-weight="700">Cây con phải</text>
+    </svg>`;
+  }
+
+  // 03 · Crisp Light 3D Balanced B-Tree with Emerald Equilibrium Horizon
+  return `
+  <svg class="cov-hero-svg" viewBox="0 0 560 448" role="img" aria-label="Cây B-tree cân bằng [10 | 20] với 3 nút lá đồng mức">
+    <defs>
+      <marker id="c2-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
+      </marker>
+      <path id="c2-e0" d="M 206 154 C 170 206 124 224 98 268"/>
+      <path id="c2-e1" d="M 280 154 L 280 268"/>
+      <path id="c2-e2" d="M 354 154 C 390 206 436 224 462 268"/>
+    </defs>
+
+    <!-- Level 0 Label -->
+    <rect x="172" y="24" width="216" height="26" rx="13" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <text x="280" y="41" text-anchor="middle" fill="#004AAD" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace" letter-spacing="0.8">TẦNG 0 · GỐC B-TREE (M = 3)</text>
+
+    <!-- Root 3D Block [10 | 20] -->
+    <g>
+      <polygon points="196,84 210,70 378,70 364,84" fill="#DBEAFE" stroke="#004AAD" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="364,84 378,70 378,140 364,154" fill="#3B82F6" stroke="#004AAD" stroke-width="1.6" stroke-linejoin="round"/>
+      <rect x="196" y="84" width="168" height="70" rx="4" fill="#FFFFFF" stroke="#004AAD" stroke-width="2.1"/>
+      <line x1="280" y1="84" x2="280" y2="154" stroke="#93C5FD" stroke-width="1.8"/>
+      <text x="238" y="128" text-anchor="middle" fill="#0A1A4A" font-size="26" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
+      <text x="322" y="128" text-anchor="middle" fill="#0A1A4A" font-size="26" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
+      <circle cx="206" cy="154" r="4.8" fill="#FEF08A" stroke="#004AAD" stroke-width="1.6"/>
+      <circle cx="280" cy="154" r="4.8" fill="#FEF08A" stroke="#004AAD" stroke-width="1.6"/>
+      <circle cx="354" cy="154" r="4.8" fill="#FEF08A" stroke="#004AAD" stroke-width="1.6"/>
+    </g>
+
+    <!-- Crisp Curved Emerald Edges + Live Data Beads -->
+    <path d="M 206 154 C 170 206 124 224 98 268" fill="none" stroke="#16A34A" stroke-width="2.4" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c2-ag)"/>
+    <path d="M 280 154 L 280 268" fill="none" stroke="#16A34A" stroke-width="2.4" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c2-ag)"/>
+    <path d="M 354 154 C 390 206 436 224 462 268" fill="none" stroke="#16A34A" stroke-width="2.4" class="${anim ? 's26-sp-flow' : ''}" marker-end="url(#c2-ag)"/>
+    ${
+      anim
+        ? `
+      <circle r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#c2-e0"/></animateMotion></circle>
+      <circle r="4.2" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.3s" begin="-0.43s" repeatCount="indefinite"><mpath href="#c2-e1"/></animateMotion></circle>
+      <circle r="4.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.3s" begin="-0.86s" repeatCount="indefinite"><mpath href="#c2-e2"/></animateMotion></circle>
+    `
+        : ''
+    }
+
+    <!-- Leaf 0: [5 | 6] -->
+    <g>
+      <polygon points="28,278 38,268 178,268 168,278" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="168,278 178,268 178,328 168,338" fill="#22C55E" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="28" y="278" width="140" height="60" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+      <line x1="98" y1="278" x2="98" y2="338" stroke="#86EFAC" stroke-width="1.6"/>
+      <text x="63" y="316" text-anchor="middle" fill="#0F1D3A" font-size="22" font-weight="800" font-family="'IBM Plex Mono', monospace">5</text>
+      <text x="133" y="316" text-anchor="middle" fill="#0F1D3A" font-size="22" font-weight="800" font-family="'IBM Plex Mono', monospace">6</text>
+    </g>
+
+    <!-- Leaf 1: [12 | 17] -->
+    <g>
+      <polygon points="210,278 220,268 360,268 350,278" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="350,278 360,268 360,328 350,338" fill="#22C55E" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="210" y="278" width="140" height="60" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+      <rect x="281" y="280" width="67" height="56" rx="2" fill="#FEF9C3"/>
+      <line x1="280" y1="278" x2="280" y2="338" stroke="#86EFAC" stroke-width="1.6"/>
+      <text x="245" y="316" text-anchor="middle" fill="#0F1D3A" font-size="22" font-weight="800" font-family="'IBM Plex Mono', monospace">12</text>
+      <text x="315" y="316" text-anchor="middle" fill="#92400E" font-size="22" font-weight="800" font-family="'IBM Plex Mono', monospace">17</text>
+    </g>
+
+    <!-- Leaf 2: [30] -->
+    <g>
+      <polygon points="402,278 412,268 528,268 518,278" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="518,278 528,268 528,328 518,338" fill="#22C55E" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="402" y="278" width="116" height="60" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+      <text x="460" y="316" text-anchor="middle" fill="#0F1D3A" font-size="22" font-weight="800" font-family="'IBM Plex Mono', monospace">30</text>
+    </g>
+
+    <!-- Crisp Emerald Equilibrium Horizon -->
+    <line x1="22" y1="368" x2="538" y2="368" stroke="#16A34A" stroke-width="1.8" stroke-dasharray="6 5"/>
+    <rect x="114" y="384" width="332" height="32" rx="16" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.4"/>
+    <text x="280" y="404" text-anchor="middle" fill="#14532D" font-size="12" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
+      ✓ Mọi nút lá luôn cân bằng ở cùng một tầng (h = 1)
+    </text>
+  </svg>`;
+}
+
 const slide01: SlideDef = {
   number: 1,
   title: 'B-tree, các cải tiến và ứng dụng',
@@ -17,7 +251,7 @@ const slide01: SlideDef = {
   fullScript:
     'Xin chào thầy cô và các bạn, chúng mình là nhóm 10. Hôm nay chúng mình sẽ cùng tìm hiểu về một cấu trúc dữ liệu cực kỳ quyền lực, được dùng để tổ chức chỉ mục trong cơ sở dữ liệu như MySQL và trong một số hệ thống tệp: đó là B-tree.',
   fullView: {
-    summary: 'Trang bìa giới thiệu đề tài “B-tree, các cải tiến và ứng dụng” của Nhóm 10 cùng mô hình trực quan từ trang đĩa 4 KB đến cây B-tree cân bằng.',
+    summary: 'Trang bìa giới thiệu đề tài “B-tree, các cải tiến và ứng dụng” của Nhóm 10 cùng mô hình 3D trực quan từ trang đĩa 4 KB đến cây B-tree cân bằng.',
     sections: [
       {
         heading: 'Mục tiêu mở đầu',
@@ -34,52 +268,45 @@ const slide01: SlideDef = {
   mount(ctx) {
     ctx.slideEl.innerHTML = `
       <div class="cover-layout">
-        <!-- Left Hero: Editorial Typography, Story Hook & Presenter Metadata -->
+        <!-- Left Hero: Monumental Sapphire Typography -->
         <div class="cover-hero">
           <div class="cover-top-badges">
-            <span class="cover-badge-primary">NHÓM 10</span>
+            <span class="cover-badge-primary"><i></i> NHÓM 10</span>
             <span class="cover-badge-course">CẤU TRÚC DỮ LIỆU &amp; GIẢI THUẬT</span>
           </div>
 
           <div class="cover-title-block">
-            <h1 class="cover-title">B-tree,</h1>
-            <p class="cover-subtitle">Các cải tiến và ứng dụng</p>
+            <h1 class="cover-title">B-tree</h1>
+            <p class="cover-subtitle">Các cải tiến &amp; Ứng dụng thực tế</p>
             <div class="cover-rule" aria-hidden="true"><span></span></div>
           </div>
 
-          <div class="cover-hook-card">
-            <div class="cover-hook-kicker">CÂU HỎI MỞ ĐẦU</div>
-            <p class="cover-hook-text">
-              Khi <strong>MySQL</strong> cần tìm một khóa trong hàng chục triệu bản ghi, hệ thống chỉ phải đọc <strong>bao nhiêu trang đĩa</strong>?
-            </p>
-          </div>
+          <blockquote class="cover-quote">
+            <span class="cover-quote__kicker">CÂU HỎI DẪN NHẬP</span>
+            <p>Khi <strong>MySQL</strong> tìm một khóa trong hàng chục triệu bản ghi, hệ thống chỉ phải đọc <strong>bao nhiêu trang đĩa</strong>?</p>
+          </blockquote>
 
           <div class="cover-meta-footer">
             <div class="cover-tech-row">
               <span>MySQL InnoDB</span>
               <span>Apple HFS+</span>
               <span>Linux XFS</span>
-              <span>ZFS / CoW</span>
+              <span>ZFS · CoW</span>
             </div>
             <div class="cover-deck-meta">39 trang tương tác · Python Bottom-Up · Live Demo</div>
           </div>
         </div>
 
-        <!-- Right Showcase: Single Unified Dark-Blueprint Interactive Stage -->
+        <!-- Right Showcase: Seamless 3D Sculpture Floating Directly on Canvas -->
         <div class="cover-showcase">
-          <div class="cover-sc-head">
-            <span class="cover-sc-live"><i></i> MÔ HÌNH TRỰC QUAN</span>
+          <div class="cover-sculpture" data-role="tree"></div>
+          <div class="cover-dock">
             <div class="cover-step-pills" data-role="cover-pills">
               <button type="button" class="cov-pill is-on" data-cstep="0">01 Trang đĩa</button>
               <button type="button" class="cov-pill" data-cstep="1">02 Nút gốc</button>
               <button type="button" class="cov-pill" data-cstep="2">03 Cây B-tree</button>
             </div>
-          </div>
-
-          <div class="cover-tree-stage" data-role="tree"></div>
-
-          <div class="cover-caption" data-role="caption">
-            Nhấn <strong>→</strong> để mở 1 trang dữ liệu 4 KB từ ổ đĩa lên RAM.
+            <div class="cover-caption" data-role="caption"></div>
           </div>
         </div>
       </div>
@@ -109,181 +336,69 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
     p.classList.toggle('is-on', Number(p.dataset.cstep) === step);
   });
 
-  const scene: TreeSceneSpec =
-    step === 0
-      ? {
-          viewBox: [0, 0, 560, 340],
-          nodes: [],
-          edges: [],
-          overlaySvg: `
-            <defs>
-              <linearGradient id="cov-pg-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#10254E"/>
-                <stop offset="100%" stop-color="#091633"/>
-              </linearGradient>
-              <filter id="cov-glow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="4" result="b"/>
-                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <path id="cov-bus" d="M 280 278 L 280 218"/>
-            </defs>
-
-            <!-- 3D Glowing Disk Page Block -->
-            <g transform="translate(52, 26)">
-              <polygon points="0,16 14,2 470,2 456,16" fill="#38BDF8" opacity="0.82"/>
-              <polygon points="456,16 470,2 470,174 456,188" fill="#1D4ED8"/>
-              <rect x="0" y="16" width="456" height="172" rx="4" fill="url(#cov-pg-bg)" stroke="#38BDF8" stroke-width="2" filter="url(#cov-glow)"/>
-              <rect x="0" y="16" width="456" height="36" fill="rgba(56,189,248,0.14)" stroke="#38BDF8" stroke-width="1"/>
-              <circle cx="20" cy="34" r="4" fill="#4ADE80"/>
-              <text x="34" y="39" fill="#E0F2FE" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">DISK PAGE #001 · 4 KB</text>
-              <rect x="336" y="23" width="106" height="22" rx="4" fill="#1D4ED8"/>
-              <text x="389" y="38" text-anchor="middle" fill="#FEF08A" font-size="11" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">1 lần đọc I/O</text>
-
-              <!-- 3 Key Slots inside the Page -->
-              <rect x="26" y="72" width="124" height="52" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.8"/>
-              <rect x="166" y="72" width="124" height="52" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.8"/>
-              <rect x="306" y="72" width="124" height="52" rx="5" fill="rgba(15,23,42,0.7)" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 3"/>
-              <text x="88" y="105" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
-              <text x="228" y="105" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
-              <text x="368" y="103" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">còn chỗ</text>
-
-              <text x="228" y="158" text-anchor="middle" fill="#BAE6FD" font-size="12.5" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-                Mỗi nút B-tree gom nhiều khóa vào đúng 1 trang đĩa (4–16 KB)
-              </text>
-            </g>
-
-            <!-- Glowing Bus Arrow up from NVMe/SSD -->
-            <line x1="280" y1="278" x2="280" y2="218" stroke="#38BDF8" stroke-width="2.6" stroke-dasharray="6 4"/>
-            ${!reducedMotion ? `<circle r="4.5" fill="#FEF08A" filter="url(#cov-glow)"><animateMotion dur="1.15s" repeatCount="indefinite"><mpath href="#cov-bus"/></animateMotion></circle>` : ''}
-            <rect x="148" y="282" width="264" height="36" rx="18" fill="#0B1B59" stroke="#38BDF8" stroke-width="1.6"/>
-            <text x="280" y="304" text-anchor="middle" fill="#FEF08A" font-size="11.8" font-weight="800" font-family="'IBM Plex Mono', monospace">SSD / HDD → RAM BUFFER POOL</text>
-          `,
-        }
-      : step === 1
-        ? {
-            viewBox: [0, 0, 560, 320],
-            nodes: [
-              {
-                id: 'root',
-                x: 280,
-                y: 136,
-                cellW: 78,
-                cellH: 54,
-                showPorts: true,
-                state: 'active',
-                tag: 'Nút gốc [10 | 20] · 3 cổng rẽ nhánh (<10, 10..20, >20)',
-                tagTone: 'cobalt',
-                keys: [
-                  { id: 'c-10', label: '10', tone: 'active' },
-                  { id: 'c-20', label: '20', tone: 'active' },
-                ],
-              },
-            ],
-            edges: [],
-          }
-        : {
-            viewBox: [0, 0, 560, 320],
-            nodes: [
-              {
-                id: 'root',
-                x: 280,
-                y: 78,
-                cellW: 68,
-                cellH: 48,
-                showPorts: true,
-                tag: 'Gốc [10 | 20]',
-                tagTone: 'cobalt',
-                keys: [
-                  { id: 'c-10', label: '10' },
-                  { id: 'c-20', label: '20' },
-                ],
-              },
-              {
-                id: 'l0',
-                x: 102,
-                y: 212,
-                cellW: 58,
-                cellH: 46,
-                keys: [
-                  { id: 'c-5', label: '5', tone: 'success' },
-                  { id: 'c-6', label: '6', tone: 'success' },
-                ],
-              },
-              {
-                id: 'l1',
-                x: 280,
-                y: 212,
-                cellW: 58,
-                cellH: 46,
-                keys: [
-                  { id: 'c-12', label: '12', tone: 'success' },
-                  { id: 'c-17', label: '17', tone: 'success' },
-                ],
-              },
-              {
-                id: 'l2',
-                x: 458,
-                y: 212,
-                cellW: 58,
-                cellH: 46,
-                keys: [{ id: 'c-30', label: '30', tone: 'success' }],
-              },
-            ],
-            edges: [
-              { id: 'e0', fromNode: 'root', portIndex: 0, toNode: 'l0', state: 'active', arrow: true },
-              { id: 'e1', fromNode: 'root', portIndex: 1, toNode: 'l1', state: 'active', arrow: true },
-              { id: 'e2', fromNode: 'root', portIndex: 2, toNode: 'l2', state: 'active', arrow: true },
-            ],
-            baselineY: { y: 262, x1: 36, x2: 524, label: 'Mọi nút lá luôn cân bằng ở cùng độ sâu h' },
-          };
-
-  renderTreeScene(treeBox, scene, { reducedMotion });
+  treeBox.innerHTML = buildCoverHeroSvg(step, reducedMotion);
   cap.innerHTML =
     step === 0
-      ? '<strong>Bước 1 · Trang đĩa:</strong> 1 lần đọc I/O nạp trọn cả trang chứa nhiều khóa lên RAM.'
+      ? '<strong>01 · Trang đĩa:</strong> 1 lần đọc I/O nạp trọn cả trang chứa nhiều khóa lên RAM.'
       : step === 1
-        ? '<strong>Bước 2 · Nút gốc:</strong> Trang mở thành nút gốc <code>[10 | 20]</code> chia thành 3 khoảng giá trị.'
-        : '<strong>Bước 3 · Cây B-tree:</strong> 3 lá <code>[5|6]</code>, <code>[12|17]</code>, <code>[30]</code> thẳng hàng ở cùng một tầng.';
+        ? '<strong>02 · Nút gốc:</strong> Trang mở thành gốc <code>[10 | 20]</code> chia 3 khoảng tìm kiếm.'
+        : '<strong>03 · Cây B-tree:</strong> 3 lá <code>[5|6]</code>, <code>[12|17]</code>, <code>[30]</code> đồng mức chiều sâu.';
 }
 
 // ============================================================================
-// SLIDE 02 — Nội dung trình bày (Full-Width Architectural Roadmap Grid)
+// SLIDE 02 — Nội dung trình bày (5 Vertical Architectural Pillars Roadmap)
 // ============================================================================
+function tocPillarIcon(idx: number): string {
+  const icons = [
+    // 01: Disk & Balanced Node
+    `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="20" cy="11" rx="12" ry="4.5"/><path d="M8 11v9c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5v-9"/><path d="M8 20v8c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5v-8"/></svg>`,
+    // 02: Search / Split / Merge Tree
+    `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="6" width="14" height="8" rx="2"/><rect x="4" y="26" width="10" height="8" rx="2"/><rect x="15" y="26" width="10" height="8" rx="2"/><rect x="26" y="26" width="10" height="8" rx="2"/><path d="M16 14 9 26M20 14v12M24 14l7 12"/></svg>`,
+    // 03: Python Terminal
+    `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="30" height="26" rx="4"/><path d="M12 16l5 4-5 4M20 24h8"/></svg>`,
+    // 04: O(log_M N) Curve
+    `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 32V8M7 32h26"/><path d="M10 30C14 19 22 14 33 12"/><circle cx="33" cy="12" r="2.2" fill="currentColor"/></svg>`,
+    // 05: Storage Engine & CoW Snapshot
+    `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="28" height="10" rx="2.5"/><rect x="6" y="23" width="28" height="10" rx="2.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="28" r="1.4" fill="currentColor"/><path d="M22 12h7M22 28h7"/></svg>`,
+  ];
+  return icons[idx] ?? icons[0];
+}
+
 const TOC_ITEMS = [
   {
     num: '01',
-    title: 'Bài toán và cơ sở lý thuyết',
-    tags: ['Nút thắt I/O đĩa', 'M-way Search Tree', '4 tính chất B-tree'],
+    title: 'Bài toán & Cơ sở lý thuyết',
+    points: ['Nút thắt I/O bộ nhớ ngoài', 'Cấu trúc M-way Search Tree', '4 tính chất cân bằng B-tree'],
     target: 3,
-    range: 'Trang 03–06',
+    range: '03 – 06',
   },
   {
     num: '02',
-    title: 'Các phép toán trên B-tree',
-    tags: ['Search(17)', 'Insert & Split dây chuyền', 'Delete · Borrow · Merge'],
+    title: 'Các phép toán cốt lõi',
+    points: ['Tìm kiếm Search(17)', 'Chèn & tách dây chuyền Split', 'Xóa · Borrow · Merge · Lưu đồ'],
     target: 7,
-    range: 'Trang 07–14',
+    range: '07 – 14',
   },
   {
     num: '03',
     title: 'Cài đặt Python & Demo live',
-    tags: ['BTreeNode & BTree', '_split · _get_predecessor', 'demo_btree.py trực tiếp'],
+    points: ['Lớp BTreeNode & BTree(M)', '_split, _get_predecessor', 'Chạy trực tiếp demo_btree.py'],
     target: 15,
-    range: 'Trang 15–20',
+    range: '15 – 20',
   },
   {
     num: '04',
-    title: 'Độ phức tạp thời gian & không gian',
-    tags: ['Chứng minh h = O(log_M N)', 'Kỳ vọng trung bình', 'RAM vs Đĩa I/O & Stack O(h+M)'],
+    title: 'Độ phức tạp & Bộ nhớ',
+    points: ['Chứng minh h = O(log_M N)', 'Kỳ vọng trung bình & Đua quy mô', 'RAM vs Đĩa I/O & Stack O(h+M)'],
     target: 21,
-    range: 'Trang 21–26',
+    range: '21 – 26',
   },
   {
     num: '05',
-    title: 'Các biến thể & Ứng dụng thực tế',
-    tags: ['B+ Tree & B* Tree', 'InnoDB · HFS+ · Berkeley DB', 'XFS (cntbt/bnobt) & CoW B-tree (ZFS)'],
+    title: 'Biến thể & Ứng dụng thực tế',
+    points: ['B+ Tree & B* Tree (tách 2→3)', 'InnoDB · Apple HFS+ · BDB', 'XFS (cntbt/bnobt) & CoW B-tree'],
     target: 27,
-    range: 'Trang 27–39',
+    range: '27 – 39',
     dest: 'ĐÍCH: XFS & CoW',
   },
 ];
@@ -319,9 +434,8 @@ const slide02: SlideDef = {
       <div class="toc-layout">
         <header class="toc-top-header">
           <div class="toc-head-left">
-            <span class="toc-kicker__tag">LỘ TRÌNH BÀI GIẢNG · NHÓM 10</span>
+            <span class="toc-kicker__tag">LỘ TRÌNH 5 CHƯƠNG · NHÓM 10</span>
             <h1 class="toc-heading">Nội dung <span>trình bày</span></h1>
-            <p class="toc-sublead">Từ nút thắt đọc đĩa bộ nhớ ngoài → 3 phép toán cốt lõi → cài đặt Python → phân tích độ phức tạp → biến thể thực tế.</p>
           </div>
           <div class="toc-stats">
             <div><strong>05</strong><span>Chương</span></div>
@@ -330,24 +444,36 @@ const slide02: SlideDef = {
           </div>
         </header>
 
-        <div class="toc-grid" data-role="list">
+        <!-- Horizontal Connected Journey Spine -->
+        <div class="toc-spine" aria-hidden="true">
+          <div class="toc-spine__track"><div class="toc-spine__fill" data-role="rail"></div></div>
+          <div class="toc-spine__dots">
+            ${TOC_ITEMS.map((item, idx) => `<span class="toc-spine__dot" data-sdot="${idx}">${item.num}</span>`).join('')}
+          </div>
+        </div>
+
+        <!-- 5 Vertical Architectural Pillars -->
+        <div class="toc-pillars" data-role="list">
           ${TOC_ITEMS.map(
             (item, idx) => `
-            <button type="button" class="toc-bar${idx >= 3 ? ' toc-bar--wide' : ''}${item.dest ? ' toc-bar--capstone' : ''}" data-toc-idx="${idx}" data-target-slide="${item.target}">
-              <div class="toc-bar__head">
-                <span class="toc-bar__num">${item.num}</span>
-                <div class="toc-bar__badges">
-                  ${item.dest ? `<strong class="toc-dest" data-role="xfs-dest">${item.dest}</strong>` : ''}
-                  <span class="toc-bar__range">${item.range}</span>
-                </div>
+            <button type="button" class="toc-pillar${item.dest ? ' toc-pillar--capstone' : ''}" data-toc-idx="${idx}" data-target-slide="${item.target}">
+              <div class="toc-pillar__top">
+                <span class="toc-pillar__icon">${tocPillarIcon(idx)}</span>
+                <span class="toc-pillar__range">Trang ${item.range}</span>
               </div>
-              <h2 class="toc-bar__title">${item.title}</h2>
-              <div class="toc-bar__tags">
-                ${item.tags.map((t) => `<span>${t}</span>`).join('')}
+
+              <div class="toc-pillar__body">
+                <div class="toc-pillar__num">PHẦN ${item.num}</div>
+                <h2 class="toc-pillar__title">${item.title}</h2>
+                ${item.dest ? `<div class="toc-dest" data-role="xfs-dest">★ ${item.dest}</div>` : ''}
+                <ul class="toc-pillar__list">
+                  ${item.points.map((pt) => `<li>${pt}</li>`).join('')}
+                </ul>
               </div>
-              <div class="toc-bar__foot">
-                <span>Mở chương ${item.num}</span>
-                <span class="toc-bar__arrow">→</span>
+
+              <div class="toc-pillar__foot">
+                <span>Bắt đầu Phần ${item.num}</span>
+                <span class="toc-pillar__arrow">→</span>
               </div>
             </button>
           `,
@@ -355,15 +481,12 @@ const slide02: SlideDef = {
         </div>
 
         <footer class="toc-bottom-bar">
-          <div class="toc-progress-track" aria-hidden="true">
-            <div class="toc-progress-fill" data-role="rail"></div>
-          </div>
-          <p class="toc-hint">Nhấn trực tiếp vào bất kỳ thẻ chương nào để nhảy thẳng tới trang đầu chương đó.</p>
+          <p class="toc-hint">Mỗi cột tương ứng một chương — nhấn trực tiếp vào bất kỳ chương nào để nhảy thẳng tới đầu chương đó.</p>
         </footer>
       </div>
     `;
 
-    ctx.slideEl.querySelectorAll<HTMLButtonElement>('.toc-bar').forEach((btn) => {
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('.toc-pillar').forEach((btn) => {
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const target = Number(btn.dataset.targetSlide);
@@ -372,18 +495,24 @@ const slide02: SlideDef = {
     });
   },
   renderStep(step, _prev, ctx) {
-    const bars = ctx.slideEl.querySelectorAll<HTMLElement>('.toc-bar');
+    const pillars = ctx.slideEl.querySelectorAll<HTMLElement>('.toc-pillar');
+    const dots = ctx.slideEl.querySelectorAll<HTMLElement>('.toc-spine__dot');
     const rail = ctx.slideEl.querySelector<HTMLElement>('[data-role="rail"]')!;
     const dest = ctx.slideEl.querySelector<HTMLElement>('[data-role="xfs-dest"]');
 
-    bars.forEach((b, idx) => {
-      b.classList.remove('is-lit', 'is-focus');
-      if (step === 1 && idx <= 2) b.classList.add('is-lit');
-      if (step === 2) b.classList.add('is-lit');
-      if ((step === 1 && idx === 2) || (step === 2 && idx === 4)) b.classList.add('is-focus');
+    pillars.forEach((p, idx) => {
+      p.classList.remove('is-lit', 'is-focus');
+      if (step === 1 && idx <= 2) p.classList.add('is-lit');
+      if (step === 2) p.classList.add('is-lit');
+      if ((step === 1 && idx === 2) || (step === 2 && idx === 4)) p.classList.add('is-focus');
     });
 
-    rail.style.width = step === 0 ? '20%' : step === 1 ? '60%' : '100%';
+    dots.forEach((d, idx) => {
+      d.classList.toggle('is-on', step === 0 ? idx === 0 : step === 1 ? idx <= 2 : true);
+      d.classList.toggle('is-now', (step === 0 && idx === 0) || (step === 1 && idx === 2) || (step === 2 && idx === 4));
+    });
+
+    rail.style.width = step === 0 ? '10%' : step === 1 ? '55%' : '100%';
     if (dest) dest.classList.toggle('is-visible', step >= 2);
   },
 };

@@ -1358,7 +1358,7 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
   const anim = !reducedMotion;
 
   if (id === 1) {
-    // 01 · MySQL InnoDB — Dark Cinema Clustered B+ Tree Telemetry Engine
+    // 01 · MySQL InnoDB — Crisp Light Architectural Clustered B+ Tree Diagram
     const p0 = phase >= 0;
     const p1 = phase >= 1;
     const p2 = phase >= 2;
@@ -1369,154 +1369,133 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
     const scanBarW = p3 ? 492 : p2 ? 355 : p1 ? 195 : 70;
 
     return `
-    <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng cinema kiến trúc MySQL InnoDB Clustered B+ Tree">
+    <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng kiến trúc MySQL InnoDB Clustered B+ Tree">
       <defs>
-        <filter id="sp1-glow-b" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="sp1-glow-g" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <linearGradient id="sp1-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#071226"/>
-          <stop offset="55%" stop-color="#0C1C3A"/>
-          <stop offset="100%" stop-color="#08152C"/>
-        </linearGradient>
-        <linearGradient id="sp1-node-b" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1E3A8A"/>
-          <stop offset="100%" stop-color="#0F2352"/>
-        </linearGradient>
-        <linearGradient id="sp1-node-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#065F46"/>
-          <stop offset="100%" stop-color="#052E24"/>
-        </linearGradient>
         <marker id="sp1-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#38BDF8"/>
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1D4ED8"/>
         </marker>
         <marker id="sp1-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34D399"/>
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
         </marker>
         <path id="sp1-p-ri" d="M 284 138 C 254 156 226 168 202 184"/>
         <path id="sp1-p-il" d="M 200 236 C 228 252 254 264 274 278"/>
         <path id="sp1-p-ll" d="M 398 332 L 452 332"/>
       </defs>
 
-      <!-- Dark Command Center Surface + Subtle Blueprint Grid -->
-      <rect x="0" y="0" width="700" height="478" rx="10" fill="url(#sp1-bg)"/>
-      <g opacity="0.11" stroke="#38BDF8" stroke-width="0.6">
+      <!-- Crisp Light Architectural Drafting Paper + Subtle Blueprint Grid -->
+      <rect x="0" y="0" width="700" height="478" rx="10" fill="#F8FBFF"/>
+      <g opacity="0.55" stroke="#E2ECF9" stroke-width="0.9">
         ${Array.from({ length: 14 }, (_, i) => `<line x1="${(i + 1) * 50}" y1="0" x2="${(i + 1) * 50}" y2="478"/>`).join('')}
         ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${(i + 1) * 50}" x2="700" y2="${(i + 1) * 50}"/>`).join('')}
       </g>
 
-      <!-- Top SQL Query HUD + Live Telemetry Strip -->
-      <rect x="14" y="12" width="672" height="58" rx="8" fill="#0B1933" stroke="#1E40AF" stroke-width="1.5"/>
-      <rect x="24" y="21" width="132" height="22" rx="4" fill="#1D4ED8"/>
-      <circle cx="36" cy="32" r="3.5" fill="#4ADE80" class="${anim ? 's26-pulse' : ''}"/>
-      <text x="95" y="36" text-anchor="middle" fill="#FEF08A" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">INNODB BUFFER</text>
-      <text x="168" y="36" fill="#F8FAFC" font-size="12" font-weight="700" font-family="'IBM Plex Mono', monospace">
-        <tspan fill="#C084FC">SELECT</tspan> * <tspan fill="#C084FC">FROM</tspan> orders <tspan fill="#C084FC">WHERE</tspan> id <tspan fill="#38BDF8">BETWEEN 20 AND 40</tspan>;
+      <!-- Top SQL Query Bar + Live Telemetry Strip (Crisp Light) -->
+      <rect x="14" y="12" width="672" height="58" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+      <rect x="24" y="21" width="132" height="22" rx="4" fill="#004AAD"/>
+      <circle cx="36" cy="32" r="3.4" fill="#4ADE80" class="${anim ? 's26-pulse' : ''}"/>
+      <text x="95" y="36" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">INNODB BUFFER</text>
+      <text x="168" y="36" fill="#0F1D3A" font-size="12" font-weight="700" font-family="'IBM Plex Mono', monospace">
+        <tspan fill="#7C3AED" font-weight="800">SELECT</tspan> * <tspan fill="#7C3AED" font-weight="800">FROM</tspan> orders <tspan fill="#7C3AED" font-weight="800">WHERE</tspan> id <tspan fill="#004AAD" font-weight="800">BETWEEN 20 AND 40</tspan>;
       </text>
-      <!-- Telemetry Pills -->
-      <text x="26" y="60" fill="#93C5FD" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">PAGES READ: <tspan fill="#4ADE80" font-weight="800">${pagesRead} / 62,500</tspan></text>
-      <text x="215" y="60" fill="#93C5FD" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">ROWS MATCHED: <tspan fill="#FEF08A" font-weight="800">${rowsHit}</tspan></text>
-      <text x="362" y="60" fill="#93C5FD" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">LATENCY: <tspan fill="#38BDF8" font-weight="800">${latency}</tspan></text>
-      <text x="515" y="60" fill="#93C5FD" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">MODE: <tspan fill="${p3 ? '#4ADE80' : '#FBBF24'}" font-weight="800">${p3 ? 'RANGE DONE ✓' : p2 ? 'LEAF SCAN →' : p1 ? 'SEEK LEAF' : 'ROOT BISECT'}</tspan></text>
+      <line x1="24" y1="48" x2="676" y2="48" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="26" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">PAGES READ: <tspan fill="#15803D" font-weight="800">${pagesRead} / 62,500</tspan></text>
+      <text x="215" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">ROWS MATCHED: <tspan fill="#004AAD" font-weight="800">${rowsHit}</tspan></text>
+      <text x="362" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">LATENCY: <tspan fill="#1D4ED8" font-weight="800">${latency}</tspan></text>
+      <text x="515" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">MODE: <tspan fill="${p3 ? '#15803D' : '#B45309'}" font-weight="800">${p3 ? 'RANGE DONE ✓' : p2 ? 'LEAF SCAN →' : p1 ? 'SEEK LEAF' : 'ROOT BISECT'}</tspan></text>
 
-      <!-- Level 0: 3D Extruded Root Page #01 -->
+      <!-- Level 0: 3D Extruded Light Root Page #01 -->
       <g>
-        <polygon points="240,86 248,79 464,79 456,86" fill="${p0 ? '#38BDF8' : '#334155'}" opacity="0.85"/>
-        <polygon points="456,86 464,79 464,131 456,138" fill="${p0 ? '#1D4ED8' : '#1E293B'}"/>
-        <rect x="240" y="86" width="216" height="52" rx="4" fill="url(#sp1-node-b)" stroke="${p0 ? '#38BDF8' : '#475569'}" stroke-width="${p0 ? 2.2 : 1.3}" filter="${p0 ? 'url(#sp1-glow-b)' : ''}"/>
-        <text x="348" y="104" text-anchor="middle" fill="#93C5FD" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT PAGE #01 · 16 KB (RAM)</text>
-        <text x="348" y="126" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="'IBM Plex Mono', monospace">45   <tspan fill="#38BDF8">|</tspan>   80</text>
+        <polygon points="240,86 248,79 464,79 456,86" fill="${p0 ? '#DBEAFE' : '#E2E8F0'}" stroke="${p0 ? '#1D4ED8' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="456,86 464,79 464,131 456,138" fill="${p0 ? '#60A5FA' : '#CBD5E1'}" stroke="${p0 ? '#1D4ED8' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="240" y="86" width="216" height="52" rx="4" fill="#FFFFFF" stroke="${p0 ? '#004AAD' : '#94A3B8'}" stroke-width="${p0 ? 2.1 : 1.4}"/>
+        <text x="348" y="104" text-anchor="middle" fill="#004AAD" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">ROOT PAGE #01 · 16 KB (RAM)</text>
+        <text x="348" y="126" text-anchor="middle" fill="#0F1D3A" font-size="16" font-weight="800" font-family="'IBM Plex Mono', monospace">45   <tspan fill="#93C5FD">|</tspan>   80</text>
         ${p0 ? `
-          <rect x="478" y="96" width="166" height="28" rx="14" fill="rgba(251, 191, 36, 0.16)" stroke="#FBBF24" stroke-width="1.4"/>
-          <text x="561" y="114" text-anchor="middle" fill="#FEF08A" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">bisect: 20 &lt; 45 → trái</text>
+          <rect x="478" y="96" width="166" height="28" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+          <text x="561" y="114" text-anchor="middle" fill="#92400E" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">bisect: 20 &lt; 45 → trái</text>
         ` : ''}
       </g>
 
-      <!-- Glowing Curved Edges Root -> Internal -->
-      <path d="M 284 138 C 254 156 226 168 202 184" fill="none" stroke="${p1 ? '#38BDF8' : '#334155'}" stroke-width="${p1 ? 3 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ab)" filter="${p1 ? 'url(#sp1-glow-b)' : ''}"/>
-      <path d="M 412 138 C 460 156 502 168 530 184" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 4"/>
-      ${p1 && anim ? `<circle r="4.8" fill="#FEF08A" filter="url(#sp1-glow-b)"><animateMotion dur="1.15s" repeatCount="indefinite"><mpath href="#sp1-p-ri"/></animateMotion></circle>` : ''}
+      <!-- Crisp Curved Edges Root -> Internal -->
+      <path d="M 284 138 C 254 156 226 168 202 184" fill="none" stroke="${p1 ? '#1D4ED8' : '#CBD5E1'}" stroke-width="${p1 ? 2.8 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ab)"/>
+      <path d="M 412 138 C 460 156 502 168 530 184" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 4"/>
+      ${p1 && anim ? `<circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.15s" repeatCount="indefinite"><mpath href="#sp1-p-ri"/></animateMotion></circle>` : ''}
 
-      <!-- Level 1: 3D Extruded Internal #04 (Active) & #05 (Skipped) -->
+      <!-- Level 1: 3D Extruded Light Internal #04 (Active) & #05 (Skipped) -->
       <g>
-        <polygon points="90,188 97,182 311,182 304,188" fill="${p1 ? '#38BDF8' : '#334155'}" opacity="0.8"/>
-        <polygon points="304,188 311,182 311,230 304,236" fill="${p1 ? '#1D4ED8' : '#1E293B'}"/>
-        <rect x="90" y="188" width="214" height="48" rx="4" fill="url(#sp1-node-b)" stroke="${p1 ? '#38BDF8' : '#475569'}" stroke-width="${p1 ? 2.2 : 1.3}" filter="${p1 ? 'url(#sp1-glow-b)' : ''}"/>
-        <text x="197" y="206" text-anchor="middle" fill="#93C5FD" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">INTERNAL PAGE #04</text>
-        <text x="197" y="226" text-anchor="middle" fill="#FFFFFF" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">20   <tspan fill="#38BDF8">|</tspan>   35</text>
+        <polygon points="90,188 97,182 311,182 304,188" fill="${p1 ? '#DBEAFE' : '#E2E8F0'}" stroke="${p1 ? '#1D4ED8' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+        <polygon points="304,188 311,182 311,230 304,236" fill="${p1 ? '#60A5FA' : '#CBD5E1'}" stroke="${p1 ? '#1D4ED8' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="90" y="188" width="214" height="48" rx="4" fill="${p1 ? '#EFF6FF' : '#FFFFFF'}" stroke="${p1 ? '#004AAD' : '#94A3B8'}" stroke-width="${p1 ? 2.1 : 1.4}"/>
+        <text x="197" y="206" text-anchor="middle" fill="#004AAD" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">INTERNAL PAGE #04</text>
+        <text x="197" y="226" text-anchor="middle" fill="#0F1D3A" font-size="15.5" font-weight="800" font-family="'IBM Plex Mono', monospace">20   <tspan fill="#93C5FD">|</tspan>   35</text>
       </g>
-      <g opacity="0.34">
-        <rect x="454" y="188" width="184" height="48" rx="4" fill="#0F172A" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <text x="546" y="206" text-anchor="middle" fill="#94A3B8" font-size="9.6" font-weight="700" font-family="'IBM Plex Mono', monospace">INTERNAL #05 · BỎ QUA</text>
-        <text x="546" y="226" text-anchor="middle" fill="#64748B" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">55 | 70 | 92</text>
+      <g opacity="0.58">
+        <rect x="454" y="188" width="184" height="48" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="546" y="206" text-anchor="middle" fill="#64748B" font-size="9.6" font-weight="700" font-family="'IBM Plex Mono', monospace">INTERNAL #05 · BỎ QUA</text>
+        <text x="546" y="226" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700" font-family="'IBM Plex Mono', monospace">55 | 70 | 92</text>
       </g>
 
       <!-- Edges Internal #04 -> Leaves -->
-      <path d="M 122 236 L 78 278" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 4"/>
-      <path d="M 200 236 C 228 252 254 264 274 278" fill="none" stroke="${p1 ? '#34D399' : '#334155'}" stroke-width="${p1 ? 3 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ag)" filter="${p1 ? 'url(#sp1-glow-g)' : ''}"/>
-      <path d="M 272 236 L 520 278" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 4"/>
-      ${p1 && anim ? `<circle r="4.8" fill="#4ADE80" filter="url(#sp1-glow-g)"><animateMotion dur="1.15s" begin="-0.35s" repeatCount="indefinite"><mpath href="#sp1-p-il"/></animateMotion></circle>` : ''}
+      <path d="M 122 236 L 78 278" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <path d="M 200 236 C 228 252 254 264 274 278" fill="none" stroke="${p1 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p1 ? 2.8 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ag)"/>
+      <path d="M 272 236 L 520 278" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 4"/>
+      ${p1 && anim ? `<circle r="4.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.15s" begin="-0.35s" repeatCount="indefinite"><mpath href="#sp1-p-il"/></animateMotion></circle>` : ''}
 
-      <!-- Level 2: Clustered Leaf Pages with Glowing Row Extractions -->
-      <g opacity="0.34">
-        <rect x="14" y="280" width="134" height="104" rx="6" fill="#0F172A" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <text x="81" y="298" text-anchor="middle" fill="#94A3B8" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #12 · BỎ QUA</text>
-        <rect x="24" y="309" width="114" height="24" rx="3" fill="#1E293B"/>
-        <text x="81" y="325" text-anchor="middle" fill="#64748B" font-size="10.2" font-weight="700" font-family="'IBM Plex Mono', monospace">10 · Lan · 150k</text>
-        <rect x="24" y="340" width="114" height="24" rx="3" fill="#1E293B"/>
-        <text x="81" y="356" text-anchor="middle" fill="#64748B" font-size="10.2" font-weight="700" font-family="'IBM Plex Mono', monospace">15 · Nam · 220k</text>
+      <!-- Level 2: Clustered Leaf Pages (Crisp Light) -->
+      <g opacity="0.58">
+        <rect x="14" y="280" width="134" height="104" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="81" y="298" text-anchor="middle" fill="#64748B" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #12 · BỎ QUA</text>
+        <rect x="24" y="309" width="114" height="24" rx="4" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <text x="81" y="325" text-anchor="middle" fill="#94A3B8" font-size="10.2" font-weight="700" font-family="'IBM Plex Mono', monospace">10 · Lan · 150k</text>
+        <rect x="24" y="340" width="114" height="24" rx="4" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <text x="81" y="356" text-anchor="middle" fill="#94A3B8" font-size="10.2" font-weight="700" font-family="'IBM Plex Mono', monospace">15 · Nam · 220k</text>
       </g>
 
       <!-- Leaf #13 (HIT!) -->
       <g>
-        <rect x="166" y="280" width="230" height="104" rx="6" fill="${p1 ? 'url(#sp1-node-g)' : '#0F172A'}" stroke="${p1 ? '#34D399' : '#475569'}" stroke-width="${p1 ? 2.4 : 1.4}" filter="${p1 ? 'url(#sp1-glow-g)' : ''}"/>
-        <text x="281" y="298" text-anchor="middle" fill="#6EE7B7" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #13 · CLUSTERED ROWS ✓</text>
-        <rect x="176" y="307" width="210" height="21" rx="4" fill="${p1 ? '#10B981' : '#1E293B'}"/>
-        <text x="281" y="321" text-anchor="middle" fill="${p1 ? '#022C22' : '#94A3B8'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">✓ id=20 | An   | 420.000đ</text>
-        <rect x="176" y="332" width="210" height="21" rx="4" fill="${p2 ? '#10B981' : '#13273F'}" stroke="${p2 ? '#6EE7B7' : '#1E3A5F'}" stroke-width="1"/>
-        <text x="281" y="346" text-anchor="middle" fill="${p2 ? '#022C22' : '#CBD5E1'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=25 | Bình | 180.000đ</text>
-        <rect x="176" y="357" width="210" height="21" rx="4" fill="${p2 ? '#10B981' : '#13273F'}" stroke="${p2 ? '#6EE7B7' : '#1E3A5F'}" stroke-width="1"/>
-        <text x="281" y="371" text-anchor="middle" fill="${p2 ? '#022C22' : '#CBD5E1'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=30 | Chi  | 650.000đ</text>
+        <rect x="166" y="280" width="230" height="104" rx="6" fill="${p1 ? '#F0FDF4' : '#FFFFFF'}" stroke="${p1 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p1 ? 2.2 : 1.4}"/>
+        <text x="281" y="298" text-anchor="middle" fill="${p1 ? '#15803D' : '#64748B'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #13 · CLUSTERED ROWS ✓</text>
+        <rect x="176" y="307" width="210" height="21" rx="4" fill="${p1 ? '#16A34A' : '#F1F5F9'}"/>
+        <text x="281" y="321" text-anchor="middle" fill="${p1 ? '#FFFFFF' : '#475569'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">✓ id=20 | An   | 420.000đ</text>
+        <rect x="176" y="332" width="210" height="21" rx="4" fill="${p2 ? '#16A34A' : '#FFFFFF'}" stroke="${p2 ? '#15803D' : '#CBD5E1'}" stroke-width="1"/>
+        <text x="281" y="346" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#334155'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=25 | Bình | 180.000đ</text>
+        <rect x="176" y="357" width="210" height="21" rx="4" fill="${p2 ? '#16A34A' : '#FFFFFF'}" stroke="${p2 ? '#15803D' : '#CBD5E1'}" stroke-width="1"/>
+        <text x="281" y="371" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#334155'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=30 | Chi  | 650.000đ</text>
       </g>
 
-      <!-- Glowing Horizontal Leaf Laser Bridge -->
-      <path d="M 398 332 L 452 332" fill="none" stroke="${p2 ? '#34D399' : '#475569'}" stroke-width="${p2 ? 3.6 : 1.8}" class="${p2 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ag)" filter="${p2 ? 'url(#sp1-glow-g)' : ''}"/>
-      <text x="424" y="320" text-anchor="middle" fill="${p2 ? '#6EE7B7' : '#64748B'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">next</text>
-      ${p2 && anim ? `<circle r="4.8" fill="#FEF08A" filter="url(#sp1-glow-g)"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#sp1-p-ll"/></animateMotion></circle>` : ''}
+      <!-- Horizontal Leaf Pointer -->
+      <path d="M 398 332 L 452 332" fill="none" stroke="${p2 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p2 ? 3.2 : 1.8}" class="${p2 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp1-ag)"/>
+      <text x="424" y="320" text-anchor="middle" fill="${p2 ? '#15803D' : '#64748B'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">next</text>
+      ${p2 && anim ? `<circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="0.9s" repeatCount="indefinite"><mpath href="#sp1-p-ll"/></animateMotion></circle>` : ''}
 
       <!-- Leaf #14 (Range Scan & Stop Wall) -->
       <g>
-        <rect x="456" y="280" width="230" height="104" rx="6" fill="${p2 ? 'url(#sp1-node-g)' : '#0F172A'}" stroke="${p3 ? '#F87171' : p2 ? '#34D399' : '#475569'}" stroke-width="${p2 ? 2.4 : 1.4}" filter="${p2 ? 'url(#sp1-glow-g)' : ''}"/>
-        <text x="571" y="298" text-anchor="middle" fill="${p3 ? '#FCA5A5' : '#6EE7B7'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #14 · QUÉT NGANG &amp; DỪNG</text>
-        <rect x="466" y="307" width="210" height="21" rx="4" fill="${p2 ? '#10B981' : '#13273F'}" stroke="${p2 ? '#6EE7B7' : '#1E3A5F'}" stroke-width="1"/>
-        <text x="571" y="321" text-anchor="middle" fill="${p2 ? '#022C22' : '#CBD5E1'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=35 | Dũng | 310.000đ</text>
-        <rect x="466" y="332" width="210" height="21" rx="4" fill="${p2 ? '#10B981' : '#13273F'}" stroke="${p2 ? '#6EE7B7' : '#1E3A5F'}" stroke-width="1"/>
-        <text x="571" y="346" text-anchor="middle" fill="${p2 ? '#022C22' : '#CBD5E1'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=40 | Em   | 290.000đ</text>
-        <rect x="466" y="357" width="210" height="21" rx="4" fill="${p3 ? '#DC2626' : '#1E293B'}" stroke="${p3 ? '#FCA5A5' : '#334155'}" stroke-width="${p3 ? 1.8 : 1}"/>
-        <text x="571" y="371" text-anchor="middle" fill="${p3 ? '#FFFFFF' : '#64748B'}" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">⛔ id=48 &gt; 40 → DỪNG NGAY!</text>
+        <rect x="456" y="280" width="230" height="104" rx="6" fill="${p2 ? '#F0FDF4' : '#FFFFFF'}" stroke="${p3 ? '#DC2626' : p2 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p2 ? 2.2 : 1.4}"/>
+        <text x="571" y="298" text-anchor="middle" fill="${p3 ? '#B91C1C' : p2 ? '#15803D' : '#64748B'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF #14 · QUÉT NGANG &amp; DỪNG</text>
+        <rect x="466" y="307" width="210" height="21" rx="4" fill="${p2 ? '#16A34A' : '#FFFFFF'}" stroke="${p2 ? '#15803D' : '#CBD5E1'}" stroke-width="1"/>
+        <text x="571" y="321" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#334155'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=35 | Dũng | 310.000đ</text>
+        <rect x="466" y="332" width="210" height="21" rx="4" fill="${p2 ? '#16A34A' : '#FFFFFF'}" stroke="${p2 ? '#15803D' : '#CBD5E1'}" stroke-width="1"/>
+        <text x="571" y="346" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#334155'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=40 | Em   | 290.000đ</text>
+        <rect x="466" y="357" width="210" height="21" rx="4" fill="${p3 ? '#FEE2E2' : '#F8FAFC'}" stroke="${p3 ? '#DC2626' : '#CBD5E1'}" stroke-width="${p3 ? 1.6 : 1}"/>
+        <text x="571" y="371" text-anchor="middle" fill="${p3 ? '#B91C1C' : '#64748B'}" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">⛔ id=48 &gt; 40 → DỪNG NGAY!</text>
       </g>
 
-      <!-- Bottom Live Race Telemetry Bar: B+ Index vs Full Table Scan -->
-      <rect x="14" y="400" width="672" height="66" rx="8" fill="#0B1933" stroke="#1E3A8A" stroke-width="1.4"/>
-      <text x="28" y="422" fill="#6EE7B7" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">B+ INDEX (10⁷ dòng)</text>
-      <rect x="180" y="411" width="492" height="14" rx="7" fill="#1E293B"/>
-      <rect x="180" y="411" width="18" height="14" rx="7" fill="#10B981" filter="url(#sp1-glow-g)"/>
-      <text x="206" y="422" fill="#4ADE80" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">4 trang · 0,3 ms (nhanh hơn 2.066×)</text>
+      <!-- Bottom Crisp Light Comparison Bar: B+ Index vs Full Table Scan -->
+      <rect x="14" y="400" width="672" height="66" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.4"/>
+      <text x="28" y="422" fill="#15803D" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">B+ INDEX (10⁷ dòng)</text>
+      <rect x="180" y="411" width="492" height="14" rx="7" fill="#E2E8F0"/>
+      <rect x="180" y="411" width="18" height="14" rx="7" fill="#16A34A"/>
+      <text x="206" y="422" fill="#15803D" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">4 trang · 0,3 ms (nhanh hơn 2.066×)</text>
 
-      <text x="28" y="450" fill="#FCA5A5" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">FULL TABLE SCAN</text>
-      <rect x="180" y="439" width="492" height="14" rx="7" fill="#1E293B"/>
-      <rect x="180" y="439" width="${scanBarW}" height="14" rx="7" fill="#EF4444" opacity="0.88"/>
-      <text x="664" y="450" text-anchor="end" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">62.500 trang · ~620 ms</text>
+      <text x="28" y="450" fill="#B91C1C" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">FULL TABLE SCAN</text>
+      <rect x="180" y="439" width="492" height="14" rx="7" fill="#E2E8F0"/>
+      <rect x="180" y="439" width="${scanBarW}" height="14" rx="7" fill="#EF4444"/>
+      <text x="664" y="450" text-anchor="end" fill="${scanBarW > 300 ? '#FFFFFF' : '#991B1B'}" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">62.500 trang · ~620 ms</text>
     </svg>`;
   }
 
   if (id === 2) {
-    // 02 · Apple HFS+ — Dark Indigo VFS -> Catalog B-tree -> Glowing 24-Block Physical SSD Matrix
+    // 02 · Apple HFS+ — Crisp Light Architectural VFS -> Catalog B-tree -> 24-Block Physical SSD Matrix
     const p0 = phase >= 0;
     const p1 = phase >= 1;
     const p2 = phase >= 2;
@@ -1525,98 +1504,87 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
       398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409,
       618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629,
     ];
+    const linBarW = p3 ? 474 : p2 ? 340 : p1 ? 190 : 75;
 
     return `
-    <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng cinema kiến trúc Apple HFS+ Catalog B-tree và SSD Sector Matrix">
+    <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng kiến trúc Apple HFS+ Catalog B-tree và SSD Sector Matrix">
       <defs>
-        <filter id="sp2-glow-c" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <filter id="sp2-glow-g" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-        <linearGradient id="sp2-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0B0F29"/>
-          <stop offset="55%" stop-color="#141B41"/>
-          <stop offset="100%" stop-color="#0B112B"/>
-        </linearGradient>
         <marker id="sp2-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#22D3EE"/>
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#4338CA"/>
         </marker>
         <marker id="sp2-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#34D399"/>
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
         </marker>
         <marker id="sp2-ay" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#FBBF24"/>
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D97706"/>
         </marker>
         <path id="sp2-p-rl" d="M 382 138 C 398 156 414 166 432 180"/>
         <path id="sp2-p-ld" d="M 412 260 C 356 276 300 284 256 294"/>
       </defs>
 
-      <rect x="0" y="0" width="700" height="478" rx="10" fill="url(#sp2-bg)"/>
-      <g opacity="0.1" stroke="#818CF8" stroke-width="0.6">
+      <rect x="0" y="0" width="700" height="478" rx="10" fill="#F8FAFF"/>
+      <g opacity="0.55" stroke="#E0E7FF" stroke-width="0.9">
         ${Array.from({ length: 14 }, (_, i) => `<line x1="${(i + 1) * 50}" y1="0" x2="${(i + 1) * 50}" y2="478"/>`).join('')}
         ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${(i + 1) * 50}" x2="700" y2="${(i + 1) * 50}"/>`).join('')}
       </g>
 
-      <!-- Top VFS Path -> Composite Key HUD -->
-      <rect x="14" y="12" width="672" height="58" rx="8" fill="#11193B" stroke="#4338CA" stroke-width="1.5"/>
-      <circle cx="30" cy="32" r="4" fill="#22D3EE" class="${anim ? 's26-pulse' : ''}"/>
-      <text x="42" y="36" fill="#A5B4FC" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">VFS open("/docs/report.pdf")</text>
-      <text x="272" y="36" fill="#FBBF24" font-size="13" font-weight="800">⇒</text>
-      <rect x="292" y="20" width="272" height="24" rx="4" fill="${p0 ? '#312E81' : '#1E293B'}" stroke="#22D3EE" stroke-width="1.4"/>
-      <text x="428" y="36" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">KEY = (parentID=42, "report.pdf")</text>
-      <text x="674" y="36" text-anchor="end" fill="#4ADE80" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">50.000 tệp</text>
+      <!-- Top VFS Path -> Composite Key Bar -->
+      <rect x="14" y="12" width="672" height="58" rx="8" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+      <circle cx="30" cy="32" r="4" fill="#4338CA" class="${anim ? 's26-pulse' : ''}"/>
+      <text x="42" y="36" fill="#0F1D3A" font-size="11.5" font-weight="800" font-family="'IBM Plex Mono', monospace">VFS open("/docs/report.pdf")</text>
+      <text x="272" y="36" fill="#D97706" font-size="13" font-weight="800">⇒</text>
+      <rect x="292" y="20" width="272" height="24" rx="5" fill="${p0 ? '#EEF2FF' : '#F8FAFC'}" stroke="#4338CA" stroke-width="1.4"/>
+      <text x="428" y="36" text-anchor="middle" fill="#312E81" font-size="11" font-weight="800" font-family="'IBM Plex Mono', monospace">KEY = (parentID=42, "report.pdf")</text>
+      <text x="674" y="36" text-anchor="end" fill="#15803D" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">50.000 tệp</text>
 
-      <text x="26" y="60" fill="#A5B4FC" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">CATALOG DEPTH: <tspan fill="#22D3EE" font-weight="800">3 tầng</tspan></text>
-      <text x="195" y="60" fill="#A5B4FC" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">FILE CNID: <tspan fill="#FEF08A" font-weight="800">${p2 ? '#918 (48 KB)' : 'đang tra...'}</tspan></text>
-      <text x="392" y="60" fill="#A5B4FC" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">EXTENTS: <tspan fill="#4ADE80" font-weight="800">${p3 ? '2 cụm · 12 blocks ✓' : p2 ? '[(400,8),(620,4)]' : '—'}</tspan></text>
+      <line x1="24" y1="48" x2="676" y2="48" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="26" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">CATALOG DEPTH: <tspan fill="#4338CA" font-weight="800">3 tầng</tspan></text>
+      <text x="195" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">FILE CNID: <tspan fill="#B45309" font-weight="800">${p2 ? '#918 (48 KB)' : 'đang tra...'}</tspan></text>
+      <text x="392" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">EXTENTS: <tspan fill="#15803D" font-weight="800">${p3 ? '2 cụm · 12 blocks ✓' : p2 ? '[(400,8),(620,4)]' : '—'}</tspan></text>
 
-      <!-- Catalog B-tree Root Node (3D Extruded) -->
-      <polygon points="128,86 135,79 579,79 572,86" fill="${p1 ? '#22D3EE' : '#334155'}" opacity="0.78"/>
-      <polygon points="572,86 579,79 579,131 572,138" fill="${p1 ? '#3730A3' : '#1E293B'}"/>
-      <rect x="128" y="86" width="444" height="52" rx="4" fill="#16204A" stroke="${p1 ? '#22D3EE' : '#475569'}" stroke-width="${p1 ? 2.2 : 1.3}" filter="${p1 ? 'url(#sp2-glow-c)' : ''}"/>
-      <text x="350" y="104" text-anchor="middle" fill="#67E8F9" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">CATALOG B-TREE · ROOT NODE (4 KB)</text>
-      <text x="350" y="126" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">(12, "bin")   <tspan fill="#22D3EE">|</tspan>   (42, "notes.txt")   <tspan fill="#22D3EE">|</tspan>   (78, "var")</text>
+      <!-- Catalog B-tree Root Node (Crisp Light 3D Extruded) -->
+      <polygon points="128,86 135,79 579,79 572,86" fill="${p1 ? '#E0E7FF' : '#E2E8F0'}" stroke="${p1 ? '#4338CA' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+      <polygon points="572,86 579,79 579,131 572,138" fill="${p1 ? '#818CF8' : '#CBD5E1'}" stroke="${p1 ? '#4338CA' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="128" y="86" width="444" height="52" rx="4" fill="#FFFFFF" stroke="${p1 ? '#4338CA' : '#94A3B8'}" stroke-width="${p1 ? 2.1 : 1.4}"/>
+      <text x="350" y="104" text-anchor="middle" fill="#4338CA" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">CATALOG B-TREE · ROOT NODE (4 KB)</text>
+      <text x="350" y="126" text-anchor="middle" fill="#0F1D3A" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">(12, "bin")   <tspan fill="#A5B4FC">|</tspan>   (42, "notes.txt")   <tspan fill="#A5B4FC">|</tspan>   (78, "var")</text>
 
       <!-- Edges Root -> Leaves -->
-      <path d="M 218 138 L 110 180" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 4"/>
-      <path d="M 382 138 C 398 156 414 166 432 180" fill="none" stroke="${p1 ? '#22D3EE' : '#334155'}" stroke-width="${p1 ? 3.2 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp2-ac)" filter="${p1 ? 'url(#sp2-glow-c)' : ''}"/>
-      ${p1 && anim ? `<circle r="4.8" fill="#FEF08A" filter="url(#sp2-glow-c)"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#sp2-p-rl"/></animateMotion></circle>` : ''}
+      <path d="M 218 138 L 110 180" fill="none" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 4"/>
+      <path d="M 382 138 C 398 156 414 166 432 180" fill="none" stroke="${p1 ? '#4338CA' : '#CBD5E1'}" stroke-width="${p1 ? 2.8 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp2-ac)"/>
+      ${p1 && anim ? `<circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#sp2-p-rl"/></animateMotion></circle>` : ''}
 
       <!-- Left Skipped Leaf -->
-      <g opacity="0.34">
-        <rect x="14" y="182" width="184" height="78" rx="6" fill="#0F172A" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <text x="106" y="200" text-anchor="middle" fill="#94A3B8" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF TRÁI · BỎ QUA</text>
-        <text x="106" y="224" text-anchor="middle" fill="#64748B" font-size="10.8" font-family="'IBM Plex Mono', monospace">(12, "bash")</text>
-        <text x="106" y="244" text-anchor="middle" fill="#64748B" font-size="10.8" font-family="'IBM Plex Mono', monospace">(42, "agenda.md")</text>
+      <g opacity="0.58">
+        <rect x="14" y="182" width="184" height="78" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="106" y="200" text-anchor="middle" fill="#64748B" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF TRÁI · BỎ QUA</text>
+        <text x="106" y="224" text-anchor="middle" fill="#94A3B8" font-size="10.8" font-family="'IBM Plex Mono', monospace">(12, "bash")</text>
+        <text x="106" y="244" text-anchor="middle" fill="#94A3B8" font-size="10.8" font-family="'IBM Plex Mono', monospace">(42, "agenda.md")</text>
       </g>
 
       <!-- Matched Catalog Leaf Node (/docs) -->
-      <rect x="214" y="182" width="472" height="78" rx="6" fill="${p2 ? '#0B2E2B' : '#131C3E'}" stroke="${p2 ? '#34D399' : '#38BDF8'}" stroke-width="${p2 ? 2.4 : 1.5}" filter="${p2 ? 'url(#sp2-glow-g)' : ''}"/>
-      <text x="450" y="200" text-anchor="middle" fill="${p2 ? '#6EE7B7' : '#93C5FD'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">CATALOG LEAF NODE · THƯ MỤC /docs (CNID = 42 · CÁC TỆP NẰM KỀ NHAU)</text>
-      <rect x="226" y="210" width="122" height="40" rx="4" fill="#1E293B" stroke="#475569"/>
-      <text x="287" y="227" text-anchor="middle" fill="#94A3B8" font-size="9.8" font-weight="700" font-family="'IBM Plex Mono', monospace">(42,"notes.txt")</text>
-      <text x="287" y="242" text-anchor="middle" fill="#64748B" font-size="8.8" font-family="'IBM Plex Mono', monospace">CNID=914</text>
+      <rect x="214" y="182" width="472" height="78" rx="6" fill="${p2 ? '#F0FDF4' : '#FFFFFF'}" stroke="${p2 ? '#16A34A' : '#818CF8'}" stroke-width="${p2 ? 2.2 : 1.5}"/>
+      <text x="450" y="200" text-anchor="middle" fill="${p2 ? '#15803D' : '#4338CA'}" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">CATALOG LEAF NODE · THƯ MỤC /docs (CNID = 42 · CÁC TỆP NẰM KỀ NHAU)</text>
+      <rect x="226" y="210" width="122" height="40" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="287" y="227" text-anchor="middle" fill="#475569" font-size="9.8" font-weight="700" font-family="'IBM Plex Mono', monospace">(42,"notes.txt")</text>
+      <text x="287" y="242" text-anchor="middle" fill="#94A3B8" font-size="8.8" font-family="'IBM Plex Mono', monospace">CNID=914</text>
 
-      <rect x="356" y="210" width="194" height="40" rx="4" fill="${p2 ? '#10B981' : '#1E3A8A'}" stroke="${p2 ? '#A7F3D0' : '#38BDF8'}" stroke-width="2"/>
-      <text x="453" y="226" text-anchor="middle" fill="${p2 ? '#022C22' : '#FFFFFF'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">★ (42,"report.pdf")</text>
-      <text x="453" y="242" text-anchor="middle" fill="${p2 ? '#064E3B' : '#FEF08A'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ext=[(400,8),(620,4)]</text>
+      <rect x="356" y="210" width="194" height="40" rx="4" fill="${p2 ? '#16A34A' : '#EEF2FF'}" stroke="${p2 ? '#15803D' : '#4338CA'}" stroke-width="1.8"/>
+      <text x="453" y="226" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#312E81'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">★ (42,"report.pdf")</text>
+      <text x="453" y="242" text-anchor="middle" fill="${p2 ? '#DCFCE7' : '#4338CA'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ext=[(400,8),(620,4)]</text>
 
-      <rect x="558" y="210" width="116" height="40" rx="4" fill="#1E293B" stroke="#475569"/>
-      <text x="616" y="227" text-anchor="middle" fill="#94A3B8" font-size="9.8" font-weight="700" font-family="'IBM Plex Mono', monospace">(42,"slides.key")</text>
-      <text x="616" y="242" text-anchor="middle" fill="#64748B" font-size="8.8" font-family="'IBM Plex Mono', monospace">CNID=921</text>
+      <rect x="558" y="210" width="116" height="40" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="616" y="227" text-anchor="middle" fill="#475569" font-size="9.8" font-weight="700" font-family="'IBM Plex Mono', monospace">(42,"slides.key")</text>
+      <text x="616" y="242" text-anchor="middle" fill="#94A3B8" font-size="8.8" font-family="'IBM Plex Mono', monospace">CNID=921</text>
 
       <!-- Pointers to Physical SSD Matrix + Extents Overflow -->
-      <path d="M 412 260 C 356 276 300 284 256 294" fill="none" stroke="${p3 ? '#34D399' : '#475569'}" stroke-width="${p3 ? 3.2 : 1.5}" class="${p3 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp2-ag)" filter="${p3 ? 'url(#sp2-glow-g)' : ''}"/>
-      <path d="M 502 260 L 568 294" fill="none" stroke="${p3 ? '#FBBF24' : '#475569'}" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#sp2-ay)"/>
-      ${p3 && anim ? `<circle r="4.8" fill="#4ADE80" filter="url(#sp2-glow-g)"><animateMotion dur="1.05s" repeatCount="indefinite"><mpath href="#sp2-p-ld"/></animateMotion></circle>` : ''}
+      <path d="M 412 260 C 356 276 300 284 256 294" fill="none" stroke="${p3 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p3 ? 2.8 : 1.5}" class="${p3 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp2-ag)"/>
+      <path d="M 502 260 L 568 294" fill="none" stroke="${p3 ? '#D97706' : '#CBD5E1'}" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#sp2-ay)"/>
+      ${p3 && anim ? `<circle r="4.5" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="1.05s" repeatCount="indefinite"><mpath href="#sp2-p-ld"/></animateMotion></circle>` : ''}
 
-      <!-- LIVE 24-SECTOR PHYSICAL SSD MATRIX -->
-      <rect x="14" y="296" width="448" height="98" rx="7" fill="#0B132B" stroke="${p3 ? '#34D399' : '#334155'}" stroke-width="${p3 ? 2 : 1.4}"/>
-      <text x="28" y="314" fill="#E2E8F0" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">MA TRẬN SECTOR Ổ ĐĨA VẬT LÝ · <tspan fill="#38BDF8">EXTENT #1 (400–407)</tspan> + <tspan fill="#34D399">EXTENT #2 (620–623)</tspan></text>
+      <!-- CRISP LIGHT 24-SECTOR PHYSICAL SSD MATRIX -->
+      <rect x="14" y="296" width="448" height="98" rx="7" fill="#FFFFFF" stroke="${p3 ? '#16A34A' : '#CBD5E1'}" stroke-width="${p3 ? 2 : 1.4}"/>
+      <text x="28" y="314" fill="#0F1D3A" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">MA TRẬN SECTOR Ổ ĐĨA · <tspan fill="#2563EB">EXTENT #1 (400–407)</tspan> + <tspan fill="#16A34A">EXTENT #2 (620–623)</tspan></text>
       ${diskBlocks
         .map((blk, i) => {
           const col = i % 12;
@@ -1626,105 +1594,94 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
           const isExt1 = blk >= 400 && blk <= 407;
           const isExt2 = blk >= 620 && blk <= 623;
           const active = p3 && (isExt1 || isExt2);
-          const fill = active ? (isExt1 ? '#2563EB' : '#10B981') : '#1E293B';
-          const stroke = active ? (isExt1 ? '#93C5FD' : '#A7F3D0') : '#334155';
+          const fill = active ? (isExt1 ? '#2563EB' : '#16A34A') : '#F1F5F9';
+          const stroke = active ? (isExt1 ? '#1D4ED8' : '#15803D') : '#CBD5E1';
           const fg = active ? '#FFFFFF' : '#64748B';
           return `<rect x="${x}" y="${y}" width="31" height="25" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 1.5 : 1}" class="${active && anim ? 's26-sector-lit' : ''}" style="--si:${i % 12}"/><text x="${x + 15.5}" y="${y + 16}" text-anchor="middle" fill="${fg}" font-size="9" font-weight="800" font-family="'IBM Plex Mono', monospace">${blk}</text>`;
         })
         .join('')}
 
-      <!-- Extents Overflow B-tree Coprocessor Box -->
-      <rect x="476" y="296" width="210" height="98" rx="7" fill="${p3 ? 'rgba(245, 158, 11, 0.14)' : '#0F172A'}" stroke="${p3 ? '#FBBF24' : '#334155'}" stroke-width="${p3 ? 2 : 1.3}"/>
-      <text x="581" y="317" text-anchor="middle" fill="#FDE047" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">EXTENTS OVERFLOW B+</text>
-      <text x="581" y="340" text-anchor="middle" fill="#FDE68A" font-size="10.8" font-weight="700">Nếu tệp vỡ &gt; 8 mảnh,</text>
-      <text x="581" y="358" text-anchor="middle" fill="#FDE68A" font-size="10.8" font-weight="700">phần mảnh dư tự động</text>
-      <text x="581" y="376" text-anchor="middle" fill="#FDE68A" font-size="10.8" font-weight="700">tra cứu trên cây B-tree thứ 2!</text>
+      <!-- Extents Overflow B-tree Coprocessor Box (Soft Warm Amber) -->
+      <rect x="476" y="296" width="210" height="98" rx="7" fill="${p3 ? '#FFFBEB' : '#FFFFFF'}" stroke="${p3 ? '#D97706' : '#CBD5E1'}" stroke-width="${p3 ? 1.9 : 1.3}"/>
+      <text x="581" y="317" text-anchor="middle" fill="#B45309" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">EXTENTS OVERFLOW B+</text>
+      <text x="581" y="340" text-anchor="middle" fill="#78350F" font-size="10.8" font-weight="700">Nếu tệp vỡ &gt; 8 mảnh,</text>
+      <text x="581" y="358" text-anchor="middle" fill="#78350F" font-size="10.8" font-weight="700">phần mảnh dư tự động</text>
+      <text x="581" y="376" text-anchor="middle" fill="#78350F" font-size="10.8" font-weight="700">tra cứu trên cây B-tree thứ 2!</text>
 
-      <!-- Bottom Speed Comparison HUD -->
-      <rect x="14" y="408" width="672" height="58" rx="8" fill="#11193B" stroke="#4338CA" stroke-width="1.4"/>
-      <text x="28" y="429" fill="#67E8F9" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">HFS+ CATALOG B-TREE</text>
-      <rect x="198" y="418" width="474" height="13" rx="6.5" fill="#1E293B"/>
-      <rect x="198" y="418" width="16" height="13" rx="6.5" fill="#22D3EE" filter="url(#sp2-glow-c)"/>
-      <text x="224" y="429" fill="#67E8F9" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">3 lần đọc node (O(log N) trên 50.000 tệp)</text>
+      <!-- Bottom Speed Comparison Bar -->
+      <rect x="14" y="408" width="672" height="58" rx="8" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.4"/>
+      <text x="28" y="429" fill="#4338CA" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">HFS+ CATALOG B-TREE</text>
+      <rect x="198" y="418" width="474" height="13" rx="6.5" fill="#E2E8F0"/>
+      <rect x="198" y="418" width="16" height="13" rx="6.5" fill="#4338CA"/>
+      <text x="224" y="429" fill="#312E81" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">3 lần đọc node (O(log N) trên 50.000 tệp)</text>
 
-      <text x="28" y="454" fill="#FCA5A5" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">DUYỆT TUYẾN TÍNH</text>
-      <rect x="198" y="443" width="474" height="13" rx="6.5" fill="#1E293B"/>
-      <rect x="198" y="443" width="${p3 ? 474 : p2 ? 340 : p1 ? 190 : 75}" height="13" rx="6.5" fill="#EF4444" opacity="0.88"/>
-      <text x="664" y="454" text-anchor="end" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">~25.000 bước</text>
+      <text x="28" y="454" fill="#B91C1C" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">DUYỆT TUYẾN TÍNH</text>
+      <rect x="198" y="443" width="474" height="13" rx="6.5" fill="#E2E8F0"/>
+      <rect x="198" y="443" width="${linBarW}" height="13" rx="6.5" fill="#EF4444"/>
+      <text x="664" y="454" text-anchor="end" fill="${linBarW > 300 ? '#FFFFFF' : '#991B1B'}" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">~25.000 bước</text>
     </svg>`;
   }
 
-  // 03 · Berkeley DB — Midnight Teal Zero-Hop In-Process RAM Engine + Sliding Cursor Laser
+  // 03 · Berkeley DB — Crisp Light Teal Zero-Hop In-Process RAM Engine + Sliding Cursor
   const p0 = phase >= 0;
   const p1 = phase >= 1;
   const p2 = phase >= 2;
   const p3 = phase >= 3;
   const cursorX = p3 ? 470 : p2 ? 344 : 218;
   const streamCount = p3 ? 3 : p2 ? 2 : p1 ? 1 : 0;
+  const tcpBarW = p3 ? 474 : p2 ? 330 : p1 ? 185 : 70;
 
   return `
-  <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng cinema kiến trúc Berkeley DB Embedded B-tree và Cursor Laser">
+  <svg class="s26-sp-svg" viewBox="0 0 700 478" role="img" aria-label="Mô phỏng kiến trúc Berkeley DB Embedded B-tree và Cursor">
     <defs>
-      <filter id="sp3-glow-t" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="4" result="blur"/>
-        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-      <filter id="sp3-glow-y" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="4" result="blur"/>
-        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-      <linearGradient id="sp3-bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#051923"/>
-        <stop offset="55%" stop-color="#0A2535"/>
-        <stop offset="100%" stop-color="#051620"/>
-      </linearGradient>
       <marker id="sp3-at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2DD4BF"/>
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F766E"/>
       </marker>
       <path id="sp3-p-rl" d="M 350 138 L 350 184"/>
       <path id="sp3-p-out" d="M ${cursorX} 274 L ${cursorX} 330"/>
     </defs>
 
-    <rect x="0" y="0" width="700" height="478" rx="10" fill="url(#sp3-bg)"/>
-    <g opacity="0.1" stroke="#2DD4BF" stroke-width="0.6">
+    <rect x="0" y="0" width="700" height="478" rx="10" fill="#F7FCFB"/>
+    <g opacity="0.55" stroke="#CCFBF1" stroke-width="0.9">
       ${Array.from({ length: 14 }, (_, i) => `<line x1="${(i + 1) * 50}" y1="0" x2="${(i + 1) * 50}" y2="478"/>`).join('')}
       ${Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${(i + 1) * 50}" x2="700" y2="${(i + 1) * 50}"/>`).join('')}
     </g>
 
-    <!-- In-Process Embedded Boundary HUD -->
-    <rect x="14" y="12" width="672" height="58" rx="8" fill="#082433" stroke="#0D9488" stroke-width="1.6"/>
+    <!-- In-Process Embedded Boundary Bar -->
+    <rect x="14" y="12" width="672" height="58" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5"/>
     <rect x="24" y="20" width="182" height="24" rx="4" fill="#0F766E"/>
-    <circle cx="37" cy="32" r="3.6" fill="#4ADE80" class="${anim ? 's26-pulse' : ''}"/>
-    <text x="120" y="36" text-anchor="middle" fill="#FEF08A" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">APP PROCESS · 0 TCP HOP</text>
-    <text x="218" y="36" fill="#F8FAFC" font-size="11.8" font-weight="700" font-family="'IBM Plex Mono', monospace">
-      <tspan fill="#2DD4BF">cursor.set_range(101)</tspan> → <tspan fill="#FDE047">cursor.next()</tspan> [101..103]
+    <circle cx="37" cy="32" r="3.4" fill="#4ADE80" class="${anim ? 's26-pulse' : ''}"/>
+    <text x="120" y="36" text-anchor="middle" fill="#FFFFFF" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">APP PROCESS · 0 TCP HOP</text>
+    <text x="218" y="36" fill="#0F1D3A" font-size="11.8" font-weight="700" font-family="'IBM Plex Mono', monospace">
+      <tspan fill="#0F766E" font-weight="800">cursor.set_range(101)</tspan> → <tspan fill="#B45309" font-weight="800">cursor.next()</tspan> [101..103]
     </text>
 
-    <text x="26" y="60" fill="#99F6E4" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">LATENCY: <tspan fill="#4ADE80" font-weight="800">~8 µs (RAM)</tspan></text>
-    <text x="195" y="60" fill="#99F6E4" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">NETWORK HOPS: <tspan fill="#FEF08A" font-weight="800">0</tspan></text>
-    <text x="330" y="60" fill="#99F6E4" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">STREAMED: <tspan fill="#2DD4BF" font-weight="800">${streamCount} / 3 KV pairs</tspan></text>
-    <text x="515" y="60" fill="#99F6E4" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">ACID: <tspan fill="#4ADE80" font-weight="800">WAL ACTIVE ●</tspan></text>
+    <line x1="24" y1="48" x2="676" y2="48" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="26" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">LATENCY: <tspan fill="#15803D" font-weight="800">~8 µs (RAM)</tspan></text>
+    <text x="195" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">NETWORK HOPS: <tspan fill="#0F766E" font-weight="800">0</tspan></text>
+    <text x="330" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">STREAMED: <tspan fill="#0F766E" font-weight="800">${streamCount} / 3 KV pairs</tspan></text>
+    <text x="515" y="62" fill="#475569" font-size="10" font-weight="700" font-family="'IBM Plex Mono', monospace">ACID: <tspan fill="#15803D" font-weight="800">WAL ACTIVE ●</tspan></text>
 
-    <!-- 3D Glowing Root Node + WAL Telemetry Card -->
-    <polygon points="224,86 232,79 484,79 476,86" fill="${p0 ? '#2DD4BF' : '#334155'}" opacity="0.82"/>
-    <polygon points="476,86 484,79 484,131 476,138" fill="${p0 ? '#0F766E' : '#1E293B'}"/>
-    <rect x="224" y="86" width="252" height="52" rx="4" fill="#0B3242" stroke="${p0 ? '#2DD4BF' : '#475569'}" stroke-width="${p0 ? 2.2 : 1.3}" filter="${p0 ? 'url(#sp3-glow-t)' : ''}"/>
-    <text x="350" y="104" text-anchor="middle" fill="#99F6E4" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">BDB B-TREE ROOT (SHARED PAGE CACHE)</text>
-    <text x="350" y="126" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="'IBM Plex Mono', monospace">100   <tspan fill="#2DD4BF">|</tspan>   200</text>
+    <!-- 3D Light Root Node + WAL Telemetry Card -->
+    <polygon points="224,86 232,79 484,79 476,86" fill="${p0 ? '#CCFBF1' : '#E2E8F0'}" stroke="${p0 ? '#0F766E' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+    <polygon points="476,86 484,79 484,131 476,138" fill="${p0 ? '#5EEAD4' : '#CBD5E1'}" stroke="${p0 ? '#0F766E' : '#94A3B8'}" stroke-width="1.2" stroke-linejoin="round"/>
+    <rect x="224" y="86" width="252" height="52" rx="4" fill="#FFFFFF" stroke="${p0 ? '#0F766E' : '#94A3B8'}" stroke-width="${p0 ? 2.1 : 1.4}"/>
+    <text x="350" y="104" text-anchor="middle" fill="#0F766E" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">BDB B-TREE ROOT (SHARED PAGE CACHE)</text>
+    <text x="350" y="126" text-anchor="middle" fill="#0F1D3A" font-size="16" font-weight="800" font-family="'IBM Plex Mono', monospace">100   <tspan fill="#5EEAD4">|</tspan>   200</text>
 
-    <!-- WAL + Lock Manager Live Box -->
-    <rect x="502" y="88" width="184" height="48" rx="6" fill="rgba(16, 185, 129, 0.14)" stroke="#34D399" stroke-width="1.5"/>
-    <circle cx="518" cy="105" r="4" fill="#4ADE80" class="${anim ? 's26-pulse' : ''}"/>
-    <text x="598" y="108" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="800" font-family="'IBM Plex Mono', monospace">WAL + LOCK MGR</text>
-    <text x="594" y="125" text-anchor="middle" fill="#A7F3D0" font-size="10" font-weight="700">ACID · đa luồng an toàn</text>
+    <!-- WAL + Lock Manager Box -->
+    <rect x="502" y="88" width="184" height="48" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+    <circle cx="518" cy="105" r="4" fill="#16A34A" class="${anim ? 's26-pulse' : ''}"/>
+    <text x="598" y="108" text-anchor="middle" fill="#15803D" font-size="10" font-weight="800" font-family="'IBM Plex Mono', monospace">WAL + LOCK MGR</text>
+    <text x="594" y="125" text-anchor="middle" fill="#166534" font-size="10" font-weight="700">ACID · đa luồng an toàn</text>
 
     <!-- Edge Root -> Leaf Page #07 -->
-    <path d="M 350 138 L 350 184" fill="none" stroke="${p1 ? '#2DD4BF' : '#475569'}" stroke-width="${p1 ? 3.2 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp3-at)" filter="${p1 ? 'url(#sp3-glow-t)' : ''}"/>
-    ${p1 && anim ? `<circle r="4.8" fill="#FEF08A" filter="url(#sp3-glow-t)"><animateMotion dur="0.95s" repeatCount="indefinite"><mpath href="#sp3-p-rl"/></animateMotion></circle>` : ''}
+    <path d="M 350 138 L 350 184" fill="none" stroke="${p1 ? '#0F766E' : '#CBD5E1'}" stroke-width="${p1 ? 2.8 : 1.5}" class="${p1 && anim ? 's26-sp-flow' : ''}" marker-end="url(#sp3-at)"/>
+    ${p1 && anim ? `<circle r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="0.95s" repeatCount="indefinite"><mpath href="#sp3-p-rl"/></animateMotion></circle>` : ''}
 
     <!-- Leaf Page #07 Ordered KV Slots -->
-    <rect x="20" y="186" width="660" height="106" rx="8" fill="#092434" stroke="${p1 ? '#2DD4BF' : '#334155'}" stroke-width="${p1 ? 2.2 : 1.4}" filter="${p1 ? 'url(#sp3-glow-t)' : ''}"/>
-    <text x="38" y="205" fill="#5EEAD4" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF PAGE #07 · CÁC CẶP KHÓA–GIÁ TRỊ LIỀN KỀ TRONG RAM (O(1) MỖI BƯỚC CURSOR)</text>
+    <rect x="20" y="186" width="660" height="106" rx="8" fill="#FFFFFF" stroke="${p1 ? '#0F766E' : '#CBD5E1'}" stroke-width="${p1 ? 2.1 : 1.4}"/>
+    <text x="38" y="205" fill="#0F766E" font-size="9.8" font-weight="800" font-family="'IBM Plex Mono', monospace">LEAF PAGE #07 · CÁC CẶP KHÓA–GIÁ TRỊ LIỀN KỀ TRONG RAM (O(1) MỖI BƯỚC CURSOR)</text>
 
     ${[
       { x: 34, k: '98', v: '"Hà"', hit: false, activeNow: false },
@@ -1735,33 +1692,33 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
     ]
       .map(
         (s) => `
-      <rect x="${s.x}" y="216" width="116" height="62" rx="6" fill="${s.hit ? '#10B981' : '#0F172A'}" stroke="${s.activeNow ? '#FEF08A' : s.hit ? '#6EE7B7' : '#334155'}" stroke-width="${s.activeNow ? 2.6 : s.hit ? 1.8 : 1.2}" opacity="${!s.hit && p1 ? 0.42 : 1}"/>
-      <text x="${s.x + 58}" y="240" text-anchor="middle" fill="${s.hit ? '#022C22' : '#38BDF8'}" font-size="14" font-weight="800" font-family="'IBM Plex Mono', monospace">k = ${s.k}</text>
-      <text x="${s.x + 58}" y="263" text-anchor="middle" fill="${s.hit ? '#FFFFFF' : '#94A3B8'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${s.v}</text>
+      <rect x="${s.x}" y="216" width="116" height="62" rx="6" fill="${s.hit ? '#DCFCE7' : '#F8FAFC'}" stroke="${s.activeNow ? '#D97706' : s.hit ? '#16A34A' : '#CBD5E1'}" stroke-width="${s.activeNow ? 2.6 : s.hit ? 1.8 : 1.2}" opacity="${!s.hit && p1 ? 0.52 : 1}"/>
+      <text x="${s.x + 58}" y="240" text-anchor="middle" fill="${s.hit ? '#15803D' : '#0F766E'}" font-size="14" font-weight="800" font-family="'IBM Plex Mono', monospace">k = ${s.k}</text>
+      <text x="${s.x + 58}" y="263" text-anchor="middle" fill="${s.hit ? '#0F1D3A' : '#64748B'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">${s.v}</text>
     `,
       )
       .join('')}
 
-    <!-- Glowing Sliding Cursor Laser -->
+    <!-- Clean Sliding Amber Cursor Pointer -->
     ${
       p1
         ? `
-      <g filter="url(#sp3-glow-y)">
-        <line x1="${cursorX}" y1="278" x2="${cursorX}" y2="330" stroke="#FBBF24" stroke-width="2.2" stroke-dasharray="4 3"/>
-        <polygon points="${cursorX},296 ${cursorX - 10},309 ${cursorX + 10},309" fill="#FBBF24"/>
-        <rect x="${cursorX - 50}" y="307" width="100" height="22" rx="11" fill="#F59E0B" stroke="#FEF08A" stroke-width="1.5"/>
-        <text x="${cursorX}" y="322" text-anchor="middle" fill="#0F172A" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">CURSOR ▲</text>
+      <g>
+        <line x1="${cursorX}" y1="278" x2="${cursorX}" y2="330" stroke="#D97706" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <polygon points="${cursorX},296 ${cursorX - 10},309 ${cursorX + 10},309" fill="#D97706"/>
+        <rect x="${cursorX - 50}" y="307" width="100" height="22" rx="11" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+        <text x="${cursorX}" y="322" text-anchor="middle" fill="#92400E" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">CURSOR ▲</text>
       </g>
-      ${anim ? `<circle r="4.2" fill="#FEF08A" filter="url(#sp3-glow-y)"><animateMotion dur="0.8s" repeatCount="indefinite"><mpath href="#sp3-p-out"/></animateMotion></circle>` : ''}
+      ${anim ? `<circle r="4.2" fill="#D97706" stroke="#FFFFFF" stroke-width="1.4"><animateMotion dur="0.8s" repeatCount="indefinite"><mpath href="#sp3-p-out"/></animateMotion></circle>` : ''}
     `
         : ''
     }
 
-    <!-- Live Streaming Output Console -->
-    <rect x="20" y="338" width="660" height="44" rx="7" fill="#04121C" stroke="#34D399" stroke-width="1.6"/>
-    <rect x="30" y="348" width="98" height="24" rx="4" fill="#065F46"/>
-    <text x="79" y="364" text-anchor="middle" fill="#6EE7B7" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">STREAM OUT</text>
-    <text x="142" y="364" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="'IBM Plex Mono', monospace">
+    <!-- Live Streaming Output Bar (Crisp Light Emerald) -->
+    <rect x="20" y="338" width="660" height="44" rx="7" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+    <rect x="30" y="348" width="98" height="24" rx="4" fill="#16A34A"/>
+    <text x="79" y="364" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">STREAM OUT</text>
+    <text x="142" y="364" fill="#14532D" font-size="11.5" font-weight="700" font-family="'IBM Plex Mono', monospace">
       ${
         p3
           ? '[(101,"An"), (102,"Bình"), (103,"Chi")]   ✓ 3 bản ghi · 0 lần sort!'
@@ -1774,16 +1731,16 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
     </text>
 
     <!-- Bottom Embedded vs Client-Server Latency Bar -->
-    <rect x="14" y="400" width="672" height="66" rx="8" fill="#082433" stroke="#0D9488" stroke-width="1.4"/>
-    <text x="28" y="422" fill="#5EEAD4" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">EMBEDDED BDB (RAM)</text>
-    <rect x="198" y="411" width="474" height="14" rx="7" fill="#1E293B"/>
-    <rect x="198" y="411" width="18" height="14" rx="7" fill="#2DD4BF" filter="url(#sp3-glow-t)"/>
-    <text x="224" y="422" fill="#5EEAD4" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">~8 µs · 0 TCP hop · hỗ trợ Range + Prefix Scan</text>
+    <rect x="14" y="400" width="672" height="66" rx="8" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.4"/>
+    <text x="28" y="422" fill="#0F766E" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">EMBEDDED BDB (RAM)</text>
+    <rect x="198" y="411" width="474" height="14" rx="7" fill="#E2E8F0"/>
+    <rect x="198" y="411" width="18" height="14" rx="7" fill="#0D9488"/>
+    <text x="224" y="422" fill="#0F766E" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">~8 µs · 0 TCP hop · hỗ trợ Range + Prefix Scan</text>
 
-    <text x="28" y="450" fill="#FCA5A5" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">CLIENT–SERVER TCP</text>
-    <rect x="198" y="439" width="474" height="14" rx="7" fill="#1E293B"/>
-    <rect x="198" y="439" width="${p3 ? 474 : p2 ? 330 : p1 ? 185 : 70}" height="14" rx="7" fill="#EF4444" opacity="0.88"/>
-    <text x="664" y="450" text-anchor="end" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">~450 µs (56×)</text>
+    <text x="28" y="450" fill="#B91C1C" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">CLIENT–SERVER TCP</text>
+    <rect x="198" y="439" width="474" height="14" rx="7" fill="#E2E8F0"/>
+    <rect x="198" y="439" width="${tcpBarW}" height="14" rx="7" fill="#EF4444"/>
+    <text x="664" y="450" text-anchor="end" fill="${tcpBarW > 300 ? '#FFFFFF' : '#991B1B'}" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">~450 µs (56×)</text>
   </svg>`;
 }
 
