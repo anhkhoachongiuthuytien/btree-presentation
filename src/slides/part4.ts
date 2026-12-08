@@ -1311,13 +1311,13 @@ function renderS18SummaryShowdown(
     return;
   }
 
-  // Left Race: hop-by-hop clock (115ms per hop)
-  const hopMs = 115;
+  // Left Race: hop-by-hop clock (85ms per hop)
+  const hopMs = 85;
   schedule(() => {
     rootHop?.classList.add('is-done');
     rootFinish?.classList.add('is-shown');
     if (rootStat) rootStat.textContent = '1/1 · 0.1 ms';
-  }, 120);
+  }, 90);
 
   for (let i = 0; i < btSteps; i++) {
     schedule(() => {
@@ -1329,9 +1329,9 @@ function renderS18SummaryShowdown(
           btNodes[i]?.classList.replace('is-now', 'is-done');
           btFinish?.classList.add('is-shown');
           soundFx.playSparkleChime();
-        }, 90);
+        }, 70);
       }
-    }, 160 + i * hopMs);
+    }, 110 + i * hopMs);
   }
 
   for (let i = 0; i < bstSteps; i++) {
@@ -1340,9 +1340,9 @@ function renderS18SummaryShowdown(
       bstPips[i]?.classList.add('is-now');
       if (bstStat) bstStat.textContent = `${i + 1}/${bstSteps} nút · ${((i + 1) * 0.1).toFixed(1)} ms`;
       if (i === bstSteps - 1) {
-        schedule(() => bstPips[i]?.classList.replace('is-now', 'is-done'), 90);
+        schedule(() => bstPips[i]?.classList.replace('is-now', 'is-done'), 70);
       }
-    }, 160 + i * hopMs);
+    }, 110 + i * hopMs);
   }
 
   // Right Panel Stage 1: Binary search halving animation for 32 (index 4)
@@ -1360,7 +1360,7 @@ function renderS18SummaryShowdown(
         c.classList.toggle('is-hit', Boolean(st.hit && ci === st.mid));
       });
       if (bisectLbl) bisectLbl.textContent = st.text;
-    }, 220 + idx * 420);
+    }, 150 + idx * 310);
   });
 
   // Right Panel Stage 2: Domino array shift right for inserting 29 at index 4
@@ -1392,22 +1392,22 @@ function renderS18SummaryShowdown(
         arr[k] = null;
         renderShift(k + 1);
         if (shiftLbl) shiftLbl.textContent = `đẩy ${arr[k + 1]} sang phải (${stepIdx + 1}/7 ô)...`;
-      }, stepIdx * 135);
+      }, stepIdx * 95);
     }
 
     schedule(() => {
       arr[4] = 29;
       renderShift(-1, true);
       if (shiftLbl) shiftLbl.textContent = '✓ đã dịch 7 ô sang phải → chèn 29!';
-    }, 7 * 135 + 140);
-  }, 650);
+    }, 7 * 95 + 100);
+  }, 420);
 
   // Right Panel Stage 3: Hardware latency bar reveal
   schedule(() => {
     if (latRam) latRam.style.width = '3%';
     if (latSsd) latSsd.style.width = '38%';
     if (latHdd) latHdd.style.width = '100%';
-  }, 380);
+  }, 260);
 }
 
 function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion: boolean): void {
@@ -1453,7 +1453,7 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
     const f = spec.bestPhases[idx];
     bestPhaseEl.textContent = f.label;
     if (bestBar) bestBar.style.width = `${(((idx + 1) / spec.bestPhases.length) * 100).toFixed(1)}%`;
-    renderTreeScene(bestTree, f.scene, { reducedMotion, durationMs: 420 });
+    renderTreeScene(bestTree, f.scene, { reducedMotion, durationMs: 320 });
   };
   const renderWorst = (idx: number) => {
     const f = spec.worstPhases[idx];
@@ -1463,7 +1463,7 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
       worstBar.style.width = `${(((idx + 1) / spec.worstPhases.length) * 100).toFixed(1)}%`;
       worstBar.classList.toggle('is-done-ok', idx === worstLast);
     }
-    renderTreeScene(worstTree, f.scene, { reducedMotion, durationMs: 420 });
+    renderTreeScene(worstTree, f.scene, { reducedMotion, durationMs: 320 });
   };
 
   if (reducedMotion) {
@@ -1509,7 +1509,7 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
           }
         }
         scheduleNext();
-      }, 1350),
+      }, 920),
     );
   };
   scheduleNext();
