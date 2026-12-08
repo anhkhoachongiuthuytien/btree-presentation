@@ -1,10 +1,10 @@
 import type { SlideDef, TreeSceneSpec } from '../types';
 import { texInline, texBlock } from '../math';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
-import { coverHardwareSvg, tocServerSvg, iconSvg } from '../svg/illustrations';
+import { iconSvg } from '../svg/illustrations';
 
 // ============================================================================
-// SLIDE 01 — B-tree, các cải tiến và ứng dụng (Cover)
+// SLIDE 01 — B-tree, các cải tiến và ứng dụng (Architectural Editorial Cover)
 // ============================================================================
 const slide01: SlideDef = {
   number: 1,
@@ -17,52 +17,69 @@ const slide01: SlideDef = {
   fullScript:
     'Xin chào thầy cô và các bạn, chúng mình là nhóm 10. Hôm nay chúng mình sẽ cùng tìm hiểu về một cấu trúc dữ liệu cực kỳ quyền lực, được dùng để tổ chức chỉ mục trong cơ sở dữ liệu như MySQL và trong một số hệ thống tệp: đó là B-tree.',
   fullView: {
-    summary: 'Trang bìa giới thiệu đề tài “B-tree, các cải tiến và ứng dụng” của Nhóm 10 cùng mô hình trực quan từ trang đĩa đến cây B-tree cân bằng.',
+    summary: 'Trang bìa giới thiệu đề tài “B-tree, các cải tiến và ứng dụng” của Nhóm 10 cùng mô hình trực quan từ trang đĩa 4 KB đến cây B-tree cân bằng.',
     sections: [
       {
         heading: 'Mục tiêu mở đầu',
         bodyHtml:
           '<p>Đặt câu hỏi trung tâm cho toàn bài giảng: <em>khi hệ quản trị cơ sở dữ liệu như MySQL cần tìm một khóa, hệ thống phải đọc bao nhiêu trang dữ liệu từ bộ nhớ ngoài?</em></p>' +
-          '<p>Từ biểu tượng ổ đĩa, một trang dữ liệu mở ra thành nút gốc <code>[10 | 20]</code> với 3 nhánh dẫn xuống 3 nút lá <code>[5 | 6]</code>, <code>[12 | 17]</code>, <code>[30]</code> nằm trên cùng một độ sâu.</p>',
+          '<p>Từ một trang dữ liệu 4–16 KB trên đĩa, hệ thống nạp thành nút gốc <code>[10 | 20]</code> với 3 nhánh dẫn xuống 3 nút lá <code>[5 | 6]</code>, <code>[12 | 17]</code>, <code>[30]</code> nằm trên cùng một độ sâu.</p>',
       },
       {
         heading: 'Thông tin nhóm',
-        bodyHtml: '<p><strong>Nhóm 10</strong> · Môn Cấu trúc dữ liệu & Giải thuật · Trình bày tương tác theo từng nhịp điều khiển.</p>',
+        bodyHtml: '<p><strong>Nhóm 10</strong> · Môn Cấu trúc dữ liệu &amp; Giải thuật · Trình bày tương tác 39 trang theo từng nhịp điều khiển.</p>',
       },
     ],
   },
   mount(ctx) {
     ctx.slideEl.innerHTML = `
       <div class="cover-layout">
-        <div class="cover-left">
-          <div class="cover-left-top">
-            <span class="cover-chip-top">NHÓM 10 · CTDL &amp; GT</span>
-            <span class="cover-chip-sec">EXTERNAL MEMORY INDEX</span>
+        <!-- Left Hero: Editorial Typography, Story Hook & Presenter Metadata -->
+        <div class="cover-hero">
+          <div class="cover-top-badges">
+            <span class="cover-badge-primary">NHÓM 10</span>
+            <span class="cover-badge-course">CẤU TRÚC DỮ LIỆU &amp; GIẢI THUẬT</span>
           </div>
-          <div class="cover-illus" data-role="illus"></div>
-          <div class="cover-left-foot">
-            <span>MySQL · InnoDB</span>
-            <span>XFS · HFS+</span>
-            <span>Berkeley DB</span>
-          </div>
-        </div>
-        <div class="cover-right">
+
           <div class="cover-title-block">
-            <div class="cover-eyebrow">
-              <span class="cover-eyebrow__dot"></span>
-              <span>CẤU TRÚC DỮ LIỆU &amp; GIẢI THUẬT</span>
-            </div>
-            <h1 class="cover-title">B-tree,<br/><span>Các cải tiến và ứng dụng</span></h1>
+            <h1 class="cover-title">B-tree,</h1>
+            <p class="cover-subtitle">Các cải tiến và ứng dụng</p>
             <div class="cover-rule" aria-hidden="true"><span></span></div>
           </div>
-          <div class="cover-tree-stage" data-role="tree"></div>
-          <div class="cover-bottom">
-            <div class="cover-caption" data-role="caption">Nhấn <strong>→</strong> để mở một trang dữ liệu từ ổ đĩa.</div>
+
+          <div class="cover-hook-card">
+            <div class="cover-hook-kicker">CÂU HỎI MỞ ĐẦU</div>
+            <p class="cover-hook-text">
+              Khi <strong>MySQL</strong> cần tìm một khóa trong hàng chục triệu bản ghi, hệ thống chỉ phải đọc <strong>bao nhiêu trang đĩa</strong>?
+            </p>
+          </div>
+
+          <div class="cover-meta-footer">
+            <div class="cover-tech-row">
+              <span>MySQL InnoDB</span>
+              <span>Apple HFS+</span>
+              <span>Linux XFS</span>
+              <span>ZFS / CoW</span>
+            </div>
+            <div class="cover-deck-meta">39 trang tương tác · Python Bottom-Up · Live Demo</div>
+          </div>
+        </div>
+
+        <!-- Right Showcase: Single Unified Dark-Blueprint Interactive Stage -->
+        <div class="cover-showcase">
+          <div class="cover-sc-head">
+            <span class="cover-sc-live"><i></i> MÔ HÌNH TRỰC QUAN</span>
             <div class="cover-step-pills" data-role="cover-pills">
               <button type="button" class="cov-pill is-on" data-cstep="0">01 Trang đĩa</button>
               <button type="button" class="cov-pill" data-cstep="1">02 Nút gốc</button>
               <button type="button" class="cov-pill" data-cstep="2">03 Cây B-tree</button>
             </div>
+          </div>
+
+          <div class="cover-tree-stage" data-role="tree"></div>
+
+          <div class="cover-caption" data-role="caption">
+            Nhấn <strong>→</strong> để mở 1 trang dữ liệu 4 KB từ ổ đĩa lên RAM.
           </div>
         </div>
       </div>
@@ -85,11 +102,9 @@ const slide01: SlideDef = {
 };
 
 function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: boolean): void {
-  const illus = slideEl.querySelector<HTMLElement>('[data-role="illus"]')!;
   const treeBox = slideEl.querySelector<HTMLElement>('[data-role="tree"]')!;
   const cap = slideEl.querySelector<HTMLElement>('[data-role="caption"]')!;
 
-  illus.innerHTML = coverHardwareSvg(step >= 1);
   slideEl.querySelectorAll<HTMLElement>('.cov-pill').forEach((p) => {
     p.classList.toggle('is-on', Number(p.dataset.cstep) === step);
   });
@@ -97,45 +112,66 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
   const scene: TreeSceneSpec =
     step === 0
       ? {
-          viewBox: [0, 0, 560, 260],
+          viewBox: [0, 0, 560, 340],
           nodes: [],
           edges: [],
           overlaySvg: `
-            <g transform="translate(50, 34)">
-              <!-- 3D Page block (wide, well-padded) -->
-              <polygon points="0,18 14,4 468,4 454,18" fill="#93C5FD" stroke="#004AAD" stroke-width="1.8" stroke-linejoin="round" />
-              <polygon points="454,18 468,4 468,166 454,180" fill="#3B82F6" stroke="#004AAD" stroke-width="1.8" stroke-linejoin="round" />
-              <rect x="0" y="18" width="454" height="162" fill="#FFFFFF" stroke="#004AAD" stroke-width="2" />
-              <!-- Header strip -->
-              <rect x="0" y="18" width="454" height="36" fill="#E6F0FF" stroke="#004AAD" stroke-width="1.5" />
-              <text x="18" y="41" fill="#0B1B59" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">PAGE #001 · 4 KB</text>
-              <rect x="344" y="25" width="96" height="22" rx="3" fill="#004AAD" />
-              <text x="392" y="40" text-anchor="middle" fill="#FEF08A" font-size="11.2" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">Sẵn sàng mở</text>
-              <!-- Preview key slots inside page -->
-              <rect x="26" y="74" width="124" height="48" rx="3" fill="#EEF7FF" stroke="#004AAD" stroke-width="1.8" />
-              <rect x="165" y="74" width="124" height="48" rx="3" fill="#EEF7FF" stroke="#004AAD" stroke-width="1.8" />
-              <rect x="304" y="74" width="124" height="48" rx="3" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="5 3" />
-              <text x="88" y="104" text-anchor="middle" fill="#004AAD" font-size="17" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
-              <text x="227" y="104" text-anchor="middle" fill="#004AAD" font-size="17" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
-              <text x="366" y="103" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="700" font-family="'IBM Plex Mono', monospace">ô trống</text>
-              <text x="227" y="156" text-anchor="middle" fill="#334155" font-size="13.5" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">Một nút B-tree ánh xạ trực tiếp 1 trang dữ liệu (4–16 KB)</text>
-              ${!reducedMotion ? `<defs><clipPath id="s01-page-clip"><rect x="0" y="18" width="454" height="162" /></clipPath></defs><g clip-path="url(#s01-page-clip)"><rect class="s01-page-sheen" x="-90" y="18" width="76" height="162" fill="rgba(255,255,255,0.46)" pointer-events="none" /></g>` : ''}
+            <defs>
+              <linearGradient id="cov-pg-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10254E"/>
+                <stop offset="100%" stop-color="#091633"/>
+              </linearGradient>
+              <filter id="cov-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <path id="cov-bus" d="M 280 278 L 280 218"/>
+            </defs>
+
+            <!-- 3D Glowing Disk Page Block -->
+            <g transform="translate(52, 26)">
+              <polygon points="0,16 14,2 470,2 456,16" fill="#38BDF8" opacity="0.82"/>
+              <polygon points="456,16 470,2 470,174 456,188" fill="#1D4ED8"/>
+              <rect x="0" y="16" width="456" height="172" rx="4" fill="url(#cov-pg-bg)" stroke="#38BDF8" stroke-width="2" filter="url(#cov-glow)"/>
+              <rect x="0" y="16" width="456" height="36" fill="rgba(56,189,248,0.14)" stroke="#38BDF8" stroke-width="1"/>
+              <circle cx="20" cy="34" r="4" fill="#4ADE80"/>
+              <text x="34" y="39" fill="#E0F2FE" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">DISK PAGE #001 · 4 KB</text>
+              <rect x="336" y="23" width="106" height="22" rx="4" fill="#1D4ED8"/>
+              <text x="389" y="38" text-anchor="middle" fill="#FEF08A" font-size="11" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">1 lần đọc I/O</text>
+
+              <!-- 3 Key Slots inside the Page -->
+              <rect x="26" y="72" width="124" height="52" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.8"/>
+              <rect x="166" y="72" width="124" height="52" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.8"/>
+              <rect x="306" y="72" width="124" height="52" rx="5" fill="rgba(15,23,42,0.7)" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <text x="88" y="105" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" font-family="'IBM Plex Mono', monospace">10</text>
+              <text x="228" y="105" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800" font-family="'IBM Plex Mono', monospace">20</text>
+              <text x="368" y="103" text-anchor="middle" fill="#94A3B8" font-size="12.5" font-weight="700" font-family="'IBM Plex Mono', monospace">còn chỗ</text>
+
+              <text x="228" y="158" text-anchor="middle" fill="#BAE6FD" font-size="12.5" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+                Mỗi nút B-tree gom nhiều khóa vào đúng 1 trang đĩa (4–16 KB)
+              </text>
             </g>
+
+            <!-- Glowing Bus Arrow up from NVMe/SSD -->
+            <line x1="280" y1="278" x2="280" y2="218" stroke="#38BDF8" stroke-width="2.6" stroke-dasharray="6 4"/>
+            ${!reducedMotion ? `<circle r="4.5" fill="#FEF08A" filter="url(#cov-glow)"><animateMotion dur="1.15s" repeatCount="indefinite"><mpath href="#cov-bus"/></animateMotion></circle>` : ''}
+            <rect x="148" y="282" width="264" height="36" rx="18" fill="#0B1B59" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="280" y="304" text-anchor="middle" fill="#FEF08A" font-size="11.8" font-weight="800" font-family="'IBM Plex Mono', monospace">SSD / HDD → RAM BUFFER POOL</text>
           `,
         }
       : step === 1
         ? {
-            viewBox: [0, 0, 560, 260],
+            viewBox: [0, 0, 560, 320],
             nodes: [
               {
                 id: 'root',
                 x: 280,
-                y: 88,
-                cellW: 72,
-                cellH: 50,
+                y: 136,
+                cellW: 78,
+                cellH: 54,
                 showPorts: true,
                 state: 'active',
-                tag: 'Nút gốc · nạp từ 1 trang đĩa (3 cổng con)',
+                tag: 'Nút gốc [10 | 20] · 3 cổng rẽ nhánh (<10, 10..20, >20)',
                 tagTone: 'cobalt',
                 keys: [
                   { id: 'c-10', label: '10', tone: 'active' },
@@ -146,14 +182,14 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
             edges: [],
           }
         : {
-            viewBox: [0, 0, 560, 260],
+            viewBox: [0, 0, 560, 320],
             nodes: [
               {
                 id: 'root',
                 x: 280,
-                y: 66,
-                cellW: 64,
-                cellH: 46,
+                y: 78,
+                cellW: 68,
+                cellH: 48,
                 showPorts: true,
                 tag: 'Gốc [10 | 20]',
                 tagTone: 'cobalt',
@@ -164,10 +200,10 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
               },
               {
                 id: 'l0',
-                x: 105,
-                y: 184,
-                cellW: 56,
-                cellH: 44,
+                x: 102,
+                y: 212,
+                cellW: 58,
+                cellH: 46,
                 keys: [
                   { id: 'c-5', label: '5', tone: 'success' },
                   { id: 'c-6', label: '6', tone: 'success' },
@@ -176,9 +212,9 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
               {
                 id: 'l1',
                 x: 280,
-                y: 184,
-                cellW: 56,
-                cellH: 44,
+                y: 212,
+                cellW: 58,
+                cellH: 46,
                 keys: [
                   { id: 'c-12', label: '12', tone: 'success' },
                   { id: 'c-17', label: '17', tone: 'success' },
@@ -186,10 +222,10 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
               },
               {
                 id: 'l2',
-                x: 455,
-                y: 184,
-                cellW: 56,
-                cellH: 44,
+                x: 458,
+                y: 212,
+                cellW: 58,
+                cellH: 46,
                 keys: [{ id: 'c-30', label: '30', tone: 'success' }],
               },
             ],
@@ -198,27 +234,58 @@ function renderCoverStep(slideEl: HTMLElement, step: number, reducedMotion: bool
               { id: 'e1', fromNode: 'root', portIndex: 1, toNode: 'l1', state: 'active', arrow: true },
               { id: 'e2', fromNode: 'root', portIndex: 2, toNode: 'l2', state: 'active', arrow: true },
             ],
-            baselineY: { y: 222, x1: 35, x2: 525, label: 'Mọi nút lá nằm cùng một mức' },
+            baselineY: { y: 262, x1: 36, x2: 524, label: 'Mọi nút lá luôn cân bằng ở cùng độ sâu h' },
           };
 
   renderTreeScene(treeBox, scene, { reducedMotion });
   cap.innerHTML =
     step === 0
-      ? 'Nhấn <strong>→</strong> để mở 1 trang dữ liệu từ ổ đĩa lên RAM.'
+      ? '<strong>Bước 1 · Trang đĩa:</strong> 1 lần đọc I/O nạp trọn cả trang chứa nhiều khóa lên RAM.'
       : step === 1
-        ? 'Bus dữ liệu nạp 1 trang thành nút gốc <code>[10 | 20]</code> với 3 cổng con.'
-        : '3 lá <code>[5|6]</code>, <code>[12|17]</code>, <code>[30]</code> thẳng hàng trên cùng độ sâu.';
+        ? '<strong>Bước 2 · Nút gốc:</strong> Trang mở thành nút gốc <code>[10 | 20]</code> chia thành 3 khoảng giá trị.'
+        : '<strong>Bước 3 · Cây B-tree:</strong> 3 lá <code>[5|6]</code>, <code>[12|17]</code>, <code>[30]</code> thẳng hàng ở cùng một tầng.';
 }
 
 // ============================================================================
-// SLIDE 02 — Nội dung trình bày (TOC — Editorial Roadmap)
+// SLIDE 02 — Nội dung trình bày (Full-Width Architectural Roadmap Grid)
 // ============================================================================
 const TOC_ITEMS = [
-  { num: '01', title: 'Bài toán và cơ sở lý thuyết', sub: 'Bộ nhớ ngoài, M-way Search Tree & 4 tính chất B-tree', target: 3, range: 'Trang 03–06' },
-  { num: '02', title: 'Tìm kiếm, chèn và xóa trên B-tree', sub: 'Search(17), Insert + Split, Delete + Borrow / Merge', target: 7, range: 'Trang 07–14' },
-  { num: '03', title: 'Cài đặt Python và trực quan hóa', sub: 'Lớp BTreeNode, BTree, xử lý tách/gộp & chạy thử live', target: 15, range: 'Trang 15–20' },
-  { num: '04', title: 'Độ phức tạp thời gian và không gian', sub: 'Chiều cao h, thao tác, kỳ vọng trung bình, RAM/I/O & bộ nhớ', target: 21, range: 'Trang 21–26' },
-  { num: '05', title: 'Các biến thể và ứng dụng', sub: 'B+ Tree, B* Tree, InnoDB, XFS (2 cây B+) & CoW B-tree (LMDB/ZFS)', target: 27, range: 'Trang 27–39', dest: 'Đích: XFS & CoW' },
+  {
+    num: '01',
+    title: 'Bài toán và cơ sở lý thuyết',
+    tags: ['Nút thắt I/O đĩa', 'M-way Search Tree', '4 tính chất B-tree'],
+    target: 3,
+    range: 'Trang 03–06',
+  },
+  {
+    num: '02',
+    title: 'Các phép toán trên B-tree',
+    tags: ['Search(17)', 'Insert & Split dây chuyền', 'Delete · Borrow · Merge'],
+    target: 7,
+    range: 'Trang 07–14',
+  },
+  {
+    num: '03',
+    title: 'Cài đặt Python & Demo live',
+    tags: ['BTreeNode & BTree', '_split · _get_predecessor', 'demo_btree.py trực tiếp'],
+    target: 15,
+    range: 'Trang 15–20',
+  },
+  {
+    num: '04',
+    title: 'Độ phức tạp thời gian & không gian',
+    tags: ['Chứng minh h = O(log_M N)', 'Kỳ vọng trung bình', 'RAM vs Đĩa I/O & Stack O(h+M)'],
+    target: 21,
+    range: 'Trang 21–26',
+  },
+  {
+    num: '05',
+    title: 'Các biến thể & Ứng dụng thực tế',
+    tags: ['B+ Tree & B* Tree', 'InnoDB · HFS+ · Berkeley DB', 'XFS (cntbt/bnobt) & CoW B-tree (ZFS)'],
+    target: 27,
+    range: 'Trang 27–39',
+    dest: 'ĐÍCH: XFS & CoW',
+  },
 ];
 
 const slide02: SlideDef = {
@@ -250,40 +317,49 @@ const slide02: SlideDef = {
   mount(ctx) {
     ctx.slideEl.innerHTML = `
       <div class="toc-layout">
-        <aside class="toc-left">
-          <div class="toc-hero-head">
-            <span class="toc-kicker__tag">LỘ TRÌNH BÀI GIẢNG</span>
-            <h1 class="toc-heading">NỘI DUNG<br/><span>TRÌNH BÀY</span></h1>
+        <header class="toc-top-header">
+          <div class="toc-head-left">
+            <span class="toc-kicker__tag">LỘ TRÌNH BÀI GIẢNG · NHÓM 10</span>
+            <h1 class="toc-heading">Nội dung <span>trình bày</span></h1>
+            <p class="toc-sublead">Từ nút thắt đọc đĩa bộ nhớ ngoài → 3 phép toán cốt lõi → cài đặt Python → phân tích độ phức tạp → biến thể thực tế.</p>
           </div>
-          <div class="toc-server">${tocServerSvg()}</div>
           <div class="toc-stats">
             <div><strong>05</strong><span>Chương</span></div>
             <div><strong>39</strong><span>Trang</span></div>
-            <div><strong>Live</strong><span>Demo Python</span></div>
+            <div><strong>Live</strong><span>Python &amp; CoW</span></div>
           </div>
-        </aside>
+        </header>
 
-        <div class="toc-right">
-          <div class="toc-list" data-role="list">
-            <div class="toc-rail" data-role="rail" aria-hidden="true"></div>
-            ${TOC_ITEMS.map(
-              (item, idx) => `
-              <button type="button" class="toc-bar" data-toc-idx="${idx}" data-target-slide="${item.target}">
+        <div class="toc-grid" data-role="list">
+          ${TOC_ITEMS.map(
+            (item, idx) => `
+            <button type="button" class="toc-bar${idx >= 3 ? ' toc-bar--wide' : ''}${item.dest ? ' toc-bar--capstone' : ''}" data-toc-idx="${idx}" data-target-slide="${item.target}">
+              <div class="toc-bar__head">
                 <span class="toc-bar__num">${item.num}</span>
-                <span class="toc-bar__body">
-                  <span class="toc-bar__title">${item.title}</span>
-                  <span class="toc-bar__sub">${item.sub}</span>
-                </span>
-                <span class="toc-bar__right">
+                <div class="toc-bar__badges">
                   ${item.dest ? `<strong class="toc-dest" data-role="xfs-dest">${item.dest}</strong>` : ''}
                   <span class="toc-bar__range">${item.range}</span>
-                </span>
-              </button>
-            `,
-            ).join('')}
-          </div>
-          <p class="toc-hint">Nhấn trực tiếp vào bất kỳ chương nào để nhảy thẳng tới trang đầu chương đó.</p>
+                </div>
+              </div>
+              <h2 class="toc-bar__title">${item.title}</h2>
+              <div class="toc-bar__tags">
+                ${item.tags.map((t) => `<span>${t}</span>`).join('')}
+              </div>
+              <div class="toc-bar__foot">
+                <span>Mở chương ${item.num}</span>
+                <span class="toc-bar__arrow">→</span>
+              </div>
+            </button>
+          `,
+          ).join('')}
         </div>
+
+        <footer class="toc-bottom-bar">
+          <div class="toc-progress-track" aria-hidden="true">
+            <div class="toc-progress-fill" data-role="rail"></div>
+          </div>
+          <p class="toc-hint">Nhấn trực tiếp vào bất kỳ thẻ chương nào để nhảy thẳng tới trang đầu chương đó.</p>
+        </footer>
       </div>
     `;
 
@@ -302,12 +378,12 @@ const slide02: SlideDef = {
 
     bars.forEach((b, idx) => {
       b.classList.remove('is-lit', 'is-focus');
-      if (step === 1 && idx <= 1) b.classList.add('is-lit');
+      if (step === 1 && idx <= 2) b.classList.add('is-lit');
       if (step === 2) b.classList.add('is-lit');
-      if ((step === 1 && idx === 1) || (step === 2 && idx === 4)) b.classList.add('is-focus');
+      if ((step === 1 && idx === 2) || (step === 2 && idx === 4)) b.classList.add('is-focus');
     });
 
-    rail.style.height = step === 0 ? '0%' : step === 1 ? '44%' : '94%';
+    rail.style.width = step === 0 ? '20%' : step === 1 ? '60%' : '100%';
     if (dest) dest.classList.toggle('is-visible', step >= 2);
   },
 };

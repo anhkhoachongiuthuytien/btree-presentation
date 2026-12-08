@@ -582,7 +582,10 @@ const slide16: SlideDef = {
       <div class="slide-frame">
         <header class="slide-header slide-header--split">
           <h1 class="slide-title"><span>Borrow</span> và <span>Merge</span> (_fix_underflow)</h1>
-          <button type="button" class="inline-action-btn" data-role="s16-replay">↺ Chạy lại animation</button>
+          <div class="btn-row">
+            <button type="button" class="inline-action-btn" data-role="s16-next-phase">Bước tiếp →</button>
+            <button type="button" class="inline-action-btn" data-role="s16-replay">↺ Chạy tự động</button>
+          </div>
         </header>
 
         <div class="s16-grid">
@@ -600,14 +603,32 @@ const slide16: SlideDef = {
                   <button type="button" class="s16-helper-chip" data-b16-jump="3"><code>_merge(parent, index)</code><span>Ưu tiên 3 · Gộp cặp liền kề</span></button>
                 </div>
               </div>
-              <div data-s16-panel="1" hidden>
-                ${renderPythonWindow({ title: '_borrow_from_left(parent, index)', startLine: 136, endLine: 142, compact: true, blockId: 's16-h-left', highlightLines: [137, 138, 139, 140, 141, 142] })}
+              <div class="s16-helper-pane" data-s16-panel="1" hidden>
+                ${renderPythonWindow({ title: '_borrow_from_left(parent, index)', startLine: 136, endLine: 142, compact: true, blockId: 's16-h-left', highlightLines: [137, 138, 139] })}
+                <div class="s16-step-card">
+                  <div class="s16-step-head"><span>Trình tự _borrow_from_left (nhấn từng bước để rọi mã)</span><span>3 pha</span></div>
+                  <button type="button" class="s16-step-btn" data-s16-go="1:0"><span class="s16-step-num">1</span><span class="s16-step-txt">Kéo <code>parent.keys[index-1]</code> (30 ↓) xuống đầu <code>child</code></span><span class="s16-step-ln">L137–139</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="1:1"><span class="s16-step-num">2</span><span class="s16-step-txt">Đẩy <code>left.keys.pop()</code> (20 ↑) lên cha &amp; chuyển nhánh con <code>c2</code></span><span class="s16-step-ln">L140–142</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="1:2"><span class="s16-step-num">3</span><span class="s16-step-txt"><code>return</code> ngay — cây hợp lệ <code>10 &lt; 20 &lt; 30</code>, cha giữ đủ khóa</span><span class="s16-step-ln">L124</span></button>
+                </div>
               </div>
-              <div data-s16-panel="2" hidden>
-                ${renderPythonWindow({ title: '_borrow_from_right(parent, index)', startLine: 144, endLine: 150, compact: true, blockId: 's16-h-right', highlightLines: [145, 146, 147, 148, 149, 150] })}
+              <div class="s16-helper-pane" data-s16-panel="2" hidden>
+                ${renderPythonWindow({ title: '_borrow_from_right(parent, index)', startLine: 144, endLine: 150, compact: true, blockId: 's16-h-right', highlightLines: [145, 146, 147] })}
+                <div class="s16-step-card">
+                  <div class="s16-step-head"><span>Trình tự _borrow_from_right (nhấn từng bước để rọi mã)</span><span>3 pha</span></div>
+                  <button type="button" class="s16-step-btn" data-s16-go="2:0"><span class="s16-step-num">1</span><span class="s16-step-txt">Kéo <code>parent.keys[index]</code> (10 ↓) xuống cuối <code>child[0]</code></span><span class="s16-step-ln">L145–147</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="2:1"><span class="s16-step-num">2</span><span class="s16-step-txt">Đẩy <code>right.keys.pop(0)</code> (12 ↑) lên cha &amp; chuyển con đầu</span><span class="s16-step-ln">L148–150</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="2:2"><span class="s16-step-num">3</span><span class="s16-step-txt"><code>return</code> ngay — cây hợp lệ <code>[10] &lt; 12 &lt; [17]</code></span><span class="s16-step-ln">L130</span></button>
+                </div>
               </div>
-              <div data-s16-panel="3" hidden>
-                ${renderPythonWindow({ title: '_merge(parent, index)', startLine: 152, endLine: 160, compact: true, blockId: 's16-h-merge', highlightLines: [153, 154, 155, 156, 157, 158, 159, 160] })}
+              <div class="s16-helper-pane" data-s16-panel="3" hidden>
+                ${renderPythonWindow({ title: '_merge(parent, index)', startLine: 152, endLine: 160, compact: true, blockId: 's16-h-merge', highlightLines: [153, 154, 155, 156] })}
+                <div class="s16-step-card">
+                  <div class="s16-step-head"><span>Trình tự _merge (nhấn từng bước để rọi mã)</span><span>3 pha</span></div>
+                  <button type="button" class="s16-step-btn" data-s16-go="3:0"><span class="s16-step-num">1</span><span class="s16-step-txt">Rút <code>separator = keys.pop(index)</code> (10 ↓) &amp; bỏ con phải</span><span class="s16-step-ln">L153–156</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="3:1"><span class="s16-step-num">2</span><span class="s16-step-txt">Nối <code>left + separator + right</code> (<code>[10 | 12]</code>) &amp; nối <code>children</code></span><span class="s16-step-ln">L157–160</span></button>
+                  <button type="button" class="s16-step-btn" data-s16-go="3:2"><span class="s16-step-num">3</span><span class="s16-step-txt">Hoàn tất gộp — trả quyền kiểm tra cha lên <code>_delete()</code></span><span class="s16-step-ln">L131–134</span></button>
+                </div>
               </div>
             </div>
           </div>
@@ -620,7 +641,7 @@ const slide16: SlideDef = {
               <button type="button" class="s16-tab" data-b16="3">3. Gộp nút</button>
             </div>
             <div class="s16-branch-pill" data-role="branch">Bộ điều phối: <code>_fix_underflow(parent, index)</code></div>
-            <div class="s16-tree" data-role="tree"></div>
+            <div class="s16-tree" data-role="tree" title="Nhấn để chuyển sang pha tiếp theo"></div>
             <div class="canva-card s16-note" data-role="note"></div>
           </div>
         </div>
@@ -639,6 +660,35 @@ const slide16: SlideDef = {
         e.stopPropagation();
         renderSlide16State(Number(btn.dataset.b16Jump), ctx.slideEl, ctx.getReducedMotion());
       });
+    });
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s16-go]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [stStr, phStr] = (btn.dataset.s16Go ?? '1:0').split(':');
+        renderSlide16State(Number(stStr), ctx.slideEl, ctx.getReducedMotion(), Number(phStr));
+      });
+    });
+
+    const stepNextPhase = () => {
+      const activeStep = Number(ctx.slideEl.dataset.s16Step ?? '0');
+      if (activeStep === 0) {
+        renderSlide16State(1, ctx.slideEl, ctx.getReducedMotion(), 0);
+        return;
+      }
+      const curPhase = Number(ctx.slideEl.dataset.s16Phase ?? '0');
+      const nextPhase = (curPhase + 1) % 3;
+      renderSlide16State(activeStep, ctx.slideEl, ctx.getReducedMotion(), nextPhase);
+    };
+
+    ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-next-phase"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepNextPhase();
+    });
+
+    ctx.slideEl.querySelector<HTMLElement>('[data-role="tree"]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepNextPhase();
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-replay"]')?.addEventListener('click', (e) => {
@@ -681,7 +731,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         noteHtml: '<strong>Bước 1 — Chèn khóa cha xuống đầu <code>child</code>:</strong> kiểm tra <code>len(left.keys) &gt; min_keys</code> đạt → chuẩn bị kéo <code>30 ↓</code> và đẩy <code>20 ↑</code>.',
         mainHl: [122, 123],
         helperHl: [137, 138, 139],
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -706,7 +756,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         mainHl: [123],
         helperHl: [139, 140, 141, 142],
         sfx: 'borrow',
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -753,7 +803,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         noteHtml: '<strong>Bước 1 — Chọn anh em phải dư khóa:</strong> <code>right = [12, 17]</code> dư khóa → chuẩn bị đưa <code>10 ↓</code> cuối <code>child[0]</code> và đẩy <code>12 ↑</code> thay vào cha.',
         mainHl: [125, 126, 127, 128, 129],
         helperHl: [145, 146, 147],
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -779,7 +829,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         mainHl: [129],
         helperHl: [147, 148, 149, 150],
         sfx: 'borrow',
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -827,7 +877,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         noteHtml: '<strong>Bước 1 — Chuẩn bị gộp:</strong> anh em phải <code>[12]</code> chỉ có <code>1 == min_keys</code> (không thể cho mượn) → gọi <code>_merge(parent, 0)</code>, rút <code>separator = parent.keys.pop(0)</code>.',
         mainHl: [131, 132],
         helperHl: [153, 154, 155, 156],
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -853,7 +903,7 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
         mainHl: [132],
         helperHl: [155, 156, 157, 158, 159, 160],
         sfx: 'merge',
-        holdMs: 1450,
+        holdMs: 900,
         scene: {
           viewBox: [0, 0, 560, 290],
           nodes: [
@@ -914,7 +964,12 @@ function buildSlide16Phases(step: number): S16PhaseSpec[] {
   ];
 }
 
-function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: boolean): void {
+function renderSlide16State(
+  step: number,
+  slideEl: HTMLElement,
+  reducedMotion: boolean,
+  manualPhase?: number,
+): void {
   clearSlide16Timers(slideEl);
   slideEl.dataset.s16Step = String(step);
 
@@ -936,15 +991,21 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
   const phases = buildSlide16Phases(step);
 
   const applyPhase = (idx: number, animateTransition: boolean) => {
+    slideEl.dataset.s16Phase = String(idx);
     const p = phases[idx];
     updateCodeHighlight(codeMain, p.mainHl);
     if (codeHelper) updateCodeHighlight(codeHelper, p.helperHl);
     branch.innerHTML = p.branchHtml;
     note.innerHTML = p.noteHtml;
+    slideEl.querySelectorAll<HTMLElement>(`[data-s16-go^="${step}:"]`).forEach((btn) => {
+      const ph = Number((btn.dataset.s16Go ?? '0:0').split(':')[1]);
+      btn.classList.toggle('is-now', ph === idx);
+      btn.classList.toggle('is-done', ph < idx);
+    });
     triggerStepPulse(branch, reducedMotion || !animateTransition);
     renderTreeScene(treeBox, p.scene, {
       reducedMotion: reducedMotion || !animateTransition,
-      durationMs: 520,
+      durationMs: 350,
     });
     if (animateTransition && !reducedMotion) {
       if (p.sfx === 'borrow') soundFx.playBorrowRotate();
@@ -953,17 +1014,23 @@ function renderSlide16State(step: number, slideEl: HTMLElement, reducedMotion: b
     }
   };
 
+  if (manualPhase !== undefined) {
+    const clamped = Math.max(0, Math.min(phases.length - 1, manualPhase));
+    applyPhase(clamped, true);
+    return;
+  }
+
   if (reducedMotion || phases.length <= 1) {
     applyPhase(phases.length - 1, false);
     return;
   }
 
-  // Play Phase 0 immediately, then auto-advance through Phase 1 -> Phase 2 to completion
+  // Play Phase 0 immediately, then auto-advance briskly through Phase 1 -> Phase 2 to completion
   applyPhase(0, false);
   const timers: number[] = [];
   let elapsed = 0;
   for (let i = 1; i < phases.length; i++) {
-    elapsed += phases[i - 1].holdMs ?? 1450;
+    elapsed += phases[i - 1].holdMs ?? 900;
     const targetIdx = i;
     const tid = window.setTimeout(() => {
       if (slideEl.dataset.s16Step !== String(step)) return;
