@@ -550,7 +550,7 @@ code {
 .def-banner {
   margin-left: -36px;
   padding: 10px 22px 10px 36px;
-  background: #4b80f2;
+  background: linear-gradient(155deg, #1e4ed8 0%, #153ca8 100%);
   border: none;
   border-radius: 0;
   font-size: 17.2px;
@@ -572,7 +572,7 @@ code {
 }
 
 .def-banner--dark {
-  background: #3d72e8;
+  background: linear-gradient(155deg, #1b45c4 0%, #11308a 100%);
   color: #ffffff;
 }
 
@@ -2685,7 +2685,7 @@ code {
 
 /* Slide 09 (was 10): Solid Cobalt Predecessor Callout Box (Canva Slide 10) */
 .pred-box {
-  background: linear-gradient(155deg, #4b80f2 0%, #3469db 100%);
+  background: linear-gradient(155deg, #1e4ed8 0%, #153ca8 100%);
   border: none;
   border-radius: 2px;
   box-shadow: 3px 3px 0 rgba(0, 53, 148, 0.26);
@@ -4687,7 +4687,7 @@ button.stack-frame:hover {
 }
 
 .s21-canva-title span {
-  color: #ffffff;
+  color: var(--title-blue);
 }
 
 .s21-canva-grid {
@@ -5011,7 +5011,7 @@ button.stack-frame:hover {
 }
 
 .s24-stat {
-  background: linear-gradient(155deg, #4b80f2 0%, #3469db 100%) !important;
+  background: linear-gradient(155deg, #1e4ed8 0%, #153ca8 100%) !important;
   border: 1.5px solid #1d4ed8 !important;
   box-shadow: 5px 5px 0 #1e40af !important;
   color: #ffffff !important;
@@ -5065,7 +5065,7 @@ button.stack-frame:hover {
 }
 
 .s25-ratio {
-  background: linear-gradient(155deg, #4b80f2 0%, #3469db 100%) !important;
+  background: linear-gradient(155deg, #1e4ed8 0%, #153ca8 100%) !important;
   border: 1.5px solid #1d4ed8 !important;
   box-shadow: 5px 5px 0 #1e40af !important;
   color: #ffffff;
@@ -10888,8 +10888,8 @@ button.stack-frame:hover {
    All blue-themed slides (blue, xfs-blue, cover, chapter) tint interactive
    cards & animation canvases to cohesive blueprint ice-sky instead of stark white.
    ========================================================================== */
-:is(.theme-blue, .theme-xfs-blue, .theme-cover) :is(
-  .canva-card:not(.s07-bottomup):not(.s11-card-merge):not(.s03-card--dark),
+:where(.theme-blue, .theme-xfs-blue, .theme-cover) :where(
+  .canva-card,
   .vis-panel,
   .stage-skinned,
   .s03-col,
@@ -10937,21 +10937,28 @@ button.stack-frame:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 5px 5px 0 rgba(0, 74, 173, 0.22);
 }
 
-/* Preserve rich cobalt white-text cards on Slides 09, 10, 29 & crisp brand chip on Slide 39 */
-.slide-section.theme-blue .s07-right .canva-card:first-child:not(.x),
-.slide-section.theme-blue .s07-bottomup:not(.x),
-.slide-section.theme-blue .s23-side .canva-card:last-child:not(.x),
-.slide-section.theme-xfs-blue .s23-side .canva-card:last-child:not(.x) {
-  background: linear-gradient(155deg, #2b5ed7 0%, #163fa8 100%) !important;
-  border: 1.5px solid #003b8e !important;
+/* Preserve rich cobalt white-text cards on Slides 09, 10, 29, 30, 31 & crisp brand chip on Slide 39 */
+.theme-blue .s07-right .canva-card:first-child,
+.theme-blue .s07-bottomup,
+.theme-blue .s23-side .canva-card:last-child,
+.theme-xfs-blue .s23-side .canva-card:last-child,
+.theme-blue .canva-card.s24-stat,
+.theme-blue .canva-card.s25-ratio {
+  background: linear-gradient(155deg, #1e4ed8 0%, #153ca8 100%) !important;
+  border: 1.5px solid #0b226b !important;
   box-shadow: 4px 4px 0 rgba(0, 53, 148, 0.28) !important;
 }
 
-.slide-section.theme-blue .s11-defs .s11-card-merge:not(.x) {
+.theme-blue .s11-defs .s11-card-merge {
   background: linear-gradient(155deg, #0f1d3a 0%, #004aad 100%) !important;
   border-color: #0f1d3a !important;
   border-left-color: #fde047 !important;
   box-shadow: 4px 4px 0 rgba(15, 29, 58, 0.22) !important;
+}
+
+.theme-blue .s03-card--dark {
+  background: linear-gradient(155deg, #0b226b 0%, #004aad 100%) !important;
+  border-color: #0b226b !important;
 }
 
 .ty2-brand-chips .cover-chip-top {
