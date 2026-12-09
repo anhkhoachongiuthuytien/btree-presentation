@@ -2853,10 +2853,10 @@ const slide30: SlideDef = {
       <div class="slide-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title"><span>Bài toán CoW:</span> Sao kê 00:00 &amp; 50.000 GD/giây</h1>
+            <h1 class="slide-title cow-title"><span>Bài toán CoW:</span> Sao kê 00:00 &amp; 50.000 GD/giây</h1>
             <p class="slide-lead">Cây B-tree lưu số dư <strong>100 triệu tài khoản</strong> — cần đọc đúng bản <code>00:00</code> trong khi vẫn ghi giao dịch mới tức thì.</p>
           </div>
-          <div class="xfs-legend">
+          <div class="xfs-legend cow-legend">
             <span><i class="s36-dot is-old"></i>Bản v1 (00:00)</span>
             <span><i class="s36-dot is-new"></i>Bản v2 (Mới)</span>
             <span><i class="s36-dot is-share"></i>Dùng chung</span>
@@ -2870,9 +2870,9 @@ const slide30: SlideDef = {
               <span class="badge-err">Khóa cây → treo GD · Ghi đè → sai số #42!</span>
             </div>
             <div class="cow-bar-row">
-              <span class="cow-actor-chip is-blue">Sao kê 00:00 → đọc #42 = 10tr</span>
-              <span class="cow-arrow-mid is-err">XUNG ĐỘT TẠI LÁ [#42]</span>
-              <span class="cow-actor-chip is-warn">Giao dịch → ghi #42 = 15tr</span>
+              <span class="cow-actor-chip is-blue cow36-l">Sao kê 00:00 → đọc #42 = 10tr</span>
+              <span class="cow-arrow-mid is-err cow36-hit">XUNG ĐỘT TẠI LÁ [#42]</span>
+              <span class="cow-actor-chip is-warn cow36-r">Giao dịch → ghi #42 = 15tr</span>
               <span class="cow-note-pill is-err">Copy cả cây 10⁸ nút = O(N)</span>
             </div>
           </div>
@@ -2883,10 +2883,10 @@ const slide30: SlideDef = {
               <span class="badge-ok">Chạy song song · Chỉ ghi mới h + 1 trang!</span>
             </div>
             <div class="cow-bar-row">
-              <span class="cow-actor-chip is-blue">Root v1 → #42 = 10tr (bất biến)</span>
-              <span class="cow-arrow-mid is-ok">⇄ SONG SONG</span>
-              <span class="cow-actor-chip is-ok">Root v2 → #42 = 15tr (chỉ +3 nút)</span>
-              <span class="cow-note-pill is-ok">Snapshot O(1) · Không khóa</span>
+              <span class="cow-actor-chip is-blue cow36-p1">Root v1 → #42 = 10tr (bất biến)</span>
+              <span class="cow-arrow-mid is-ok cow36-sync">⇄ SONG SONG</span>
+              <span class="cow-actor-chip is-ok cow36-p2">Root v2 → #42 = 15tr (chỉ +3 nút)</span>
+              <span class="cow-note-pill is-ok cow36-snap">Snapshot O(1) · Không khóa</span>
             </div>
           </div>
         </div>
@@ -2899,7 +2899,7 @@ const slide30: SlideDef = {
           <div class="ext-grid">
             ${COW_ACCOUNTS.map(
               (acc, idx) => `
-              <button type="button" class="ext-card cow-acc-card" style="--ei:${idx}" data-changed="${acc.changed ? '1' : '0'}">
+              <button type="button" class="ext-card cow-acc-card ${acc.changed ? 'is-target-acc' : ''}" style="--ei:${idx}" data-changed="${acc.changed ? '1' : '0'}">
                 <span class="ext-tuple">${acc.id} · <strong>${acc.balance}</strong></span>
                 <span class="ext-badge" data-role="ab">${acc.changed ? 'Thay đổi · Nhấn kiểm tra' : 'Không đổi · Nhấn kiểm tra'}</span>
               </button>
@@ -3018,7 +3018,7 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
       id: 'lf-l',
       x: 132,
       y: 320,
-      cellW: 62,
+      cellW: 78,
       cellH: 42,
       tag: showShare ? '0 copy' : undefined,
       tagPos: 'bottom',
@@ -3030,9 +3030,9 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
     },
     {
       id: 'lf-m1',
-      x: showV2 ? 344 : 490,
+      x: showV2 ? 350 : 490,
       y: 320,
-      cellW: 88,
+      cellW: 94,
       cellH: 42,
       opacity: v1Muted ? 0.58 : 1,
       state: showDual ? 'active' : 'normal',
@@ -3043,9 +3043,9 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
     },
     {
       id: 'lf-r',
-      x: 848,
+      x: 840,
       y: 320,
-      cellW: 62,
+      cellW: 78,
       cellH: 42,
       tag: showShare ? '0 copy' : undefined,
       tagPos: 'bottom',
@@ -3117,18 +3117,67 @@ function buildCowTreeScene(step: number, reducedMotion: boolean): TreeSceneSpec 
     );
   }
 
-  // Dual animated MVCC beads at Step 3 (no clutter, ultra clean!)
-  const overlaySvg =
-    showDual && !reducedMotion
-      ? `
-      <circle r="7" fill="#004AAD" stroke="#FFFFFF" stroke-width="2.2">
-        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 310 74 L 344 194 L 344 320"/>
-      </circle>
-      <circle r="7" fill="#16A34A" stroke="#FFFFFF" stroke-width="2.2">
-        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 650 74 L 590 194 L 590 320"/>
-      </circle>
-    `
-      : undefined;
+  // Rich per-step SVG motion overlays for Slide 37 (Path Copy climb / Structural Sharing laser flow / Dual MVCC race)
+  let overlaySvg: string | undefined;
+  if (!reducedMotion) {
+    if (step === 1) {
+      overlaySvg = `
+        <path d="M 398 320 Q 470 282 544 320" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-dasharray="6 4" class="cow37-clone-arc"/>
+        <rect x="434" y="276" width="76" height="20" rx="10" fill="#16A34A"/>
+        <text x="472" y="290" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">Copy +5tr</text>
+        <circle r="11" fill="#22C55E" opacity="0.25">
+          <animateMotion dur="1.7s" repeatCount="indefinite" path="M 590 320 L 590 194 L 650 74"/>
+        </circle>
+        <circle r="6" fill="#16A34A" stroke="#FFFFFF" stroke-width="2">
+          <animateMotion dur="1.7s" repeatCount="indefinite" path="M 590 320 L 590 194 L 650 74"/>
+        </circle>
+        <circle cx="590" cy="320" r="14" fill="none" stroke="#16A34A" stroke-width="2" class="cow37-ring-1"/>
+        <circle cx="590" cy="194" r="14" fill="none" stroke="#16A34A" stroke-width="2" class="cow37-ring-2"/>
+        <circle cx="650" cy="74" r="14" fill="none" stroke="#16A34A" stroke-width="2" class="cow37-ring-3"/>
+      `;
+    } else if (step === 2) {
+      overlaySvg = `
+        <circle r="5.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8">
+          <animateMotion dur="1.6s" repeatCount="indefinite" path="M 604 95 L 180 174"/>
+        </circle>
+        <circle r="5.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8">
+          <animateMotion dur="1.6s" begin="-0.8s" repeatCount="indefinite" path="M 604 95 L 180 174"/>
+        </circle>
+        <circle r="5.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8">
+          <animateMotion dur="1.45s" repeatCount="indefinite" path="M 696 95 L 826 174"/>
+        </circle>
+        <circle r="5.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.8">
+          <animateMotion dur="1.45s" begin="-0.72s" repeatCount="indefinite" path="M 696 95 L 826 174"/>
+        </circle>
+        <rect x="64" y="168" width="136" height="52" rx="10" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 4" class="cow37-share-halo"/>
+        <rect x="780" y="168" width="136" height="52" rx="10" fill="none" stroke="#F59E0B" stroke-width="2" stroke-dasharray="6 4" class="cow37-share-halo"/>
+      `;
+    } else if (showDual) {
+      overlaySvg = `
+        <circle r="11" fill="#2563EB" opacity="0.22">
+          <animateMotion dur="1.9s" repeatCount="indefinite" path="M 310 96 L 344 174 L 350 298"/>
+        </circle>
+        <circle r="6.2" fill="#004AAD" stroke="#FFFFFF" stroke-width="2">
+          <animateMotion dur="1.9s" repeatCount="indefinite" path="M 310 96 L 344 174 L 350 298"/>
+        </circle>
+        <circle r="4.2" fill="#60A5FA" opacity="0.85">
+          <animateMotion dur="1.9s" begin="-0.14s" repeatCount="indefinite" path="M 310 96 L 344 174 L 350 298"/>
+        </circle>
+        <circle cx="350" cy="320" r="18" fill="none" stroke="#004AAD" stroke-width="2" class="cow37-mvcc-ripple"/>
+
+        <circle r="11" fill="#16A34A" opacity="0.24">
+          <animateMotion dur="1.9s" repeatCount="indefinite" path="M 650 96 L 590 174 L 590 298"/>
+        </circle>
+        <circle r="6.2" fill="#16A34A" stroke="#FFFFFF" stroke-width="2">
+          <animateMotion dur="1.9s" repeatCount="indefinite" path="M 650 96 L 590 174 L 590 298"/>
+        </circle>
+        <circle r="4.2" fill="#4ADE80" opacity="0.85">
+          <animateMotion dur="1.9s" begin="-0.14s" repeatCount="indefinite" path="M 650 96 L 590 174 L 590 298"/>
+        </circle>
+        <circle cx="590" cy="320" r="18" fill="none" stroke="#16A34A" stroke-width="2" class="cow37-mvcc-ripple"/>
+      `;
+    }
+  }
 
   return {
     viewBox: [0, 0, 980, 384],
@@ -3174,7 +3223,7 @@ const slide31: SlideDef = {
       <div class="slide-frame cow-clean-frame">
         <header class="slide-header slide-header--split">
           <div>
-            <h1 class="slide-title"><span>Giải pháp CoW:</span> Path Copying &amp; Đọc–Ghi song song</h1>
+            <h1 class="slide-title cow-title"><span>Giải pháp CoW:</span> Path Copying &amp; Đọc–Ghi song song</h1>
             <p class="slide-lead">Cập nhật <code>#42: 10tr → 15tr</code> bằng đúng <strong>h + 1 = 3 nút mới</strong> · hai phiên bản cùng tồn tại.</p>
           </div>
           <div class="cow-step-pills">
@@ -3219,7 +3268,12 @@ const slide31: SlideDef = {
       });
     });
   },
-  renderStep(step, _prev, ctx) {
+  renderStep(step, prev, ctx) {
+    if (prev !== null && prev !== step) {
+      if (step === 1) soundFx.playBStarSplit2to3();
+      else if (step === 2) soundFx.playXfsDualIndexSync('alloc');
+      else if (step === 3) soundFx.playSparkleChime();
+    }
     renderC37Tree(ctx.slideEl, step, ctx.getReducedMotion());
   },
   cancelAnimations(slideEl) {
@@ -3320,22 +3374,26 @@ function buildS38CleanSwitchSvg(step: number, reducedMotion: boolean): string {
     <!-- Right Pointer Wire: Root v2 -> Vùng trống / Cây v2 -->
     ${
       isCrash
-        ? `<!-- Severed Circuit Wire with Geometric Cut & Expanding Arc Ring -->
+        ? `<!-- Severed Circuit Wire with Geometric Cut, Electric Arc Bolts & Shockwave Rings -->
            <path d="M 452 74 L 444 96" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="5 3"/>
            <path d="M 436 116 L 430 132" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.55"/>
            <g transform="translate(440, 106)" class="${anim ? 'cow38-cut-group' : ''}">
-             <circle cx="0" cy="0" r="15" fill="none" stroke="#EF4444" stroke-width="1.8" class="${anim ? 'cow38-spark-ring' : ''}"/>
-             <circle cx="0" cy="0" r="10" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="1.4"/>
-             <!-- Crisp geometric disconnect cross (pure vector) -->
+             <circle cx="0" cy="0" r="15" fill="none" stroke="#EF4444" stroke-width="2" class="${anim ? 'cow38-spark-ring' : ''}"/>
+             <circle cx="0" cy="0" r="15" fill="none" stroke="#FBBF24" stroke-width="1.4" class="${anim ? 'cow38-spark-ring-2' : ''}"/>
+             <path d="M -18 -8 L -11 -4 L -15 2 M 18 -6 L 12 -2 L 16 4 M -12 14 L -6 9 M 10 15 L 5 10" fill="none" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${anim ? 'cow38-arc-snap' : ''}"/>
+             <circle cx="0" cy="0" r="10" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="1.5"/>
              <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
            </g>
-           <rect x="462" y="95" width="94" height="22" rx="4" fill="#991B1B" stroke="#FCA5A5" stroke-width="1"/>
+           <rect x="462" y="95" width="94" height="22" rx="4" fill="#991B1B" stroke="#FCA5A5" stroke-width="1" class="${anim ? 'cow38-led-blink' : ''}"/>
            <text x="509" y="110" text-anchor="middle" fill="#FFFFFF" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">NGẮT ĐIỆN</text>`
         : `<path d="M 452 74 L 430 132" fill="none" stroke="${isFlip ? '#16A34A' : '#2563EB'}" stroke-width="${isFlip ? 3.2 : 2.2}" ${isPhaseA ? 'stroke-dasharray="6 4"' : ''} marker-end="${isFlip ? 'url(#c38b-g)' : 'url(#c38b-b)'}"/>
            ${
              anim
-               ? `<circle r="4" fill="${isFlip ? '#4ADE80' : '#60A5FA'}" stroke="${isFlip ? '#065F46' : '#1E3A8A'}" stroke-width="1">
-                    <animateMotion dur="${isFlip ? '1.1s' : '1.5s'}" repeatCount="indefinite" path="M 452 74 L 430 132"/>
+               ? `<circle r="4.5" fill="${isFlip ? '#4ADE80' : '#60A5FA'}" stroke="${isFlip ? '#065F46' : '#1E3A8A'}" stroke-width="1.2">
+                    <animateMotion dur="${isFlip ? '1.05s' : '1.4s'}" repeatCount="indefinite" path="M 452 74 L 430 132"/>
+                  </circle>
+                  <circle r="3.2" fill="${isFlip ? '#86EFAC' : '#93C5FD'}" opacity="0.85">
+                    <animateMotion dur="${isFlip ? '1.05s' : '1.4s'}" begin="-0.45s" repeatCount="indefinite" path="M 452 74 L 430 132"/>
                   </circle>`
                : ''
            }`
@@ -3374,7 +3432,7 @@ function buildS38CleanSwitchSvg(step: number, reducedMotion: boolean): string {
         <text x="342" y="186" text-anchor="middle" fill="${isCrash ? '#FDA4AF' : '#15803D'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 1</text>
         <text x="342" y="200" text-anchor="middle" fill="${isCrash ? '#E2E8F0' : '#0F1D3A'}" font-size="9.5" font-weight="700" font-family="'IBM Plex Mono', monospace">#42: 15tr</text>
         <text x="342" y="211" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : '#16A34A'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'MỒ CÔI' : 'OK'}</text>
-        ${isCrash ? `<line x1="306" y1="213" x2="378" y2="171" stroke="#EF4444" stroke-width="1.6" opacity="0.75"/>` : ''}
+        ${isCrash ? `<line x1="306" y1="213" x2="378" y2="171" stroke="#EF4444" stroke-width="2" class="${anim ? 'cow38-slash-draw' : ''}"/>` : ''}
       </g>
 
       <!-- Page 2: Parent v2 -->
@@ -3383,12 +3441,13 @@ function buildS38CleanSwitchSvg(step: number, reducedMotion: boolean): string {
         <text x="426" y="186" text-anchor="middle" fill="${isCrash ? '#FDA4AF' : '#15803D'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 2</text>
         <text x="426" y="200" text-anchor="middle" fill="${isCrash ? '#E2E8F0' : '#0F1D3A'}" font-size="9.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Cha v2</text>
         <text x="426" y="211" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : '#16A34A'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'MỒ CÔI' : 'OK'}</text>
-        ${isCrash ? `<line x1="390" y1="213" x2="462" y2="171" stroke="#EF4444" stroke-width="1.6" opacity="0.75"/>` : ''}
+        ${isCrash ? `<line x1="390" y1="213" x2="462" y2="171" stroke="#EF4444" stroke-width="2" class="${anim ? 'cow38-slash-draw-2' : ''}"/>` : ''}
       </g>
 
-      <!-- Page 3: Root v2 (CUT MID-WRITE ON CRASH!) -->
-      <g class="${anim && isCrash ? 'cow38-p3-corrupt' : anim && isPhaseA ? 'cow38-p3-write' : ''}">
+      <!-- Page 3: Root v2 (CUT MID-WRITE ON CRASH! Live write progress bar in Phase A!) -->
+      <g class="${anim && isCrash ? 'cow38-p3-corrupt' : anim && isPhaseA ? 'cow38-p3-write' : anim && isFlip ? 'cow38-commit-pop' : ''}">
         <rect x="472" y="169" width="76" height="46" rx="5" fill="${isCrash ? 'url(#c38-hazard)' : isFlip ? '#16A34A' : '#DBEAFE'}" stroke="${isCrash ? '#EF4444' : isFlip ? '#15803D' : '#2563EB'}" stroke-width="${isCrash ? 2 : 1.4}" ${isCrash ? 'stroke-dasharray="4 2"' : ''}/>
+        ${isPhaseA && anim ? `<rect x="475" y="209" width="70" height="3.5" rx="2" fill="#93C5FD"/><rect x="475" y="209" width="46" height="3.5" rx="2" fill="#2563EB" class="cow38-write-bar"/>` : ''}
         <text x="510" y="186" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#DCFCE7' : '#1D4ED8'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 3</text>
         <text x="510" y="200" text-anchor="middle" fill="${isCrash ? '#7F1D1D' : isFlip ? '#FFFFFF' : '#0F1D3A'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v2</text>
         <text x="510" y="211" text-anchor="middle" fill="${isCrash ? '#DC2626' : isFlip ? '#FFFFFF' : '#2563EB'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'NGẮT DỞ' : isFlip ? 'ACTIVE' : 'ĐANG GHI'}</text>
@@ -3469,10 +3528,31 @@ const slide32: SlideDef = {
             </div>
 
             <div class="canva-card cow38-apps" data-c38-box="apps">
-              <div class="s36-card-kicker">ỨNG DỤNG THỰC TẾ</div>
-              <div class="cow38-app-row"><code>LMDB · BoltDB</code><span>MVCC đọc–ghi không khóa</span></div>
-              <div class="cow38-app-row"><code>ZFS · Btrfs</code><span>Snapshot O(1) · bất tử mất điện</span></div>
-              <div class="cow38-app-row is-vs"><code>XFS vs CoW</code><span>Tại chỗ + Journal ⇄ Bất biến + Lật gốc</span></div>
+              <div class="cow38-apps-head">
+                <div class="s36-card-kicker">ỨNG DỤNG THỰC TẾ</div>
+                <span class="cow38-apps-tag">PRODUCTION</span>
+              </div>
+              <div class="cow38-app-row is-db">
+                <code class="is-db">LMDB · BoltDB</code>
+                <div class="cow38-app-copy">
+                  <strong>MVCC đọc–ghi không khóa</strong>
+                  <span>Nhúng trong tiến trình, độc giả đọc thẳng mmap không chờ writer.</span>
+                </div>
+              </div>
+              <div class="cow38-app-row is-fs">
+                <code class="is-fs">ZFS · Btrfs</code>
+                <div class="cow38-app-copy">
+                  <strong>Snapshot O(1) · bất tử mất điện</strong>
+                  <span>Chụp nguyên ổ đĩa bằng 1 con trỏ gốc, khởi động không cần fsck.</span>
+                </div>
+              </div>
+              <div class="cow38-app-row is-vs">
+                <code class="is-vs">XFS vs CoW</code>
+                <div class="cow38-app-copy">
+                  <strong>Tại chỗ + Journal ⇄ Bất biến + Lật gốc</strong>
+                  <span>XFS mạnh ghi ngẫu nhiên · CoW mạnh đọc song song &amp; Snapshot.</span>
+                </div>
+              </div>
             </div>
           </aside>
         </div>
@@ -3494,7 +3574,11 @@ const slide32: SlideDef = {
       });
     });
   },
-  renderStep(step, _prev, ctx) {
+  renderStep(step, prev, ctx) {
+    if (prev !== null && prev !== step) {
+      if (step === 1) soundFx.playRootCollapse();
+      else if (step === 2) soundFx.playSparkleChime();
+    }
     renderC38CleanState(ctx.slideEl, step, ctx.getReducedMotion());
   },
 };
