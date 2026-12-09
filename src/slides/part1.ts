@@ -465,7 +465,7 @@ const slide02: SlideDef = {
               <div class="toc-pillar__body">
                 <div class="toc-pillar__num">PHẦN ${item.num}</div>
                 <h2 class="toc-pillar__title">${item.title}</h2>
-                ${item.dest ? `<div class="toc-dest" data-role="xfs-dest">★ ${item.dest}</div>` : ''}
+                ${item.dest ? `<div class="toc-dest" data-role="xfs-dest">${item.dest}</div>` : ''}
                 <ul class="toc-pillar__list">
                   ${item.points.map((pt) => `<li>${pt}</li>`).join('')}
                 </ul>

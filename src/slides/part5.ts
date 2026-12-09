@@ -1477,7 +1477,7 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
         <rect x="466" y="332" width="210" height="21" rx="4" fill="${p2 ? '#16A34A' : '#FFFFFF'}" stroke="${p2 ? '#15803D' : '#CBD5E1'}" stroke-width="1"/>
         <text x="571" y="346" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#334155'}" font-size="10.6" font-weight="800" font-family="'IBM Plex Mono', monospace">${p2 ? '✓' : '·'} id=40 | Em   | 290.000đ</text>
         <rect x="466" y="357" width="210" height="21" rx="4" fill="${p3 ? '#FEE2E2' : '#F8FAFC'}" stroke="${p3 ? '#DC2626' : '#CBD5E1'}" stroke-width="${p3 ? 1.6 : 1}"/>
-        <text x="571" y="371" text-anchor="middle" fill="${p3 ? '#B91C1C' : '#64748B'}" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">⛔ id=48 &gt; 40 → DỪNG NGAY!</text>
+        <text x="571" y="371" text-anchor="middle" fill="${p3 ? '#B91C1C' : '#64748B'}" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">id=48 &gt; 40 → DỪNG NGAY</text>
       </g>
 
       <!-- Bottom Crisp Light Comparison Bar: B+ Index vs Full Table Scan -->
@@ -1570,7 +1570,7 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
       <text x="287" y="242" text-anchor="middle" fill="#94A3B8" font-size="8.8" font-family="'IBM Plex Mono', monospace">CNID=914</text>
 
       <rect x="356" y="210" width="194" height="40" rx="4" fill="${p2 ? '#16A34A' : '#EEF2FF'}" stroke="${p2 ? '#15803D' : '#4338CA'}" stroke-width="1.8"/>
-      <text x="453" y="226" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#312E81'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">★ (42,"report.pdf")</text>
+      <text x="453" y="226" text-anchor="middle" fill="${p2 ? '#FFFFFF' : '#312E81'}" font-size="10.8" font-weight="800" font-family="'IBM Plex Mono', monospace">(42,"report.pdf")</text>
       <text x="453" y="242" text-anchor="middle" fill="${p2 ? '#DCFCE7' : '#4338CA'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">ext=[(400,8),(620,4)]</text>
 
       <rect x="558" y="210" width="116" height="40" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
@@ -2871,7 +2871,7 @@ const slide30: SlideDef = {
             </div>
             <div class="cow-bar-row">
               <span class="cow-actor-chip is-blue">Sao kê 00:00 → đọc #42 = 10tr</span>
-              <span class="cow-arrow-mid is-err">⚡ ĐỤNG TẠI LÁ [#42]</span>
+              <span class="cow-arrow-mid is-err">XUNG ĐỘT TẠI LÁ [#42]</span>
               <span class="cow-actor-chip is-warn">Giao dịch → ghi #42 = 15tr</span>
               <span class="cow-note-pill is-err">Copy cả cây 10⁸ nút = O(N)</span>
             </div>
@@ -3249,69 +3249,165 @@ function renderC37Tree(slideEl: HTMLElement, step: number, reducedMotion: boolea
 // SLIDE 32 (Deck #38) — Atomic Switch, Wandering Tree & Tổng kết Phần 5 (Tối giản 2 cột kiểu XFS)
 // ============================================================================
 function buildS38CleanSwitchSvg(step: number, reducedMotion: boolean): string {
+  const isPhaseA = step === 0;
   const isCrash = step === 1;
   const isFlip = step >= 2;
-  const shakeCls = !reducedMotion && isCrash ? 'cow-node-shake' : '';
+  const anim = !reducedMotion;
+
+  const railBg = isCrash ? '#090F1D' : '#0F1D3A';
+  const ledColor = isCrash ? '#EF4444' : '#22C55E';
+  const ledLabel = isCrash ? 'PWR: LOST' : isFlip ? 'PWR: OK · COMMIT' : 'PWR: ON';
 
   return `
-  <svg class="cow-svg" viewBox="0 0 580 310" role="img" aria-label="Công tắc con trỏ gốc nguyên tử chống mất điện">
+  <svg class="cow-svg cow38-svg ${isCrash ? 'is-crash' : isFlip ? 'is-flip' : 'is-write'}" viewBox="0 0 580 318" role="img" aria-label="Công tắc con trỏ gốc nguyên tử chống mất điện">
     <defs>
       <marker id="c38b-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
         <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#16A34A"/>
       </marker>
-      <marker id="c38b-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#004AAD"/>
+      <marker id="c38b-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2563EB"/>
       </marker>
-      <marker id="c38b-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#DC2626"/>
+      <marker id="c38b-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#94A3B8"/>
       </marker>
+      <pattern id="c38-hazard" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="8" height="8" fill="#FEE2E2"/>
+        <rect width="4" height="8" fill="#FCA5A5" opacity="0.55"/>
+      </pattern>
+      <linearGradient id="c38-shield-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#22C55E" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#22C55E" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="c38-v1-clip">
+        <rect x="20" y="138" width="246" height="114" rx="8"/>
+      </clipPath>
     </defs>
 
+    <!-- Subtle Dark Emergency Backdrop inside SVG when Power Lost -->
+    ${
+      isCrash
+        ? `<rect x="4" y="4" width="572" height="310" rx="10" fill="#0B1324" opacity="0.94" class="${anim ? 'cow38-blackout-bg' : ''}"/>
+           <rect x="4" y="4" width="572" height="310" rx="10" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="10 6" opacity="0.7" class="${anim ? 'cow38-border-pulse' : ''}"/>`
+        : ''
+    }
+
     <!-- Meta Page / Superblock Toggle Rail -->
-    <rect x="20" y="14" width="540" height="62" rx="8" fill="#0F1D3A"/>
-    <text x="38" y="49" fill="#93C5FD" font-size="12" font-weight="800" font-family="'IBM Plex Mono', monospace">CON TRỎ GỐC</text>
-    <rect x="166" y="23" width="380" height="44" rx="6" fill="#1E293B"/>
-    <rect x="${isFlip ? 358 : 172}" y="28" width="182" height="34" rx="5" fill="${isFlip ? '#16A34A' : '#004AAD'}" class="cow-switch-thumb"/>
-    <text x="263" y="50" text-anchor="middle" fill="${isFlip ? '#94A3B8' : '#FFFFFF'}" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v1</text>
-    <text x="449" y="50" text-anchor="middle" fill="${isFlip ? '#FFFFFF' : isCrash ? '#FCA5A5' : '#94A3B8'}" font-size="13.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-      ${isFlip ? '✓ Root v2' : isCrash ? '⚡ Chưa lật' : 'Root v2'}
+    <rect x="20" y="14" width="540" height="60" rx="8" fill="${railBg}" stroke="${isCrash ? '#475569' : '#1E3A8A'}" stroke-width="1.4"/>
+    <g transform="translate(34, 34)">
+      <circle cx="6" cy="10" r="4.5" fill="${ledColor}" class="${anim && isCrash ? 'cow38-led-blink' : ''}"/>
+      <text x="17" y="9" fill="#93C5FD" font-size="10.2" font-weight="800" font-family="'IBM Plex Mono', monospace">CON TRỎ GỐC</text>
+      <text x="17" y="21" fill="${isCrash ? '#FCA5A5' : '#86EFAC'}" font-size="9" font-weight="700" font-family="'IBM Plex Mono', monospace">${ledLabel}</text>
+    </g>
+
+    <rect x="176" y="22" width="370" height="44" rx="6" fill="#1E293B"/>
+    <rect x="${isFlip ? 364 : 182}" y="27" width="176" height="34" rx="5" fill="${isFlip ? '#16A34A' : isCrash ? '#16A34A' : '#004AAD'}" class="cow-switch-thumb ${anim && isFlip ? 'cow38-thumb-flip' : ''}"/>
+    <text x="270" y="49" text-anchor="middle" fill="${isFlip ? '#94A3B8' : '#FFFFFF'}" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'Root v1 · LOCKED' : 'Root v1'}</text>
+    <text x="452" y="49" text-anchor="middle" fill="${isFlip ? '#FFFFFF' : isCrash ? '#FCA5A5' : '#94A3B8'}" font-size="13" font-weight="800" font-family="'IBM Plex Mono', monospace">
+      ${isFlip ? 'Root v2 · ACTIVE' : isCrash ? 'Root v2 · CHƯA LẬT' : 'Root v2'}
     </text>
 
-    <!-- Arrows -->
-    <path d="M 263 76 L 154 134" fill="none" stroke="${isFlip ? '#94A3B8' : '#16A34A'}" stroke-width="${isFlip ? 1.8 : 3}" marker-end="${isFlip ? 'url(#c38b-b)' : 'url(#c38b-g)'}"/>
-    <path d="M 449 76 L 426 134" fill="none" stroke="${isFlip ? '#16A34A' : isCrash ? '#DC2626' : '#2563EB'}" stroke-width="${isFlip ? 3 : 2.2}" ${!isFlip ? 'stroke-dasharray="6 4"' : ''} marker-end="${isFlip ? 'url(#c38b-g)' : isCrash ? 'url(#c38b-r)' : 'url(#c38b-b)'}"/>
+    <!-- Left Pointer Wire: Root v1 -> Cây v1 -->
+    <path d="M 270 74 L 143 132" fill="none" stroke="${isFlip ? '#94A3B8' : '#22C55E'}" stroke-width="${isFlip ? 1.8 : 3.2}" marker-end="${isFlip ? 'url(#c38b-m)' : 'url(#c38b-g)'}"/>
+    ${
+      !isFlip && anim
+        ? `<circle r="4.2" fill="#4ADE80" stroke="#065F46" stroke-width="1">
+             <animateMotion dur="1.35s" repeatCount="indefinite" path="M 270 74 L 143 132"/>
+           </circle>`
+        : ''
+    }
 
-    <!-- Left Box: v1 -->
-    <rect x="20" y="140" width="254" height="106" rx="8" fill="#EFF6FF" stroke="#004AAD" stroke-width="2.2"/>
-    <text x="147" y="166" text-anchor="middle" fill="#004AAD" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">CÂY v1 · BẤT BIẾN</text>
-    <rect x="44" y="178" width="206" height="36" rx="5" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
-    <text x="147" y="201" text-anchor="middle" fill="#0F1D3A" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42: 10tr (00:00)</text>
-    <text x="147" y="234" text-anchor="middle" fill="#15803D" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">Luôn nguyên vẹn 100%</text>
+    <!-- Right Pointer Wire: Root v2 -> Vùng trống / Cây v2 -->
+    ${
+      isCrash
+        ? `<!-- Severed Circuit Wire with Geometric Cut & Expanding Arc Ring -->
+           <path d="M 452 74 L 444 96" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="5 3"/>
+           <path d="M 436 116 L 430 132" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.55"/>
+           <g transform="translate(440, 106)" class="${anim ? 'cow38-cut-group' : ''}">
+             <circle cx="0" cy="0" r="15" fill="none" stroke="#EF4444" stroke-width="1.8" class="${anim ? 'cow38-spark-ring' : ''}"/>
+             <circle cx="0" cy="0" r="10" fill="#7F1D1D" stroke="#FCA5A5" stroke-width="1.4"/>
+             <!-- Crisp geometric disconnect cross (pure vector) -->
+             <path d="M -4 -4 L 4 4 M 4 -4 L -4 4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+           </g>
+           <rect x="462" y="95" width="94" height="22" rx="4" fill="#991B1B" stroke="#FCA5A5" stroke-width="1"/>
+           <text x="509" y="110" text-anchor="middle" fill="#FFFFFF" font-size="9.6" font-weight="800" font-family="'IBM Plex Mono', monospace">NGẮT ĐIỆN</text>`
+        : `<path d="M 452 74 L 430 132" fill="none" stroke="${isFlip ? '#16A34A' : '#2563EB'}" stroke-width="${isFlip ? 3.2 : 2.2}" ${isPhaseA ? 'stroke-dasharray="6 4"' : ''} marker-end="${isFlip ? 'url(#c38b-g)' : 'url(#c38b-b)'}"/>
+           ${
+             anim
+               ? `<circle r="4" fill="${isFlip ? '#4ADE80' : '#60A5FA'}" stroke="${isFlip ? '#065F46' : '#1E3A8A'}" stroke-width="1">
+                    <animateMotion dur="${isFlip ? '1.1s' : '1.5s'}" repeatCount="indefinite" path="M 452 74 L 430 132"/>
+                  </circle>`
+               : ''
+           }`
+    }
 
-    <!-- Right Box: v2 -->
-    <g class="${shakeCls}">
-      <rect x="306" y="140" width="254" height="106" rx="8" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#2563EB'}" stroke-width="2.2" ${!isFlip ? 'stroke-dasharray="6 4"' : ''}/>
-      <text x="433" y="166" text-anchor="middle" fill="${isCrash ? '#B91C1C' : isFlip ? '#15803D' : '#1D4ED8'}" font-size="12.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isCrash ? '⚡ GHI DỞ 2/3 → BỎ QUA' : isFlip ? '✓ ĐÃ COMMIT v2' : 'VÙNG TRỐNG (+3 TRANG)'}
-      </text>
-      <rect x="330" y="178" width="206" height="36" rx="5" fill="${isCrash ? '#FEE2E2' : '#DCFCE7'}" stroke="${isCrash ? '#DC2626' : '#16A34A'}" stroke-width="1.5"/>
-      <text x="433" y="201" text-anchor="middle" fill="${isCrash ? '#991B1B' : '#0F1D3A'}" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">
-        ${isCrash ? 'Root ✗ ← #42: 15tr' : '#42: 15tr (Mới)'}
-      </text>
-      <text x="433" y="234" text-anchor="middle" fill="${isCrash ? '#991B1B' : '#475569'}" font-size="12" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
-        ${isCrash ? 'Không ai trỏ tới → tự bỏ' : isFlip ? '1 nhịp đổi toàn bộ cây' : 'Ghi xong mới lật gốc'}
+    <!-- Left Box: Cây v1 (Protected & Immutable) -->
+    <g class="${anim && isCrash ? 'cow38-v1-safe' : ''}">
+      <rect x="20" y="138" width="246" height="114" rx="8" fill="${isCrash ? '#0F291E' : isFlip ? '#F8FAFC' : '#EFF6FF'}" stroke="${isCrash ? '#22C55E' : isFlip ? '#94A3B8' : '#004AAD'}" stroke-width="${isCrash ? 2.6 : 2}"/>
+      ${
+        isCrash && anim
+          ? `<g clip-path="url(#c38-v1-clip)">
+               <rect x="-60" y="138" width="90" height="114" fill="url(#c38-shield-grad)" class="cow38-shield-sweep"/>
+             </g>`
+          : ''
+      }
+      <text x="143" y="160" text-anchor="middle" fill="${isCrash ? '#4ADE80' : isFlip ? '#64748B' : '#004AAD'}" font-size="11.6" font-weight="800" font-family="'IBM Plex Mono', monospace">CÂY v1 · BẤT BIẾN</text>
+      <rect x="38" y="170" width="210" height="38" rx="5" fill="${isCrash ? '#143828' : '#FFFFFF'}" stroke="${isCrash ? '#4ADE80' : '#93C5FD'}" stroke-width="1.5"/>
+      <text x="143" y="194" text-anchor="middle" fill="${isCrash ? '#FFFFFF' : '#0F1D3A'}" font-size="14.5" font-weight="800" font-family="'IBM Plex Mono', monospace">#42: 10tr (00:00)</text>
+      <rect x="38" y="218" width="210" height="24" rx="12" fill="${isCrash ? '#16A34A' : '#DCFCE7'}"/>
+      <text x="143" y="234" text-anchor="middle" fill="${isCrash ? '#FFFFFF' : '#15803D'}" font-size="10.4" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${isCrash ? 'AN TOÀN 100% · DÙNG NGAY' : isFlip ? 'Bản chụp cũ · chỉ đọc' : 'Luôn nguyên vẹn 100%'}
       </text>
     </g>
 
-    <!-- Verdict Bar -->
-    <rect x="20" y="262" width="540" height="36" rx="6" fill="${isCrash ? '#FEF2F2' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#DC2626' : isFlip ? '#16A34A' : '#CBD5E1'}" stroke-width="1.4"/>
-    <text x="290" y="285" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#15803D' : '#004AAD'}" font-size="12.6" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
+    <!-- Right Box: 3 Disk Pages in Free Space (shows exact 2/3 torn write on crash!) -->
+    <g class="${anim && isCrash ? 'cow-node-shake' : ''}">
+      <rect x="292" y="138" width="268" height="114" rx="8" fill="${isCrash ? '#231016' : isFlip ? '#F0FDF4' : '#F8FAFC'}" stroke="${isCrash ? '#EF4444' : isFlip ? '#16A34A' : '#2563EB'}" stroke-width="2.2" ${!isFlip ? 'stroke-dasharray="6 4"' : ''}/>
+      <text x="426" y="159" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : isFlip ? '#15803D' : '#1D4ED8'}" font-size="11.2" font-weight="800" font-family="'IBM Plex Mono', monospace">
+        ${isCrash ? 'VÙNG TRỐNG · GHI DỞ 2/3 TRANG' : isFlip ? 'CÂY v2 · ĐÃ COMMIT (3/3 TRANG)' : 'VÙNG TRỐNG · ĐANG GHI 3 TRANG'}
+      </text>
+
+      <!-- 3 Individual Disk Pages -->
+      <!-- Page 1: Leaf #42 (15tr) -->
+      <g class="${anim && isCrash ? 'cow38-orphan-fade' : anim && isPhaseA ? 'cow38-p1-write' : ''}">
+        <rect x="304" y="169" width="76" height="46" rx="5" fill="${isCrash ? '#3B1A22' : '#DCFCE7'}" stroke="${isCrash ? '#9F1239' : '#16A34A'}" stroke-width="1.4"/>
+        <text x="342" y="186" text-anchor="middle" fill="${isCrash ? '#FDA4AF' : '#15803D'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 1</text>
+        <text x="342" y="200" text-anchor="middle" fill="${isCrash ? '#E2E8F0' : '#0F1D3A'}" font-size="9.5" font-weight="700" font-family="'IBM Plex Mono', monospace">#42: 15tr</text>
+        <text x="342" y="211" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : '#16A34A'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'MỒ CÔI' : 'OK'}</text>
+        ${isCrash ? `<line x1="306" y1="213" x2="378" y2="171" stroke="#EF4444" stroke-width="1.6" opacity="0.75"/>` : ''}
+      </g>
+
+      <!-- Page 2: Parent v2 -->
+      <g class="${anim && isCrash ? 'cow38-orphan-fade' : anim && isPhaseA ? 'cow38-p2-write' : ''}">
+        <rect x="388" y="169" width="76" height="46" rx="5" fill="${isCrash ? '#3B1A22' : '#DCFCE7'}" stroke="${isCrash ? '#9F1239' : '#16A34A'}" stroke-width="1.4"/>
+        <text x="426" y="186" text-anchor="middle" fill="${isCrash ? '#FDA4AF' : '#15803D'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 2</text>
+        <text x="426" y="200" text-anchor="middle" fill="${isCrash ? '#E2E8F0' : '#0F1D3A'}" font-size="9.5" font-weight="700" font-family="'IBM Plex Mono', monospace">Cha v2</text>
+        <text x="426" y="211" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : '#16A34A'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'MỒ CÔI' : 'OK'}</text>
+        ${isCrash ? `<line x1="390" y1="213" x2="462" y2="171" stroke="#EF4444" stroke-width="1.6" opacity="0.75"/>` : ''}
+      </g>
+
+      <!-- Page 3: Root v2 (CUT MID-WRITE ON CRASH!) -->
+      <g class="${anim && isCrash ? 'cow38-p3-corrupt' : anim && isPhaseA ? 'cow38-p3-write' : ''}">
+        <rect x="472" y="169" width="76" height="46" rx="5" fill="${isCrash ? 'url(#c38-hazard)' : isFlip ? '#16A34A' : '#DBEAFE'}" stroke="${isCrash ? '#EF4444' : isFlip ? '#15803D' : '#2563EB'}" stroke-width="${isCrash ? 2 : 1.4}" ${isCrash ? 'stroke-dasharray="4 2"' : ''}/>
+        <text x="510" y="186" text-anchor="middle" fill="${isCrash ? '#991B1B' : isFlip ? '#DCFCE7' : '#1D4ED8'}" font-size="9.2" font-weight="800" font-family="'IBM Plex Mono', monospace">TRANG 3</text>
+        <text x="510" y="200" text-anchor="middle" fill="${isCrash ? '#7F1D1D' : isFlip ? '#FFFFFF' : '#0F1D3A'}" font-size="9.5" font-weight="800" font-family="'IBM Plex Mono', monospace">Root v2</text>
+        <text x="510" y="211" text-anchor="middle" fill="${isCrash ? '#DC2626' : isFlip ? '#FFFFFF' : '#2563EB'}" font-size="8.2" font-weight="800" font-family="'IBM Plex Mono', monospace">${isCrash ? 'NGẮT DỞ' : isFlip ? 'ACTIVE' : 'ĐANG GHI'}</text>
+      </g>
+
+      <text x="426" y="239" text-anchor="middle" fill="${isCrash ? '#FCA5A5' : isFlip ? '#15803D' : '#475569'}" font-size="11" font-weight="700" font-family="'Be Vietnam Pro', sans-serif">
+        ${isCrash ? 'Không ai trỏ tới → tự bỏ qua' : isFlip ? 'Đủ 3/3 trang → lật gốc 1 nhịp' : 'Ghi xong 3 trang mới lật gốc'}
+      </text>
+    </g>
+
+    <!-- Bottom Verdict Bar -->
+    <rect x="20" y="266" width="540" height="36" rx="6" fill="${isCrash ? '#7F1D1D' : isFlip ? '#15803D' : '#EFF6FF'}" stroke="${isCrash ? '#EF4444' : isFlip ? '#16A34A' : '#93C5FD'}" stroke-width="1.5"/>
+    <text x="290" y="289" text-anchor="middle" fill="${isCrash || isFlip ? '#FFFFFF' : '#004AAD'}" font-size="11.6" font-weight="800" font-family="'Be Vietnam Pro', sans-serif">
       ${
         isCrash
-          ? '⚡ Mất điện trước khi lật gốc → v1 nguyên vẹn 100%, khởi động ngay!'
+          ? 'MẤT ĐIỆN PHA A: Ghi dở 2/3 tự bỏ · Cây v1 nguyên vẹn 100%, khởi động ngay.'
           : isFlip
-            ? '✓ Pha B nguyên tử: đổi 1 con trỏ gốc → giao dịch +5tr có hiệu lực!'
-            : 'Pha A ghi trước 3 trang mới vào vùng trống · gốc vẫn giữ nguyên v1.'
+            ? 'PHA B NGUYÊN TỬ: Lật duy nhất 1 con trỏ gốc → giao dịch +5tr có hiệu lực.'
+            : 'PHA A: Ghi trước 3 trang mới vào vùng trống · con trỏ gốc vẫn giữ ở Root v1.'
       }
     </text>
   </svg>`;
@@ -3352,8 +3448,8 @@ const slide32: SlideDef = {
           </div>
           <div class="cow-step-pills">
             <button type="button" class="cow-pill is-on" data-c38-step="0">Pha A: Ghi trống</button>
-            <button type="button" class="cow-pill is-danger" data-c38-step="1">⚡ Mất điện Pha A</button>
-            <button type="button" class="cow-pill is-ok" data-c38-step="2">✓ Pha B: Lật gốc</button>
+            <button type="button" class="cow-pill is-danger" data-c38-step="1">Mất điện Pha A</button>
+            <button type="button" class="cow-pill is-ok" data-c38-step="2">Pha B: Lật gốc</button>
           </div>
         </header>
 
@@ -3407,6 +3503,21 @@ function renderC38CleanState(slideEl: HTMLElement, step: number, reducedMotion: 
   const phase = Math.min(step, 2);
   const host = slideEl.querySelector<HTMLElement>('[data-role="c38-svg"]');
   if (host) host.innerHTML = buildS38CleanSwitchSvg(phase, reducedMotion);
+
+  const canvasCard = slideEl.querySelector<HTMLElement>('.cow-canvas-card');
+  if (canvasCard) {
+    canvasCard.classList.remove('cow38-power-flicker', 'is-crash-mode', 'is-flip-mode');
+    if (phase === 1) {
+      canvasCard.classList.add('is-crash-mode');
+      if (!reducedMotion) {
+        // Force reflow so flicker replays crisply every time step 1 is entered
+        void canvasCard.offsetWidth;
+        canvasCard.classList.add('cow38-power-flicker');
+      }
+    } else if (phase === 2) {
+      canvasCard.classList.add('is-flip-mode');
+    }
+  }
 
   slideEl.querySelectorAll<HTMLElement>('[data-c38-step]').forEach((b) => {
     b.classList.toggle('is-on', Number(b.dataset.c38Step) === phase);

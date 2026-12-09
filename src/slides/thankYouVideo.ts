@@ -604,7 +604,7 @@ export function mountThankYouCanvas(
     const bannerLabel = inInsert
       ? 'PHA 1 · INSERT 29 CẶP (KEY = 1..29, VALUE = A..Y) VÀO B-TREE BẬC M = 5'
       : inFinale
-        ? '★ HOÀN TẤT · TRUY XUẤT B-TREE THEO KEY SỐ (1..29) → VALUE CHỮ CÁI'
+        ? 'HOÀN TẤT · TRUY XUẤT B-TREE THEO KEY SỐ (1..29) → VALUE CHỮ CÁI'
         : 'PHA 2 · SEARCH(KEY SỐ) → LẤY VALUE CHỮ CÁI BAY LÊN GHÉP LỜI KẾT';
     ctx.fillText(bannerLabel, W / 2, 36);
 

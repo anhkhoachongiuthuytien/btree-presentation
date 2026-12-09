@@ -11071,6 +11071,101 @@ button.stack-frame:hover {
 .slide-entering .toc-bar:nth-child(5) { animation-delay: 140ms !important; }
 .slide-entering .toc-bar:nth-child(6) { animation-delay: 160ms !important; }
 
+/* ==========================================================================
+   SLIDE 38: CINEMATIC POWER-LOSS & ATOMIC SWITCH ANIMATIONS (ZERO EMOJIS)
+   ========================================================================== */
+.cow-canvas-card.is-crash-mode {
+  background: linear-gradient(180deg, #0b1324 0%, #111827 100%) !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), 5px 5px 0 rgba(153, 27, 27, 0.32) !important;
+}
+
+.cow-canvas-card.is-flip-mode {
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18), 5px 5px 0 rgba(21, 128, 61, 0.24) !important;
+}
+
+.cow38-power-flicker {
+  animation: cow38BlackoutFlicker 520ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes cow38BlackoutFlicker {
+  0%   { filter: brightness(1); transform: translate(0, 0); }
+  14%  { filter: brightness(0.18) contrast(1.4); transform: translate(-3px, 1px); }
+  26%  { filter: brightness(1.12); transform: translate(3px, -1px); }
+  38%  { filter: brightness(0.22) contrast(1.3); transform: translate(-2px, 0); }
+  54%  { filter: brightness(0.82); transform: translate(1px, 0); }
+  100% { filter: brightness(1); transform: translate(0, 0); }
+}
+
+.cow38-led-blink {
+  animation: cow38LedBlink 780ms steps(2, end) infinite;
+}
+@keyframes cow38LedBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.cow38-border-pulse {
+  animation: cow38BorderPulse 1.4s ease-in-out infinite;
+}
+@keyframes cow38BorderPulse {
+  0%, 100% { stroke-opacity: 0.85; }
+  50% { stroke-opacity: 0.3; }
+}
+
+.cow38-spark-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cow38SparkRing 1.15s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes cow38SparkRing {
+  0%   { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+.cow38-shield-sweep {
+  animation: cow38ShieldSweep 2.2s ease-in-out infinite;
+}
+@keyframes cow38ShieldSweep {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(350px); }
+}
+
+.cow38-orphan-fade {
+  animation: cow38OrphanFade 680ms ease-out forwards;
+}
+@keyframes cow38OrphanFade {
+  0%   { opacity: 1; }
+  100% { opacity: 0.62; }
+}
+
+.cow38-p3-corrupt {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cow38CorruptPulse 900ms ease-in-out infinite;
+}
+@keyframes cow38CorruptPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.03); opacity: 0.82; }
+}
+
+.cow38-p1-write { animation: cow38PagePop 420ms ease-out 0ms both; }
+.cow38-p2-write { animation: cow38PagePop 420ms ease-out 180ms both; }
+.cow38-p3-write { animation: cow38PagePop 420ms ease-out 360ms both; }
+@keyframes cow38PagePop {
+  0%   { opacity: 0.35; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.cow38-thumb-flip {
+  animation: cow38ThumbSlide 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cow38ThumbSlide {
+  0%   { transform: translateX(-182px); }
+  100% { transform: translateX(0); }
+}
+
 /* Reduced Motion (placed last so it cleanly disables every on-slide animation) */
 @media (prefers-reduced-motion: reduce) {
   *,

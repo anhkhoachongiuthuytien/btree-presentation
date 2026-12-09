@@ -1145,7 +1145,7 @@ function renderS18SummaryShowdown(
           </div>
           <div class="s18-lane-track s18-lane-track--root">
             <span class="s18-hop s18-hop--ok" data-root-hop="0">Gốc</span>
-            <span class="s18-finish-tag is-ok" data-finish="root">⚡ Tức thì</span>
+            <span class="s18-finish-tag is-ok" data-finish="root">Tức thì</span>
           </div>
         </div>
 
@@ -1156,7 +1156,7 @@ function renderS18SummaryShowdown(
           </div>
           <div class="s18-lane-track s18-lane-track--bt">
             ${btHopsHtml}
-            <span class="s18-finish-tag is-bt" data-finish="bt">★ Về đích #1 · ${btMs} ms</span>
+            <span class="s18-finish-tag is-bt" data-finish="bt">Về đích #1 · ${btMs} ms</span>
           </div>
         </div>
 
