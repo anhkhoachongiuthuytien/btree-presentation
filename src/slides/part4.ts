@@ -194,12 +194,6 @@ const slide17: SlideDef = {
           <div>
             <h1 class="slide-title"><span>Chiều cao</span> của B-tree</h1>
           </div>
-          <div class="s17-header-right">
-            <div class="s17-numeric-pop" data-role="numeric" hidden>
-              <strong>M = 4, h = 2 (3 tầng):</strong> từ <strong>7</strong> đến <strong>63</strong> khóa
-            </div>
-            <button type="button" class="inline-action-btn" data-role="num-btn" aria-pressed="false">Ví dụ M = 4, h = 2</button>
-          </div>
         </header>
 
         <div class="s17-canva-grid">
@@ -226,17 +220,6 @@ const slide17: SlideDef = {
         </div>
       </div>
     `;
-
-    const numBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="num-btn"]')!;
-    const numBox = ctx.slideEl.querySelector<HTMLElement>('[data-role="numeric"]')!;
-
-    numBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = numBox.hidden;
-      numBox.hidden = !open;
-      numBtn.setAttribute('aria-pressed', String(open));
-      numBtn.classList.toggle('inline-action-btn--primary', open);
-    });
   },
   renderStep(step, prev, ctx) {
     const pMax = ctx.slideEl.querySelector<HTMLElement>('[data-panel="max"]')!;
