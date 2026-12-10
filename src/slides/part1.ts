@@ -368,38 +368,68 @@ const TOC_ITEMS = [
   {
     num: '01',
     title: 'Bài toán & Cơ sở lý thuyết',
-    points: ['Nút thắt I/O bộ nhớ ngoài', 'Cấu trúc M-way Search Tree', '4 tính chất cân bằng B-tree'],
+    points: [
+      'Nút thắt I/O bộ nhớ ngoài',
+      'Đầu vào, đầu ra & trang đĩa',
+      'Cấu trúc M-way Search Tree',
+      '4 tính chất cân bằng B-tree',
+    ],
+    focus: 't = ⌈M/2⌉ · mọi lá cùng mức',
     target: 3,
     range: '03 – 06',
   },
   {
     num: '02',
     title: 'Các phép toán cốt lõi',
-    points: ['Tìm kiếm Search(17)', 'Chèn & tách dây chuyền Split', 'Xóa · Borrow · Merge · Lưu đồ'],
+    points: [
+      'Tìm kiếm khóa Search(17)',
+      'Chèn & tách dây chuyền Split',
+      'Xóa khóa, Borrow & Merge',
+      'Lưu đồ quyết định & Trace xóa',
+    ],
+    focus: 'Split lên gốc · Borrow / Merge',
     target: 7,
     range: '07 – 14',
   },
   {
     num: '03',
     title: 'Cài đặt Python & Demo live',
-    points: ['Lớp BTreeNode & BTree(M)', '_split, _get_predecessor', 'Chạy trực tiếp demo_btree.py'],
+    points: [
+      'Cấu trúc BTreeNode & BTree(M)',
+      'Tìm kiếm dùng bisect_left',
+      'Chèn, tách nút & _fix_underflow',
+      'Chạy trực tiếp demo_btree.py',
+    ],
+    focus: 'Bottom-up · không con trỏ cha',
     target: 15,
     range: '15 – 20',
   },
   {
     num: '04',
     title: 'Độ phức tạp & Bộ nhớ',
-    points: ['Chứng minh h = O(log_M N)', 'Kỳ vọng trung bình & Đua quy mô', 'RAM vs Đĩa I/O & Stack O(h+M)'],
+    points: [
+      'Chứng minh h = O(log_M N)',
+      'Thời gian Search · Insert · Delete',
+      'Kỳ vọng trung bình & giả thiết',
+      'RAM vs Đĩa I/O & Bộ nhớ phụ',
+    ],
+    focus: 'I/O O(log_M N) · RAM O(log₂ N)',
     target: 21,
     range: '21 – 26',
   },
   {
     num: '05',
     title: 'Biến thể & Ứng dụng thực tế',
-    points: ['B+ Tree & B* Tree (tách 2→3)', 'InnoDB · Apple HFS+ · BDB', 'XFS (cntbt/bnobt) & CoW B-tree'],
+    points: [
+      'B+ Tree (liên kết lá, copy-up)',
+      'B* Tree (phân phối lại, tách 2→3)',
+      'InnoDB, Apple HFS+ & Berkeley DB',
+      'XFS (cntbt/bnobt) & CoW B-tree',
+    ],
+    focus: 'B+ / B* · XFS · CoW Snapshot',
     target: 27,
     range: '27 – 39',
-    dest: 'ĐÍCH: XFS & CoW',
+    capstone: true,
   },
 ];
 
@@ -456,7 +486,7 @@ const slide02: SlideDef = {
         <div class="toc-pillars" data-role="list">
           ${TOC_ITEMS.map(
             (item, idx) => `
-            <button type="button" class="toc-pillar${item.dest ? ' toc-pillar--capstone' : ''}" data-toc-idx="${idx}" data-target-slide="${item.target}">
+            <button type="button" class="toc-pillar${item.capstone ? ' toc-pillar--capstone' : ''}" data-toc-idx="${idx}" data-target-slide="${item.target}">
               <div class="toc-pillar__top">
                 <span class="toc-pillar__icon">${tocPillarIcon(idx)}</span>
                 <span class="toc-pillar__range">Trang ${item.range}</span>
@@ -465,10 +495,10 @@ const slide02: SlideDef = {
               <div class="toc-pillar__body">
                 <div class="toc-pillar__num">PHẦN ${item.num}</div>
                 <h2 class="toc-pillar__title">${item.title}</h2>
-                ${item.dest ? `<div class="toc-dest" data-role="xfs-dest">${item.dest}</div>` : ''}
                 <ul class="toc-pillar__list">
                   ${item.points.map((pt) => `<li>${pt}</li>`).join('')}
                 </ul>
+                <div class="toc-pillar__focus">${item.focus}</div>
               </div>
 
               <div class="toc-pillar__foot">

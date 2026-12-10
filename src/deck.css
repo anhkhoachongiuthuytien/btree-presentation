@@ -1181,9 +1181,9 @@ code {
 
 .toc-pillar__range {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
   background: #f1f5f9;
   color: #475569;
@@ -1198,13 +1198,13 @@ code {
 .toc-pillar__body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   flex: 1;
 }
 
 .toc-pillar__num {
   font-family: var(--font-mono);
-  font-size: 10.8px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #2563eb;
@@ -1212,59 +1212,60 @@ code {
 
 .toc-pillar__title {
   margin: 0;
-  font-size: 17.5px;
+  font-size: 19.5px;
   font-weight: 800;
-  line-height: 1.28;
+  line-height: 1.26;
   color: #0a1a4a;
-}
-
-.toc-dest {
-  display: inline-block;
-  align-self: flex-start;
-  font-family: var(--font-mono);
-  font-size: 10.2px;
-  font-weight: 800;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #f59e0b;
-  padding: 3px 8px;
-  border-radius: 999px;
-  opacity: 0.82;
-  transition: opacity 220ms ease, transform 220ms ease;
-}
-
-.toc-dest.is-visible {
-  opacity: 1;
-  transform: scale(1.03);
+  min-height: 50px;
 }
 
 .toc-pillar__list {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 11px;
+  flex: 1;
 }
 
 .toc-pillar__list li {
   position: relative;
-  padding-left: 14px;
-  font-size: 12.8px;
-  line-height: 1.4;
+  padding-left: 15px;
+  font-size: 14.2px;
+  line-height: 1.42;
   font-weight: 500;
-  color: #334155;
+  color: #1e293b;
 }
 
 .toc-pillar__list li::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.56em;
-  width: 5px;
-  height: 5px;
+  top: 0.54em;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #3b82f6;
+  background: #2563eb;
+}
+
+.toc-pillar__focus {
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #f1f5f9;
+  border: 1px solid #dbeafe;
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #1e3a8a;
+}
+
+.toc-pillar.is-focus .toc-pillar__focus {
+  background: #e8f1ff;
+  border-color: #93c5fd;
+  color: #004aad;
 }
 
 .toc-pillar__foot {
@@ -1274,7 +1275,7 @@ code {
   padding-top: 10px;
   border-top: 1px solid #e2ecf9;
   font-family: var(--font-mono);
-  font-size: 11.4px;
+  font-size: 12.4px;
   font-weight: 800;
   color: #004aad;
 }
