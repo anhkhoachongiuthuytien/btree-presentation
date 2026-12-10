@@ -3221,8 +3221,7 @@ const slide31: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-c37-step]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const st = Number(btn.dataset.c37Step);
-        renderC37Tree(ctx.slideEl, st, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.c37Step));
       });
     });
   },
@@ -3430,7 +3429,7 @@ const slide32: SlideDef = {
   title: 'Atomic Switch, Đánh đổi Wandering Tree & Tổng kết Phần 5',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'white',
-  stepCount: 3,
+  stepCount: 2,
   leadIn:
     '“Nhờ chỉ lật duy nhất một con trỏ gốc sau khi ghi xong vùng trống, Copy-on-Write B-tree miễn nhiễm với mất điện — đổi lại một hiệu ứng rất đáng chú ý là Wandering Tree.”',
   fullScript:
@@ -3519,8 +3518,7 @@ const slide32: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-c38-step]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const st = Number(btn.dataset.c38Step);
-        renderC38CleanState(ctx.slideEl, st, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.c38Step));
       });
     });
   },
@@ -3555,8 +3553,8 @@ function renderC38CleanState(slideEl: HTMLElement, step: number, reducedMotion: 
 
   const wander = slideEl.querySelector<HTMLElement>('[data-c38-box="wander"]');
   const apps = slideEl.querySelector<HTMLElement>('[data-c38-box="apps"]');
-  if (wander) wander.classList.toggle('is-lit-box', step === 3);
-  if (apps) apps.classList.toggle('is-lit-box', step === 3);
+  if (wander) wander.classList.toggle('is-lit-box', step >= 2);
+  if (apps) apps.classList.toggle('is-lit-box', step >= 2);
 }
 
 // ============================================================================
