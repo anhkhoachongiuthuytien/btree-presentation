@@ -783,8 +783,11 @@ deck.on('overviewhidden', () => {
   syncCurrentSlide();
 });
 
-// Single background-click handler: one click advances strictly one step
-document.getElementById('deck-root')!.addEventListener('click', (ev) => {
+// Single background-click handler: left click advances strictly one step, right click goes back one step
+const deckRoot = document.getElementById('deck-root')!;
+
+deckRoot.addEventListener('click', (ev) => {
+  if (ev.button !== 0) return;
   if (!deck || deck.isOverview() || isAnyModalOpen()) return;
   const target = ev.target as HTMLElement | null;
   if (!target) return;
@@ -794,7 +797,7 @@ document.getElementById('deck-root')!.addEventListener('click', (ev) => {
 
   if (
     target.closest(
-      'button, a, input, label, [data-zoom-code], .tr-key--clickable, .mini-drawer, .podium-bar, .modal-backdrop, .toc-bar, .ext-card, .rec-pill, .step-chip, .s18-click-row',
+      'button, a, input, label, [data-zoom-code], [data-role25], .tr-key--clickable, .mini-drawer, .podium-bar, .modal-backdrop, .ghost-corner-dock, .toc-bar, .ext-card, .rec-pill, .step-chip, .s18-click-row, .s11-card-borrow, .s11-card-merge, .xfs-cell',
     )
   ) {
     return;
@@ -806,6 +809,29 @@ document.getElementById('deck-root')!.addEventListener('click', (ev) => {
   if (slide.number === ALL_SLIDES.length && step >= slide.stepCount) return;
 
   deck.next();
+});
+
+deckRoot.addEventListener('contextmenu', (ev) => {
+  if (ev.shiftKey) return; // Hold Shift + Right-click to open browser menu when needed
+  if (!deck || deck.isOverview() || isAnyModalOpen()) return;
+  const target = ev.target as HTMLElement | null;
+  if (!target) return;
+
+  const sel = window.getSelection();
+  if (sel && sel.toString().trim().length > 0) return;
+
+  if (target.closest('input, textarea, a, .podium-bar, .modal-backdrop, .ghost-corner-dock')) {
+    return;
+  }
+
+  ev.preventDefault();
+  soundFx.unlock();
+
+  const h = deck.getIndices().h ?? 0;
+  const step = getCurrentStepForSection(slideSections[h]);
+  if (h === 0 && step === 0) return;
+
+  deck.prev();
 });
 
 // Podium button actions
@@ -905,6 +931,7 @@ window.addEventListener(
   'pointerdown',
   (ev) => {
     soundFx.unlock();
+    if (ev.button !== 0) return;
     const target = ev.target as HTMLElement | null;
     if (!target) return;
 
