@@ -1562,7 +1562,7 @@ const slide19: SlideDef = {
   title: 'Chi phí trung bình và giả thiết',
   chapter: '4. Độ phức tạp thời gian và không gian',
   theme: 'blue',
-  stepCount: 3,
+  stepCount: 4,
   leadIn: '“Ai có thể chỉ ra dòng nào cho phép mình thay E[R] bằng một hằng số?”',
   fullScript:
     'Phân tích trung bình luôn phải nêu rõ phân bố truy vấn và giả thiết về số mức sửa cây. Với tìm kiếm thành công, giả sử N khóa có xác suất được tìm bằng nhau là 1/N; mỗi phép so sánh có tối đa 3 kết quả (<, =, >), nên cây quyết định tam phân cho số phép so sánh kỳ vọng E[C] ≥ log₃ N = Ω(log N). Ghép với cận trên O(log N), ta có E[T_tìm kiếm] = Θ(log N). Với chèn và xóa, gọi R là số mức phải tách, mượn hoặc gộp leo từ lá lên gốc (0 ≤ R ≤ h + 1). Ta có E[T] = O(log N + M(1 + E[R])). Chỉ khi có giả thiết Pr(R ≥ j) ≤ p^(j−1) với hằng số 0 ≤ p < 1 độc lập N, M thì tổng xác suất đuôi E[R] ≤ 1/(1 − p) = O(1), suy ra O(log N + M). Nếu chưa biết phân bố, dùng cận xấu nhất O(M(h + 1)).',
@@ -1637,7 +1637,7 @@ const slide19: SlideDef = {
     const checkbox = ctx.slideEl.querySelector<HTMLInputElement>('[data-role="assump-toggle"]')!;
     toggleWrap.addEventListener('click', (e) => e.stopPropagation());
     checkbox.addEventListener('change', () => {
-      updateS19Tail(ctx.slideEl, checkbox.checked, true);
+      ctx.goToStep(checkbox.checked ? 3 : 4);
     });
   },
   renderStep(step, _prev, ctx) {
@@ -1657,11 +1657,15 @@ const slide19: SlideDef = {
 
     tDec.innerHTML = buildS19DecisionSvg(step >= 1);
 
-    if (step >= 3) {
+    if (step >= 4) {
+      checkbox.checked = false;
+      updateS19Tail(ctx.slideEl, false, true);
+    } else if (step === 3) {
       checkbox.checked = true;
       updateS19Tail(ctx.slideEl, true, true);
     } else {
-      updateS19Tail(ctx.slideEl, checkbox.checked, false);
+      checkbox.checked = true;
+      updateS19Tail(ctx.slideEl, true, false);
     }
   },
 };
