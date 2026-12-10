@@ -1,5 +1,4 @@
 import type { SlideDef, SlideTheme } from '../types';
-import { soundFx } from '../soundEffects';
 
 interface ChapterDividerSpec {
   number: number;
@@ -91,7 +90,6 @@ function buildChapterDividerSlide(spec: ChapterDividerSpec): SlideDef {
           e.stopPropagation();
           const target = Number(btn.dataset.chdJump);
           if (target >= 1 && target <= 36) {
-            soundFx.playClick();
             ctx.goToSlide(target);
           }
         });

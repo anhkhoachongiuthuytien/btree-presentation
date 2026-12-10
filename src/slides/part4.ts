@@ -1,7 +1,6 @@
 import type { SlideDef, TreeSceneSpec } from '../types';
 import { texInline, texBlock } from '../math';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
-import { soundFx } from '../soundEffects';
 
 // ============================================================================
 // SLIDE 17 — Chiều cao h đến từ đâu? (Bố cục Canva chuẩn: 2 cây tổng quát theo M, h)
@@ -1240,7 +1239,6 @@ function renderS18SummaryShowdown(
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = Number(btn.dataset.s18Scale);
-      soundFx.playOrderDial(3 + idx);
       renderS18SummaryShowdown(slideEl, idx, reducedMotion, oIdx);
     });
   });
@@ -1249,14 +1247,12 @@ function renderS18SummaryShowdown(
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const nextO = Number(btn.dataset.s18Order);
-      soundFx.playOrderDial(5 + nextO);
       renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, nextO);
     });
   });
 
   bestTree.querySelector<HTMLButtonElement>('[data-s18-go]')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    soundFx.playOrderDial(4);
     renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, oIdx);
   });
 
@@ -1328,7 +1324,6 @@ function renderS18SummaryShowdown(
         schedule(() => {
           btNodes[i]?.classList.replace('is-now', 'is-done');
           btFinish?.classList.add('is-shown');
-          soundFx.playSparkleChime();
         }, 70);
       }
     }, 110 + i * hopMs);
@@ -1494,20 +1489,6 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
         tick += 1;
         if (tick <= bestLast) renderBest(tick);
         if (tick <= worstLast) renderWorst(tick);
-        if (s && s.classList.contains('present')) {
-          if (opIdx === 1) {
-            if (tick < worstLast) soundFx.playBisectProbe(tick);
-            else soundFx.playSuccess();
-          } else if (opIdx === 2) {
-            if (tick === 1) soundFx.playSlotShiftSlide();
-            else if (tick < worstLast) soundFx.playCascadeSplit(Math.min(2, tick - 1));
-            else soundFx.playCascadeSplit(3);
-          } else if (opIdx === 3) {
-            if (tick === 1) soundFx.playDeletePop();
-            else if (tick < worstLast) soundFx.playMergeFold();
-            else soundFx.playRootCollapse();
-          }
-        }
         scheduleNext();
       }, 920),
     );

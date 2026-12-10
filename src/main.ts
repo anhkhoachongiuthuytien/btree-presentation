@@ -21,12 +21,6 @@ import { texBlock } from './math';
 import { renderPythonWindow } from './pythonCode';
 import { playSlideTransition, cancelSlideTransition, triggerSlideEntrance } from './transitions';
 import { initChapterStageSkins } from './stageThemes';
-import {
-  soundFx,
-  getChapterThemeForSlide,
-  CHAPTER_THEME_LABELS,
-  type ChapterSoundTheme,
-} from './soundEffects';
 import type { SlideContext, SlideDef } from './types';
 
 function pad2(n: number): string {
@@ -46,7 +40,6 @@ const topProgressFill = document.getElementById('top-progress-fill')!;
 const laserLayer = document.getElementById('laser-layer')!;
 const laserDot = document.getElementById('laser-dot')!;
 const fxRippleLayer = document.getElementById('fx-ripple-layer')!;
-const ghostAudioBtn = document.getElementById('ghost-audio-btn') as HTMLButtonElement | null;
 
 type RippleTone = 'cobalt' | 'emerald' | 'amber' | 'red' | 'laser';
 
@@ -58,359 +51,6 @@ function spawnRipple(clientX: number, clientY: number, tone: RippleTone = 'cobal
   ring.style.top = `${clientY}px`;
   fxRippleLayer.appendChild(ring);
   ring.addEventListener('animationend', () => ring.remove(), { once: true });
-}
-
-let audioPulseTimer: number | null = null;
-soundFx.setOnPulse(() => {
-  if (!ghostAudioBtn || !soundFx.isEnabled()) return;
-  ghostAudioBtn.classList.add('is-sounding');
-  if (audioPulseTimer !== null) window.clearTimeout(audioPulseTimer);
-  audioPulseTimer = window.setTimeout(() => {
-    ghostAudioBtn.classList.remove('is-sounding');
-    audioPulseTimer = null;
-  }, 190);
-});
-
-function updateAudioButtonTitle(theme: ChapterSoundTheme): void {
-  if (!ghostAudioBtn) return;
-  const on = soundFx.isEnabled();
-  ghostAudioBtn.setAttribute('aria-pressed', String(on));
-  ghostAudioBtn.classList.toggle('is-muted', !on);
-  const label = CHAPTER_THEME_LABELS[theme];
-  ghostAudioBtn.title = on
-    ? `Âm thanh BẬT · ${label} (A)`
-    : `Âm thanh TẮT · ${label} (A)`;
-}
-
-function toggleAudio(): void {
-  const on = soundFx.toggle();
-  const theme = soundFx.getChapterTheme();
-  if (ghostAudioBtn) {
-    ghostAudioBtn.setAttribute('aria-pressed', String(on));
-    ghostAudioBtn.classList.toggle('is-muted', !on);
-    if (!on) ghostAudioBtn.classList.remove('is-sounding');
-  }
-  updateAudioButtonTitle(theme);
-  showShortcutToast(
-    on ? `Âm thanh: BẬT · ${CHAPTER_THEME_LABELS[theme]}` : 'Âm thanh: TẮT (nhấn A để bật)',
-  );
-}
-
-function playSemanticStepSound(
-  slideNumber: number,
-  step: number,
-  maxStep: number,
-  theme: ChapterSoundTheme,
-): void {
-  switch (slideNumber) {
-    case 1: // Cover: 4 KB Disk Page -> RAM
-      if (step === 1) {
-        soundFx.playPageLoad();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playSparkleChime();
-        return;
-      }
-      break;
-    case 4: // Problem scale: 1 billion keys -> few disk reads
-      if (step === 3) {
-        soundFx.playScaleCollapse();
-        return;
-      }
-      break;
-    case 5: // M-way Search Tree 4-gate partition
-      if (step === 2) {
-        soundFx.playIntervalGate(2);
-        return;
-      }
-      break;
-    case 6: // B-tree balanced leaves at identical depth
-      if (step === 3) {
-        soundFx.playBalanceLevel();
-        return;
-      }
-      break;
-    case 8: // Search(17) binary-halving radar
-      if (step === 1 || step === 2) {
-        soundFx.playBisectProbe(step - 1);
-        return;
-      }
-      if (step === 3) {
-        soundFx.playSuccess();
-        return;
-      }
-      break;
-    case 9: // Insert slot-shift drop-in -> Overflow -> Split
-      if (step === 1) {
-        soundFx.playSlotShiftSlide();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playOverflow();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playCascadeSplit(1);
-        return;
-      }
-      break;
-    case 10: // Cascading Split up to New Root Crown
-      if (step === 1) {
-        soundFx.playCascadeSplit(1);
-        return;
-      }
-      if (step === 2) {
-        soundFx.playCascadeSplit(2);
-        return;
-      }
-      if (step === 3) {
-        soundFx.playCascadeSplit(3);
-        return;
-      }
-      break;
-    case 11: // Delete Leaf / Internal Predecessor swap
-      if (step === 1) {
-        soundFx.playDeletePop();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playPredecessorSwap();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playBorrowRotate();
-        return;
-      }
-      break;
-    case 12: // Borrow & Merge
-      if (step === 1) {
-        soundFx.playDeletePop();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playBorrowRotate();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playOverflow();
-        return;
-      }
-      if (step === 4) {
-        soundFx.playMergeFold();
-        return;
-      }
-      break;
-    case 13: // Trace Delete(5) -> Root Collapse (h -> h-1)
-      if (step === 1) {
-        soundFx.playDeletePop();
-        return;
-      }
-      if (step === 2 || step === 4) {
-        soundFx.playMergeFold();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playOverflow();
-        return;
-      }
-      if (step === 5) {
-        soundFx.playRootCollapse();
-        return;
-      }
-      break;
-    case 14: // Delete decision flowchart Q1/Q2/Q3
-      if (step >= 1) {
-        soundFx.playDecisionRelay(step);
-        return;
-      }
-      break;
-    case 18: // Python delete & predecessor
-      if (step === 2) {
-        soundFx.playPredecessorSwap();
-        return;
-      }
-      break;
-    case 20: // Live Python typing handles its own Scissor-Switch keyboard & semantic stdout sounds
-      return;
-    case 22: // Tree height N_max vs N_min fan-out
-      if (step === 1) {
-        soundFx.playTreeGrowth('max');
-        return;
-      }
-      if (step === 2) {
-        soundFx.playTreeGrowth('min');
-        return;
-      }
-      if (step === 3) {
-        soundFx.playBalanceLevel();
-        return;
-      }
-      break;
-    case 23: // Time complexity finale: Scale Showdown (10^9 keys -> 5 levels)
-      if (step === 4) {
-        soundFx.playScaleCollapse();
-        return;
-      }
-      break;
-    case 24: // Average complexity geometric probability decay
-      if (step >= 1 && step <= 3) {
-        soundFx.playDecayProbability(step);
-        return;
-      }
-      break;
-    case 25: // RAM silicon burst vs HDD mechanical seek
-      if (step === 1) {
-        soundFx.playRamVsDisk('ram');
-        return;
-      }
-      if (step === 2) {
-        soundFx.playRamVsDisk('disk');
-        return;
-      }
-      break;
-    case 26: // Space complexity recursion stack push/pop
-      if (step === 2) {
-        soundFx.playStackFrame('push');
-        return;
-      }
-      if (step === 3) {
-        soundFx.playStackFrame('pop');
-        return;
-      }
-      break;
-    case 28: // B+ Tree Range Scan
-      if (step === 1) {
-        soundFx.playBisectProbe(1);
-        return;
-      }
-      if (step === 2) {
-        soundFx.playRangeScan(5);
-        return;
-      }
-      if (step === 3) {
-        soundFx.playSuccess();
-        return;
-      }
-      break;
-    case 29: // B+ Tree Copy-up
-      if (step === 1) {
-        soundFx.playSlotShiftSlide();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playCopyUp();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playSuccess();
-        return;
-      }
-      break;
-    case 30: // B* Tree Redistribute
-      if (step === 1) {
-        soundFx.playSlotShiftSlide();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playBorrowRotate();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playBalanceLevel();
-        return;
-      }
-      break;
-    case 31: // B* Tree Split 2->3
-      if (step === 1) {
-        soundFx.playOverflow();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playBStarSplit2to3();
-        return;
-      }
-      if (step === 3) {
-        soundFx.playSuccess();
-        return;
-      }
-      break;
-    case 33: // XFS Free-space problem
-      if (step === 1) {
-        soundFx.playAlert();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playDiskAlloc();
-        return;
-      }
-      break;
-    case 34: // XFS bnobt & cntbt
-      if (step === 1 || step === 3) {
-        soundFx.playDiskSeek();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playXfsDualIndexSync('alloc');
-        return;
-      }
-      if (step === 4) {
-        soundFx.playXfsDualIndexSync('coalesce');
-        return;
-      }
-      break;
-    case 35: // XFS Alloc & Reclaim dual B+ tree sync
-      if (step === 2) {
-        soundFx.playXfsDualIndexSync('alloc');
-        return;
-      }
-      if (step === 3) {
-        soundFx.playXfsDualIndexSync('coalesce');
-        return;
-      }
-      if (step === 4) {
-        soundFx.playSparkleChime();
-        return;
-      }
-      break;
-    case 36: // Copy-on-Write Problem (Torn Write & 10TB Snapshot)
-      if (step === 1) {
-        soundFx.playRootCollapse();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playDiskSeek();
-        return;
-      }
-      break;
-    case 37: // Copy-on-Write Path Copying & Snapshot O(1)
-      if (step === 1) {
-        soundFx.playBStarSplit2to3();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playXfsDualIndexSync('alloc');
-        return;
-      }
-      if (step === 3) {
-        soundFx.playSparkleChime();
-        return;
-      }
-      break;
-    case 38: // Atomic Commit, Wandering Tree & Summary
-      if (step === 1) {
-        soundFx.playRootCollapse();
-        return;
-      }
-      if (step === 2) {
-        soundFx.playSparkleChime();
-        return;
-      }
-      break;
-    default:
-      break;
-  }
-  soundFx.playStepTick(step, maxStep, theme);
 }
 
 // Podium controls
@@ -472,7 +112,6 @@ function isAnyModalOpen(): boolean {
 
 function closeShortcutsModal(): void {
   shortcutsModal.hidden = true;
-  soundFx.playModal(false);
   if (!isAnyModalOpen() && savedFocusBeforeModal) {
     savedFocusBeforeModal.focus();
     savedFocusBeforeModal = null;
@@ -488,7 +127,6 @@ function toggleShortcutsModal(): void {
     savedFocusBeforeModal = document.activeElement as HTMLElement | null;
   }
   shortcutsModal.hidden = false;
-  soundFx.playModal(true);
   shortcutsClose.focus();
 }
 
@@ -505,13 +143,11 @@ function openCodeZoom(title: string, startLine: number, endLine: number, highlig
     zoomable: false,
   });
   codeZoomModal.hidden = false;
-  soundFx.playCodeZoom(true);
   codeZoomBody.focus();
 }
 
 function closeCodeZoom(): void {
   codeZoomModal.hidden = true;
-  soundFx.playCodeZoom(false);
   if (!isAnyModalOpen() && savedFocusBeforeModal) {
     savedFocusBeforeModal.focus();
     savedFocusBeforeModal = null;
@@ -562,13 +198,11 @@ function openFullView(slide: SlideDef): void {
 
   fullViewBody.innerHTML = parts.join('');
   fullViewModal.hidden = false;
-  soundFx.playModal(true);
   fullViewBody.focus();
 }
 
 function closeFullView(): void {
   fullViewModal.hidden = true;
-  soundFx.playModal(false);
   if (!isAnyModalOpen() && savedFocusBeforeModal) {
     savedFocusBeforeModal.focus();
     savedFocusBeforeModal = null;
@@ -687,11 +321,8 @@ function syncCurrentSlide(playTransitionFrom?: number, forceEntrance = false): v
   lastRenderedStep.set(slide.number, step);
   currentSlideNumber = slide.number;
 
-  // Sync body canvas backdrop & chapter acoustic theme seamlessly
+  // Sync body canvas backdrop seamlessly
   document.body.dataset.slideTheme = slide.theme;
-  const chapterSoundTheme = getChapterThemeForSlide(slide.number);
-  soundFx.setChapterTheme(chapterSoundTheme);
-  updateAudioButtonTitle(chapterSoundTheme);
 
   // Update top kinetic progress ribbon & podium bar
   topProgressFill.style.transform = `scaleX(${slide.number / ALL_SLIDES.length})`;
@@ -740,39 +371,15 @@ deck.on('slidechanged', (event: unknown) => {
   const ev = event as { indexh?: number };
   const prevNum = currentSlideNumber;
   const nextNum = (ev.indexh ?? 0) + 1;
-  if (prevNum !== nextNum) {
-    const prevTheme = getChapterThemeForSlide(prevNum);
-    const nextTheme = getChapterThemeForSlide(nextNum);
-    soundFx.setChapterTheme(nextTheme);
-    if (prevTheme !== nextTheme) {
-      soundFx.playChapterIdent(nextTheme);
-    } else {
-      soundFx.playSlideWhoosh(nextNum > prevNum ? 'next' : 'prev', nextTheme);
-    }
-  }
   syncCurrentSlide(prevNum !== nextNum ? prevNum : undefined);
 });
 
 deck.on('fragmentshown', () => {
   syncCurrentSlide();
-  const h = deck?.getIndices().h ?? 0;
-  const slide = ALL_SLIDES[h];
-  if (slide) {
-    const step = getCurrentStepForSection(slideSections[h]);
-    const theme = getChapterThemeForSlide(slide.number);
-    playSemanticStepSound(slide.number, step, slide.stepCount, theme);
-  }
 });
 
 deck.on('fragmenthidden', () => {
   syncCurrentSlide();
-  const h = deck?.getIndices().h ?? 0;
-  const slide = ALL_SLIDES[h];
-  if (slide) {
-    const step = getCurrentStepForSection(slideSections[h]);
-    const theme = getChapterThemeForSlide(slide.number);
-    soundFx.playStepTick(step, slide.stepCount, theme);
-  }
 });
 
 deck.on('overviewshown', () => {
@@ -825,7 +432,6 @@ deckRoot.addEventListener('contextmenu', (ev) => {
   }
 
   ev.preventDefault();
-  soundFx.unlock();
 
   const h = deck.getIndices().h ?? 0;
   const step = getCurrentStepForSection(slideSections[h]);
@@ -921,16 +527,10 @@ document.getElementById('ghost-fs-btn')?.addEventListener('click', (e) => {
   toggleFullscreen();
 });
 
-ghostAudioBtn?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  toggleAudio();
-});
-
-// Unlock Web Audio cleanly on first user gesture & spawn semantic interactive feedback
+// Spawn semantic interactive click ripples
 window.addEventListener(
   'pointerdown',
   (ev) => {
-    soundFx.unlock();
     if (ev.button !== 0) return;
     const target = ev.target as HTMLElement | null;
     if (!target) return;
@@ -943,123 +543,70 @@ window.addEventListener(
     if (extCard) {
       const ok = Number(extCard.dataset.extLen ?? 0) >= 10;
       spawnRipple(ev.clientX, ev.clientY, ok ? 'emerald' : 'red');
-      if (ok) soundFx.playSuccess();
-      else soundFx.playAlert();
       return;
     }
 
     const s03Probe = target.closest<HTMLElement>('[data-s03-probe]');
     if (s03Probe) {
-      const mode = s03Probe.dataset.s03Probe;
-      const ok = mode === 'search';
+      const ok = s03Probe.dataset.s03Probe === 'search';
       spawnRipple(ev.clientX, ev.clientY, ok ? 'emerald' : 'amber');
-      if (ok) soundFx.playSuccess();
-      else soundFx.playAlert();
       return;
     }
 
-    const s26Btn = target.closest<HTMLElement>('.s26-qbtn');
-    if (s26Btn) {
+    if (target.closest('.s26-qbtn')) {
       spawnRipple(ev.clientX, ev.clientY, 'emerald');
-      const app = s26Btn.dataset.qapp;
-      if (app === '1') soundFx.playRangeScan(3);
-      else if (app === '2') soundFx.playDiskSeek();
-      else soundFx.playRangeScan(4);
       return;
     }
 
     const s29Sim = target.closest<HTMLElement>('[data-s29-sim]');
     if (s29Sim) {
       const sim = s29Sim.dataset.s29Sim;
-      if (sim === '2') {
-        spawnRipple(ev.clientX, ev.clientY, 'amber');
-        soundFx.playXfsDualIndexSync('alloc');
-      } else if (sim === '3') {
-        spawnRipple(ev.clientX, ev.clientY, 'emerald');
-        soundFx.playXfsDualIndexSync('coalesce');
-      } else {
-        spawnRipple(ev.clientX, ev.clientY, 'cobalt');
-        soundFx.playClick();
-      }
+      if (sim === '2') spawnRipple(ev.clientX, ev.clientY, 'amber');
+      else if (sim === '3') spawnRipple(ev.clientX, ev.clientY, 'emerald');
+      else spawnRipple(ev.clientX, ev.clientY, 'cobalt');
       return;
     }
 
     if (target.closest('.s11-card-borrow')) {
       spawnRipple(ev.clientX, ev.clientY, 'emerald');
-      soundFx.playBorrowRotate();
       return;
     }
 
     if (target.closest('.s11-card-merge')) {
       spawnRipple(ev.clientX, ev.clientY, 'amber');
-      soundFx.playMergeFold();
       return;
     }
 
-    const mBtn = target.closest<HTMLElement>('[data-mval]');
-    if (mBtn) {
+    if (target.closest('[data-mval]')) {
       spawnRipple(ev.clientX, ev.clientY, 'cobalt');
-      soundFx.playOrderDial(Number(mBtn.dataset.mval ?? 4));
       return;
     }
 
     const s04Btn = target.closest<HTMLElement>('.s04-probe-btn');
     if (s04Btn) {
-      const val = Number(s04Btn.dataset.probe ?? 65);
-      const isDirect = val === 50;
-      const port = val < 20 ? 0 : val < 50 ? 1 : val < 80 ? 2 : 3;
+      const isDirect = Number(s04Btn.dataset.probe ?? 65) === 50;
       spawnRipple(ev.clientX, ev.clientY, isDirect ? 'emerald' : 'cobalt');
-      soundFx.playIntervalGate(port, isDirect);
       return;
     }
 
     if (target.closest('.xfs-cell')) {
       spawnRipple(ev.clientX, ev.clientY, 'cobalt');
-      soundFx.playDiskSeek();
       return;
     }
 
-    if (target.closest('[data-role="reveal-ans"]')) {
+    if (target.closest('[data-role="reveal-ans"]') || target.closest('.rec-pill')) {
       spawnRipple(ev.clientX, ev.clientY, 'emerald');
-      soundFx.playSparkleChime();
-      return;
-    }
-
-    if (target.closest('.rec-pill')) {
-      spawnRipple(ev.clientX, ev.clientY, 'emerald');
-      soundFx.playSuccess();
       return;
     }
 
     const interactive = target.closest(
-      'button:not(#ghost-audio-btn), .toc-bar, .tr-key--clickable, .s05-card, .s18-click-row, [data-zoom-code]',
+      'button, .toc-bar, .tr-key--clickable, .s05-card, .s18-click-row, [data-zoom-code]',
     );
     if (interactive) {
       spawnRipple(ev.clientX, ev.clientY, 'cobalt');
-      soundFx.playClick();
     }
   },
   true,
-);
-
-// Subtle mechanical hover micro-tick on key interactive presentation controls (90ms anti-spam cooldown)
-let lastHoverTarget: Element | null = null;
-window.addEventListener(
-  'pointerover',
-  (ev) => {
-    const target = ev.target as HTMLElement | null;
-    if (!target) return;
-    const hit = target.closest(
-      '.s04-probe-btn, .tr-key--clickable, [data-mval], .s18-tab, .s26-qbtn, .ext-card, .xfs-cell, [data-s29-sim], .toc-bar, .s11-card-borrow, .s11-card-merge, .chd-pill',
-    );
-    if (hit && hit !== lastHoverTarget) {
-      lastHoverTarget = hit;
-      soundFx.playHoverTick();
-    } else if (!hit) {
-      lastHoverTarget = null;
-    }
-  },
-  { passive: true },
 );
 
 function togglePodiumBar(): void {
@@ -1115,7 +662,6 @@ shortcutsModal.addEventListener('click', (e) => {
 window.addEventListener(
   'keydown',
   (ev) => {
-    soundFx.unlock();
     const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
@@ -1199,10 +745,6 @@ window.addEventListener(
       ev.stopPropagation();
       ev.stopImmediatePropagation();
       togglePodiumBar();
-    } else if (key === 'a') {
-      ev.preventDefault();
-      ev.stopPropagation();
-      toggleAudio();
     }
   },
   true,

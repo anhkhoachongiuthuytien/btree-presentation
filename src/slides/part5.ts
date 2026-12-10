@@ -1,7 +1,6 @@
 import type { SlideDef, TreeSceneSpec } from '../types';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
 import { xfsBlockRowHtml } from '../svg/illustrations';
-import { soundFx } from '../soundEffects';
 import { mountThankYouCanvas, type ThankYouController } from './thankYouVideo';
 
 const XFS_REFS = [
@@ -1891,17 +1890,11 @@ const slide26: SlideDef = {
       const timers: number[] = [];
       s26SpotlightTimers.set(ctx.slideEl, timers);
 
-      if (id === 1) soundFx.playRangeScan(4);
-      else if (id === 2) soundFx.playDiskSeek();
-      else soundFx.playBisectProbe(1);
-
       renderPhase(id, 0);
       [1, 2, 3].forEach((ph) => {
         timers.push(
           window.setTimeout(() => {
             renderPhase(id, ph);
-            if (ph < 3) soundFx.playStepTick(ph, 3, 'ch5');
-            else soundFx.playSuccess();
           }, ph * 880),
         );
       });
@@ -1957,7 +1950,6 @@ const slide26: SlideDef = {
           e.stopPropagation();
           stopS26Timers(ctx.slideEl);
           const ph = Number(btn.dataset.jumpPhase);
-          soundFx.playStepTick(ph + 1, 4, 'ch5');
           renderPhase(id, ph);
         });
       });
@@ -1996,7 +1988,6 @@ const slide26: SlideDef = {
       const id = Number(ctx.slideEl.dataset.expandedApp || '1');
       const cur = Number(ctx.slideEl.dataset.spPhase || '0');
       const next = (cur + 1) % 4;
-      soundFx.playStepTick(next + 1, 4, 'ch5');
       renderPhase(id, next);
     });
 
@@ -2006,7 +1997,6 @@ const slide26: SlideDef = {
       const id = Number(ctx.slideEl.dataset.expandedApp || '1');
       const cur = Number(ctx.slideEl.dataset.spPhase || '0');
       const next = (cur + 1) % 4;
-      soundFx.playStepTick(next + 1, 4, 'ch5');
       renderPhase(id, next);
     });
 
@@ -2018,7 +2008,6 @@ const slide26: SlideDef = {
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-close]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      soundFx.playOrderDial(2);
       closeSpotlight();
     });
 
@@ -2026,7 +2015,6 @@ const slide26: SlideDef = {
       if (e.key === 'Escape' && !spotlight.hidden) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        soundFx.playOrderDial(2);
         closeSpotlight();
       }
     });
@@ -3260,20 +3248,11 @@ const slide31: SlideDef = {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const st = Number(btn.dataset.c37Step);
-        if (st === 1) soundFx.playBStarSplit2to3();
-        else if (st === 2) soundFx.playXfsDualIndexSync('alloc');
-        else if (st === 3) soundFx.playSparkleChime();
-        else soundFx.playOrderDial(3);
         renderC37Tree(ctx.slideEl, st, ctx.getReducedMotion());
       });
     });
   },
-  renderStep(step, prev, ctx) {
-    if (prev !== null && prev !== step) {
-      if (step === 1) soundFx.playBStarSplit2to3();
-      else if (step === 2) soundFx.playXfsDualIndexSync('alloc');
-      else if (step === 3) soundFx.playSparkleChime();
-    }
+  renderStep(step, _prev, ctx) {
     renderC37Tree(ctx.slideEl, step, ctx.getReducedMotion());
   },
   cancelAnimations(slideEl) {
@@ -3567,18 +3546,11 @@ const slide32: SlideDef = {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const st = Number(btn.dataset.c38Step);
-        if (st === 1) soundFx.playRootCollapse();
-        else if (st === 2) soundFx.playSparkleChime();
-        else soundFx.playOrderDial(3);
         renderC38CleanState(ctx.slideEl, st, ctx.getReducedMotion());
       });
     });
   },
-  renderStep(step, prev, ctx) {
-    if (prev !== null && prev !== step) {
-      if (step === 1) soundFx.playRootCollapse();
-      else if (step === 2) soundFx.playSparkleChime();
-    }
+  renderStep(step, _prev, ctx) {
     renderC38CleanState(ctx.slideEl, step, ctx.getReducedMotion());
   },
 };

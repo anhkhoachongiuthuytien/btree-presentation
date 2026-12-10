@@ -1,7 +1,6 @@
 import type { SlideDef, TreeSceneSpec } from '../types';
 import { renderPythonWindow, updateCodeHighlight, highlightPythonLine } from '../pythonCode';
 import { renderTreeScene, cancelTreeAnimations } from '../svg/treeRenderer';
-import { soundFx } from '../soundEffects';
 
 function triggerStepPulse(el: HTMLElement, reducedMotion: boolean): void {
   if (reducedMotion) return;
@@ -1007,11 +1006,6 @@ function renderSlide16State(
       reducedMotion: reducedMotion || !animateTransition,
       durationMs: 350,
     });
-    if (animateTransition && !reducedMotion) {
-      if (p.sfx === 'borrow') soundFx.playBorrowRotate();
-      else if (p.sfx === 'merge') soundFx.playMergeFold();
-      else if (p.sfx === 'done') soundFx.playSuccess();
-    }
   };
 
   if (manualPhase !== undefined) {
@@ -1501,29 +1495,18 @@ function playPyDemoStep(
     const curLine = linesToType[lineIdx];
     if (charIdx < curLine.length) {
       const ch = curLine[charIdx];
-      const colRatio = curLine.length > 1 ? charIdx / (curLine.length - 1) : 0.5;
       charIdx++;
-      soundFx.playKeystroke(ch, colRatio);
       const isPunct = /[\[\](){}=:,.'"\+\-\*\/]/.test(ch);
       const base = ch === ' ' ? 32 : isPunct ? 36 : 27;
       const jitter = Math.floor(Math.random() * 12);
       rt.timerId = window.setTimeout(tick, base + jitter);
     } else if (lineIdx < linesToType.length - 1) {
-      soundFx.playKeystroke('\n');
       lineIdx++;
       charIdx = 0;
       rt.timerId = window.setTimeout(tick, 155);
     } else {
-      if (step > 0) {
-        soundFx.playKeystroke('\n');
-        soundFx.playPythonExecHum();
-      }
       rt.timerId = window.setTimeout(() => {
         rt.timerId = null;
-        if (step === 1) soundFx.playCascadeSplit(1);
-        else if (step === 2) soundFx.playCascadeSplit(2);
-        else if (step === 3) soundFx.playTerminalRun();
-        else if (step === 4) soundFx.playBorrowRotate();
         finishStep();
       }, 175);
     }

@@ -6,7 +6,6 @@
 //          bursts & comet-tail parabolic flight -> "CẢM ƠN ĐÃ LẮNG NGHE!"
 // ============================================================================
 
-import { soundFx } from '../soundEffects';
 
 export interface AlphaEntry {
   key: number; // 1..29
@@ -529,8 +528,6 @@ export function mountThankYouCanvas(
         insertedKeys = activeInsert.insertedKeys;
         if (curIdx > lastSoundInsert) {
           lastSoundInsert = curIdx;
-          if (activeInsert.didSplit) soundFx.playBStarSplit2to3();
-          else soundFx.playStepTick(curIdx + 1, INSERT_ORDER.length, 'ch2');
         }
       } else {
         activeTree = { id: 0, entries: [], children: [], leaf: true };
@@ -563,7 +560,6 @@ export function mountThankYouCanvas(
           hitKeySet.add(ev.slot.searchKey);
           if (i > lastSoundSearch) {
             lastSoundSearch = i;
-            soundFx.playStepTick(i + 1, MESSAGE_SLOTS.length, 'ch5');
           }
           if (i > lastSparkSearch) {
             lastSparkSearch = i;
@@ -579,7 +575,6 @@ export function mountThankYouCanvas(
 
     if (inFinale && !playedFinaleSound) {
       playedFinaleSound = true;
-      soundFx.playSparkleChime();
       spawnConfetti();
       const midSlot = bannerSlots[Math.floor(bannerSlots.length / 2)];
       emitSparks(midSlot.x, midSlot.y, 24, ['#FACC15', '#38BDF8', '#22C55E', '#FFFFFF']);
