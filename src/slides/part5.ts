@@ -1853,8 +1853,6 @@ const slide26: SlideDef = {
             <div class="s26-sp-info">
               <div class="s26-sp-specs" data-role="sp-specs"></div>
               <div class="s26-sp-timeline" data-role="sp-timeline"></div>
-              <div class="s26-sp-vs" data-role="sp-vs"></div>
-              <div class="s26-takeaway" data-role="sp-takeaway"></div>
             </div>
           </div>
         </div>
@@ -1868,8 +1866,6 @@ const slide26: SlideDef = {
     const spSvg = ctx.slideEl.querySelector<HTMLElement>('[data-role="sp-svg"]')!;
     const spSpecs = ctx.slideEl.querySelector<HTMLElement>('[data-role="sp-specs"]')!;
     const spTimeline = ctx.slideEl.querySelector<HTMLElement>('[data-role="sp-timeline"]')!;
-    const spVs = ctx.slideEl.querySelector<HTMLElement>('[data-role="sp-vs"]')!;
-    const spTakeaway = ctx.slideEl.querySelector<HTMLElement>('[data-role="sp-takeaway"]')!;
     const cards = Array.from(ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card'));
 
     const renderPhase = (id: number, phase: number) => {
@@ -1934,12 +1930,6 @@ const slide26: SlideDef = {
           renderPhase(id, ph);
         });
       });
-
-      spVs.innerHTML = `
-        <div class="s26-vs-row is-bad"><span>✕</span><p>${d.versus.bad}</p></div>
-        <div class="s26-vs-row is-good"><span>✓</span><p>${d.versus.good}</p></div>
-      `;
-      spTakeaway.innerHTML = `<strong>Điểm mấu chốt:</strong> ${d.takeaway}`;
 
       stopS26Timers(ctx.slideEl);
       renderPhase(id, 0);
