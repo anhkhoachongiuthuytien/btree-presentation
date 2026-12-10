@@ -6253,6 +6253,20 @@ button.stack-frame:hover {
   font-size: 13.5px;
 }
 
+.s29-index-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 20px !important;
+}
+
+.s29-index-box h3 {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+
 .idx-row {
   display: flex;
   justify-content: space-between;
@@ -6260,19 +6274,23 @@ button.stack-frame:hover {
   background: var(--panel-bg);
   border: 1.5px solid #bfdbfe;
   border-radius: 8px;
-  padding: 8px 10px;
-  margin-bottom: 8px;
+  padding: 14px 14px;
+  margin-bottom: 0;
+}
+
+.idx-name strong {
+  font-size: 16px;
 }
 
 .idx-name small {
   display: block;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .idx-val {
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--title-blue);
   white-space: nowrap;
@@ -6283,7 +6301,8 @@ button.stack-frame:hover {
 }
 
 .idx-note {
-  font-size: 13.5px !important;
+  font-size: 14.5px !important;
+  line-height: 1.45;
   color: var(--ink-muted) !important;
 }
 

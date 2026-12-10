@@ -2448,10 +2448,10 @@ const ADDR_400_411 = Array.from({ length: 12 }, (_, i) => 400 + i);
 
 const slide29: SlideDef = {
   number: 30,
-  title: 'Cấp phát, thu hồi và hỏi đáp',
+  title: 'Cấp phát và thu hồi trên XFS',
   chapter: '5. Các biến thể và ứng dụng · XFS',
   theme: 'xfs-blue',
-  stepCount: 4,
+  stepCount: 3,
   leadIn: '“Từ một khóa 17 đến một vùng trống dài 12 block, ta đều dùng thứ tự để chọn đúng nhánh. Nhóm 10 cảm ơn thầy cô và các bạn. Mọi người muốn xem lại bước nào?”',
   fullScript:
     'Slide cuối cùng minh họa trọn vẹn vòng đời cấp phát và thu hồi trên vùng (400, 12): Bước 1, trước khi cấp phát, toàn bộ 12 block từ 400 đến 411 đang trống; bnobt lưu (400, 12) và cntbt lưu (12, 400). Bước 2, XFS cấp 10 block đầu (400–409) cho tệp, còn dư 410–411; cả hai cây cùng cập nhật thành (410, 2) và (2, 410). Bước 3, khi tệp trả lại 400–409, kiểm tra 400 + 10 = 410 khớp ngay đầu vùng trống kế bên nên gộp thành 400–411 và khôi phục (400, 12) / (12, 400) trên cả hai chỉ mục. Lưu ý: gộp vùng trống là nối các block liền nhau trên đĩa, khác với gộp nút cân bằng cây. Nhóm 10 xin cảm ơn thầy cô và các bạn đã lắng nghe!',
@@ -2533,23 +2533,6 @@ const slide29: SlideDef = {
               </div>
               <p class="idx-note">Cả <code>bnobt</code> và <code>cntbt</code> đều cập nhật đồng bộ theo đúng thứ tự trường.</p>
             </div>
-
-            <div class="canva-card s29-qa" data-role="qa-box">
-              <div class="qa-kicker">Hỏi đáp · Nhóm 10</div>
-              <p class="qa-q"><strong>Câu hỏi chốt:</strong> Vừa rồi, thứ được gộp là <em>vùng block</em> hay <em>nút cây</em>?</p>
-              <button type="button" class="inline-action-btn inline-action-btn--primary" data-role="reveal-ans">Hiện đáp án</button>
-              <div class="qa-ans" data-role="qa-ans" hidden>
-                <strong>Hai vùng trống liền kề trên đĩa (400–409 + 410–411 → 400–411)!</strong><br/>
-                <small>Gộp vùng trống là nối block liền nhau. Gộp nút là cân bằng cây.</small>
-              </div>
-            </div>
-
-            <div class="s29-summary-card">
-              <div class="s29-sum-head"><span>TỔNG KẾT · B-TREE</span><span>NHÓM 10</span></div>
-              <div class="s29-sum-row"><i>01</i><span><strong>Cân bằng O(log<sub>M</sub> N)</strong> · mọi lá cùng độ sâu</span></div>
-              <div class="s29-sum-row"><i>02</i><span><strong>Tối ưu I/O đĩa</strong> · 1 nút = 1 trang (4–16 KB)</span></div>
-              <div class="s29-sum-row"><i>03</i><span><strong>Ứng dụng thực tế</strong> · InnoDB, HFS+, XFS</span></div>
-            </div>
           </aside>
         </div>
 
@@ -2568,22 +2551,8 @@ const slide29: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s29-sim]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        renderSlide29State(Number(btn.dataset.s29Sim), ctx.slideEl, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.s29Sim));
       });
-    });
-
-    const ansBtn = ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="reveal-ans"]')!;
-    const ansBox = ctx.slideEl.querySelector<HTMLElement>('[data-role="qa-ans"]')!;
-    const qaQ = ctx.slideEl.querySelector<HTMLElement>('.s29-qa .qa-q')!;
-    const qaBoxEl = ctx.slideEl.querySelector<HTMLElement>('[data-role="qa-box"]')!;
-    ansBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willShow = ansBox.hidden;
-      ansBox.hidden = !willShow;
-      qaQ.hidden = willShow;
-      qaBoxEl.classList.remove('is-dim');
-      qaBoxEl.classList.add('is-active-card');
-      ansBtn.textContent = willShow ? 'Xem lại câu hỏi' : 'Hiện đáp án';
     });
 
     // Click block 409 or 410 (or any block in row 2) to inspect status without advancing slide
@@ -2612,9 +2581,6 @@ function renderSlide29State(step: number, slideEl: HTMLElement, reducedMotion: b
   const reqTag = slideEl.querySelector<HTMLElement>('[data-role="req-tag"]')!;
   const bnoVal = slideEl.querySelector<HTMLElement>('[data-role="bnobt-val"]')!;
   const cntVal = slideEl.querySelector<HTMLElement>('[data-role="cntbt-val"]')!;
-  const qaBox = slideEl.querySelector<HTMLElement>('[data-role="qa-box"]')!;
-  const ansBox = slideEl.querySelector<HTMLElement>('[data-role="qa-ans"]')!;
-  const ansBtn = slideEl.querySelector<HTMLButtonElement>('[data-role="reveal-ans"]')!;
   const syncPill = slideEl.querySelector<HTMLElement>('[data-role="sync-pill"]')!;
   const syncSvg = slideEl.querySelector<HTMLElement>('[data-role="sync-svg"]')!;
 
@@ -2628,19 +2594,13 @@ function renderSlide29State(step: number, slideEl: HTMLElement, reducedMotion: b
   r2.classList.toggle('is-dim', step < 2);
   r2.classList.toggle('is-active-card', step === 2);
   r3.classList.toggle('is-dim', step < 3);
-  r3.classList.toggle('is-active-card', step === 3);
-  qaBox.classList.toggle('is-dim', step < 4);
-  qaBox.classList.toggle('is-active-card', step === 4);
+  r3.classList.toggle('is-active-card', step >= 3);
 
   if (step === 0) {
     reqTag.textContent = 'Toàn bộ đoạn 400–411 đang trống (12 block)';
     bnoVal.innerHTML = '(400, 12)';
     cntVal.innerHTML = '(12, 400)';
     syncPill.textContent = 'Cùng trỏ vào vùng trống (400, 12)';
-    ansBox.hidden = true;
-    const qaQEl = slideEl.querySelector<HTMLElement>('.s29-qa .qa-q');
-    if (qaQEl) qaQEl.hidden = false;
-    ansBtn.textContent = 'Hiện đáp án';
   } else if (step === 1) {
     reqTag.innerHTML = 'Yêu cầu <strong>10 block</strong> → block cuối được cấp sẽ là?';
     bnoVal.innerHTML = '(400, 12)';
