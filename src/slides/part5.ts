@@ -2823,12 +2823,36 @@ const slide30: SlideDef = {
           </div>
         </div>
 
-        <div class="canva-card s27-extents" data-role="cow-accounts">
+        <div class="canva-card s27-extents cow36-accounts" data-role="cow-accounts">
           <div class="s27-ext-head">
             <strong>6 nhóm tài khoản mẫu trong B-tree — chỉ <code>#42</code> thay đổi số dư</strong>
-            <span class="ext-hint">Nhấn từng tài khoản để kiểm tra: cần ghi mới hay dùng chung con trỏ?</span>
+            <span class="ext-hint">Nhấn từng tài khoản để kiểm tra: dùng chung hay ghi mới?</span>
           </div>
-          <div class="ext-grid">
+
+          <div class="cow36-mini-tree" aria-hidden="true">
+            <svg viewBox="0 0 1140 84" preserveAspectRatio="none">
+              <!-- Shared pointers from Root v1 & Root v2 to unchanged leaves (cols 0,1,3,4,5) -->
+              <path d="M 380 28 C 240 44, 150 52, 95 80" fill="none" stroke="#93c5fd" stroke-width="2" />
+              <path d="M 395 28 C 335 46, 305 58, 285 80" fill="none" stroke="#93c5fd" stroke-width="2" />
+              <path d="M 435 28 C 520 46, 610 56, 665 80" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-dasharray="5 4" />
+              <path d="M 730 28 C 700 48, 680 60, 665 80" fill="none" stroke="#86efac" stroke-width="2" />
+              <path d="M 755 28 C 805 46, 835 58, 855 80" fill="none" stroke="#86efac" stroke-width="2" />
+              <path d="M 775 28 C 905 44, 990 54, 1045 80" fill="none" stroke="#86efac" stroke-width="2" />
+              <!-- Changed path #42 (col 2, x=475): v1 old vs v2 new -->
+              <path d="M 415 28 C 435 48, 455 60, 466 80" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="4 3" />
+              <path d="M 705 28 C 600 44, 510 54, 484 80" fill="none" stroke="#16a34a" stroke-width="3" />
+              <!-- Root v1 & Root v2 pills -->
+              <rect x="315" y="4" width="160" height="26" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" />
+              <text x="395" y="21" text-anchor="middle" fill="#1e3a8a" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="800">Root v1 (00:00)</text>
+              <rect x="665" y="4" width="160" height="26" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8" />
+              <text x="745" y="21" text-anchor="middle" fill="#14532d" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="800">Root v2 (Mới)</text>
+              <!-- Center callout label -->
+              <rect x="505" y="6" width="130" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="570" y="21" text-anchor="middle" fill="#334155" font-family="'Be Vietnam Pro', sans-serif" font-size="11.5" font-weight="700">Dùng chung 5/6 lá</text>
+            </svg>
+          </div>
+
+          <div class="ext-grid cow36-grid">
             ${COW_ACCOUNTS.map(
               (acc, idx) => `
               <button type="button" class="ext-card cow-acc-card ${acc.changed ? 'is-target-acc' : ''}" style="--ei:${idx}" data-changed="${acc.changed ? '1' : '0'}">
@@ -2837,6 +2861,12 @@ const slide30: SlideDef = {
               </button>
             `,
             ).join('')}
+          </div>
+
+          <div class="cow36-stat-bar">
+            <div class="cow36-stat"><span>Nhánh không đổi</span><strong>5 / 6 lá (0 byte copy)</strong></div>
+            <div class="cow36-stat is-hl"><span>Nhánh thay đổi (#42)</span><strong>Ghi mới h + 1 trang</strong></div>
+            <div class="cow36-stat"><span>So với sao chép toàn cây</span><strong>O(log<sub>M</sub> N) thay vì O(N)</strong></div>
           </div>
         </div>
 
