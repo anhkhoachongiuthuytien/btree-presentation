@@ -8726,7 +8726,7 @@ button.stack-frame:hover {
 .s18-bar-fill {
   height: 100%;
   border-radius: 1px;
-  transition: width 260ms ease;
+  transition: width 640ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .s18-bar-fill.is-bst { background: #64748b; }
@@ -8739,6 +8739,14 @@ button.stack-frame:hover {
   gap: 10px;
   padding-top: 8px;
   border-top: 1px solid #e2e8f0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s18-summary-metrics.is-shown {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .s18-metric-item {
@@ -8821,17 +8829,40 @@ button.stack-frame:hover {
   font-weight: 700;
   display: grid;
   place-items: center;
+  transition: opacity 220ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease, color 180ms ease;
 }
 
 .s18-kcell.is-dim {
-  opacity: 0.42;
+  opacity: 0.36;
   background: #f8fafc;
+}
+
+.s18-kcell.is-mid {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #004aad;
+  transform: scale(1.08);
 }
 
 .s18-kcell.is-hit {
   background: #004aad;
   border-color: #004aad;
   color: #ffffff;
+  transform: scale(1.08);
+}
+
+.s18-kcell.is-slot-empty {
+  border-style: dashed;
+  border-color: #94a3b8;
+  background: #f8fafc;
+  color: #94a3b8;
+}
+
+.s18-kcell.is-shifting-now {
+  background: #dbeafe;
+  border-color: #2563eb;
+  color: #0b226b;
+  transform: translateX(3px);
 }
 
 .s18-kcell.is-shifted {
@@ -8844,6 +8875,7 @@ button.stack-frame:hover {
   background: #0b226b;
   border-color: #0b226b;
   color: #ffffff;
+  transform: scale(1.08);
 }
 
 .s18-hw-table {
@@ -8861,6 +8893,14 @@ button.stack-frame:hover {
   gap: 8px;
   font-size: 12.5px;
   color: var(--ink);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s18-hw-row.is-shown {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 .s18-hw-row b {
@@ -8886,6 +8926,14 @@ button.stack-frame:hover {
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s18-sum-foot.is-shown {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ============================================================================
