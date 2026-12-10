@@ -557,7 +557,7 @@ const slide16: SlideDef = {
   title: 'Python: _fix_underflow(parent, index)',
   chapter: '3. Cài đặt Python và trực quan hóa',
   theme: 'white',
-  stepCount: 3,
+  stepCount: 9,
   leadIn: '“Một phép mượn ở nút trong còn mang theo cả một khoảng giá trị. Nếu quên chuyển cạnh, khóa nhìn vẫn đúng nhưng tìm kiếm sẽ rẽ sai.”',
   fullScript:
     'Hàm _fix_underflow(parent, index) đóng vai trò bộ điều phối: nhận nút cha và chỉ số index của nút con đang thiếu khóa nên từng nút không cần con trỏ ngược về cha. Sau bước kiểm tra bảo vệ len(child.keys) >= min_keys, hàm xét đúng 3 hướng và ủy quyền sang 3 hàm nhỏ: (1) _borrow_from_left(parent, index) khi anh em trái dư khóa — kéo parent.keys[index-1] xuống đầu child, đưa left.keys.pop() lên cha, và chuyển left.children.pop() nếu là nút trong; (2) _borrow_from_right(parent, index) đối xứng với anh em phải; (3) _merge(parent, index) (hoặc index - 1 nếu là con cuối cùng) rút separator = parent.keys.pop(index), gộp left + separator + right và bỏ con phải khỏi parent.',
@@ -583,7 +583,7 @@ const slide16: SlideDef = {
           <h1 class="slide-title"><span>Borrow</span> và <span>Merge</span> (_fix_underflow)</h1>
           <div class="btn-row">
             <button type="button" class="inline-action-btn" data-role="s16-next-phase">Bước tiếp →</button>
-            <button type="button" class="inline-action-btn" data-role="s16-replay">↺ Chạy tự động</button>
+            <button type="button" class="inline-action-btn" data-role="s16-replay">↺ Về pha 1</button>
           </div>
         </header>
 
@@ -647,17 +647,19 @@ const slide16: SlideDef = {
       </div>
     `;
 
+    const branchStartStep = (branch: number): number => (branch <= 0 ? 0 : 1 + (branch - 1) * 3);
+
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-b16]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        renderSlide16State(Number(btn.dataset.b16), ctx.slideEl, ctx.getReducedMotion());
+        ctx.goToStep(branchStartStep(Number(btn.dataset.b16)));
       });
     });
 
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-b16-jump]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        renderSlide16State(Number(btn.dataset.b16Jump), ctx.slideEl, ctx.getReducedMotion());
+        ctx.goToStep(branchStartStep(Number(btn.dataset.b16Jump)));
       });
     });
 
@@ -665,19 +667,15 @@ const slide16: SlideDef = {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const [stStr, phStr] = (btn.dataset.s16Go ?? '1:0').split(':');
-        renderSlide16State(Number(stStr), ctx.slideEl, ctx.getReducedMotion(), Number(phStr));
+        const br = Number(stStr);
+        const ph = Number(phStr);
+        ctx.goToStep(br <= 0 ? 0 : branchStartStep(br) + Math.max(0, Math.min(2, ph)));
       });
     });
 
     const stepNextPhase = () => {
-      const activeStep = Number(ctx.slideEl.dataset.s16Step ?? '0');
-      if (activeStep === 0) {
-        renderSlide16State(1, ctx.slideEl, ctx.getReducedMotion(), 0);
-        return;
-      }
-      const curPhase = Number(ctx.slideEl.dataset.s16Phase ?? '0');
-      const nextPhase = (curPhase + 1) % 3;
-      renderSlide16State(activeStep, ctx.slideEl, ctx.getReducedMotion(), nextPhase);
+      const curGlobal = Number(ctx.slideEl.dataset.s16GlobalStep ?? '0');
+      ctx.goToStep(curGlobal < 9 ? curGlobal + 1 : 0);
     };
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-next-phase"]')?.addEventListener('click', (e) => {
@@ -692,8 +690,8 @@ const slide16: SlideDef = {
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-replay"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      const activeStep = Number(ctx.slideEl.dataset.s16Step ?? '1');
-      renderSlide16State(activeStep === 0 ? 1 : activeStep, ctx.slideEl, ctx.getReducedMotion());
+      const activeBranch = Number(ctx.slideEl.dataset.s16Step ?? '1');
+      ctx.goToStep(branchStartStep(activeBranch === 0 ? 1 : activeBranch));
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s16-zoom-all"]')?.addEventListener('click', (e) => {
@@ -702,7 +700,10 @@ const slide16: SlideDef = {
     });
   },
   renderStep(step, _prev, ctx) {
-    renderSlide16State(step, ctx.slideEl, ctx.getReducedMotion());
+    ctx.slideEl.dataset.s16GlobalStep = String(step);
+    const branch = step <= 0 ? 0 : step <= 3 ? 1 : step <= 6 ? 2 : 3;
+    const phase = step <= 0 ? 0 : (step - 1) % 3;
+    renderSlide16State(branch, ctx.slideEl, ctx.getReducedMotion(), phase);
   },
   cancelAnimations(slideEl) {
     clearSlide16Timers(slideEl);
@@ -1008,31 +1009,8 @@ function renderSlide16State(
     });
   };
 
-  if (manualPhase !== undefined) {
-    const clamped = Math.max(0, Math.min(phases.length - 1, manualPhase));
-    applyPhase(clamped, true);
-    return;
-  }
-
-  if (reducedMotion || phases.length <= 1) {
-    applyPhase(phases.length - 1, false);
-    return;
-  }
-
-  // Play Phase 0 immediately, then auto-advance briskly through Phase 1 -> Phase 2 to completion
-  applyPhase(0, false);
-  const timers: number[] = [];
-  let elapsed = 0;
-  for (let i = 1; i < phases.length; i++) {
-    elapsed += phases[i - 1].holdMs ?? 900;
-    const targetIdx = i;
-    const tid = window.setTimeout(() => {
-      if (slideEl.dataset.s16Step !== String(step)) return;
-      applyPhase(targetIdx, true);
-    }, elapsed);
-    timers.push(tid);
-  }
-  s16Timers.set(slideEl, timers);
+  const targetPhase = manualPhase !== undefined ? Math.max(0, Math.min(phases.length - 1, manualPhase)) : 0;
+  applyPhase(targetPhase, targetPhase > 0);
 }
 
 // ============================================================================

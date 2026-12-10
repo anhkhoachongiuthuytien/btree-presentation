@@ -41,6 +41,7 @@ export interface FullViewContent {
 export interface SlideContext {
   slideEl: HTMLElement;
   goToSlide: (slideNumber: number) => void;
+  goToStep: (step: number) => void;
   openCodeZoom: (title: string, startLine: number, endLine: number, highlightLines?: number[]) => void;
   getReducedMotion: () => boolean;
 }

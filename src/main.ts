@@ -215,6 +215,19 @@ function goToSlide(slideNumber: number): void {
   deck.slide(idx, 0, -1);
 }
 
+function goToStep(step: number): void {
+  if (!deck) return;
+  const h = deck.getIndices().h ?? 0;
+  const slide = ALL_SLIDES[h];
+  const maxStep = slide?.stepCount ?? 0;
+  const clamped = Math.min(Math.max(step, 0), maxStep);
+  deck.slide(h, 0, clamped - 1);
+  const actual = getCurrentStepForSection(slideSections[h]);
+  if (slide && lastRenderedStep.get(slide.number) !== actual) {
+    syncCurrentSlide();
+  }
+}
+
 // Mount all slides into the Reveal container
 for (const slide of ALL_SLIDES) {
   const sec = document.createElement('section');
@@ -256,6 +269,7 @@ for (const slide of ALL_SLIDES) {
   const ctx: SlideContext = {
     slideEl: stage,
     goToSlide,
+    goToStep,
     openCodeZoom,
     getReducedMotion,
   };

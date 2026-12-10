@@ -1835,7 +1835,7 @@ const slide26: SlideDef = {
             </div>
             <div class="s26-sp-acts">
               <button type="button" class="s26-mini-btn s26-mini-btn--next" data-sp-next>Bước tiếp →</button>
-              <button type="button" class="s26-mini-btn" data-sp-replay>↺ Chạy 4 pha</button>
+              <button type="button" class="s26-mini-btn" data-sp-replay>↺ Về pha 1</button>
               <button type="button" class="s26-mini-btn s26-mini-btn--close" data-sp-close>✕ Đóng (Esc)</button>
             </div>
           </div>
@@ -1878,25 +1878,6 @@ const slide26: SlideDef = {
       spTimeline.querySelectorAll<HTMLElement>('.s26-trace-step').forEach((el, idx) => {
         el.classList.toggle('is-now', idx === phase);
         el.classList.toggle('is-done', idx < phase);
-      });
-    };
-
-    const startAutoPhases = (id: number) => {
-      stopS26Timers(ctx.slideEl);
-      if (ctx.getReducedMotion()) {
-        renderPhase(id, 3);
-        return;
-      }
-      const timers: number[] = [];
-      s26SpotlightTimers.set(ctx.slideEl, timers);
-
-      renderPhase(id, 0);
-      [1, 2, 3].forEach((ph) => {
-        timers.push(
-          window.setTimeout(() => {
-            renderPhase(id, ph);
-          }, ph * 880),
-        );
       });
     };
 
@@ -1960,7 +1941,8 @@ const slide26: SlideDef = {
       `;
       spTakeaway.innerHTML = `<strong>Điểm mấu chốt:</strong> ${d.takeaway}`;
 
-      startAutoPhases(id);
+      stopS26Timers(ctx.slideEl);
+      renderPhase(id, 0);
     };
 
     cards.forEach((card) => {
@@ -1973,6 +1955,17 @@ const slide26: SlideDef = {
 
     spotlight.addEventListener('click', (e) => {
       e.stopPropagation();
+    });
+
+    spotlight.addEventListener('contextmenu', (e) => {
+      if (e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stopS26Timers(ctx.slideEl);
+      const id = Number(ctx.slideEl.dataset.expandedApp || '1');
+      const cur = Number(ctx.slideEl.dataset.spPhase || '0');
+      const prev = cur > 0 ? cur - 1 : 0;
+      renderPhase(id, prev);
     });
 
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-sp-open]').forEach((btn) => {
@@ -2002,8 +1995,9 @@ const slide26: SlideDef = {
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-replay]')?.addEventListener('click', (e) => {
       e.stopPropagation();
+      stopS26Timers(ctx.slideEl);
       const id = Number(ctx.slideEl.dataset.expandedApp || '1');
-      startAutoPhases(id);
+      renderPhase(id, 0);
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-close]')?.addEventListener('click', (e) => {

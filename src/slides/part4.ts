@@ -884,12 +884,21 @@ function stopS18Loop(slideEl: HTMLElement): void {
   }
 }
 
+const S18_OP_START: Record<number, number> = { 1: 0, 2: 3, 3: 8, 4: 13 };
+
+function resolveS18Step(step: number): { opIdx: number; tick: number } {
+  if (step <= 2) return { opIdx: 1, tick: Math.max(0, step) };
+  if (step <= 7) return { opIdx: 2, tick: step - 3 };
+  if (step <= 12) return { opIdx: 3, tick: step - 8 };
+  return { opIdx: 4, tick: 0 };
+}
+
 const slide18: SlideDef = {
   number: 19,
   title: 'Chi phí thời gian của ba thao tác',
   chapter: '4. Độ phức tạp thời gian và không gian',
   theme: 'white',
-  stepCount: 4,
+  stepCount: 13,
   leadIn: '“Tìm vị trí bằng bisect rất nhanh. Mở một ô trống ở giữa danh sách Python vẫn có thể phải dịch cả phần đuôi.”',
   fullScript:
     'Với search, mỗi mức ta chỉ đi một nhánh và dùng bisect tốn O(log M) trong nút; qua h + 1 mức, tổng chi phí là O(log N) với N đủ lớn theo cận chiều cao và sức chứa thực; gặp ở gốc có O(1) khóa thì tốt nhất O(1). Với insert và delete, tình huống thuận lợi tìm đường O(log N) rồi thêm/xóa cuối lá không phải dịch đuôi nên vẫn O(log N). Trong trường hợp xấu nhất, tách hoặc gộp có thể lan tới gốc; mỗi mức sửa tốn O(M) do dịch, cắt hay nối danh sách khóa và con, tổng O(M(h + 1)). Tìm tiền nhiệm đi tiếp xuống lá nên phần tìm đường vẫn O(log N).',
@@ -924,7 +933,7 @@ const slide18: SlideDef = {
             <button type="button" class="s18-tab" data-op="2">Insert</button>
             <button type="button" class="s18-tab" data-op="3">Delete</button>
             <button type="button" class="s18-tab s18-tab--sum" data-op="4">Tổng kết</button>
-            <button type="button" class="s18-replay-btn" data-role="s18-replay" title="Chạy lại minh họa">↺ Chạy lại</button>
+            <button type="button" class="s18-replay-btn" data-role="s18-replay" title="Quay về bước 1 của mục đang xem">↺ Bước 1</button>
           </div>
         </header>
 
@@ -1002,7 +1011,8 @@ const slide18: SlideDef = {
     });
 
     const selectOp = (opIdx: number) => {
-      startS18CompareLoop(ctx.slideEl, opIdx, ctx.getReducedMotion());
+      const startStep = S18_OP_START[opIdx] ?? 0;
+      ctx.goToStep(startStep);
     };
 
     ctx.slideEl.querySelectorAll<HTMLElement>('.s18-click-row').forEach((tr) => {
@@ -1022,6 +1032,12 @@ const slide18: SlideDef = {
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-role="s18-replay"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
       const curOp = Number(ctx.slideEl.dataset.activeOp || '1');
+      if (curOp === 4) {
+        const curS = Number(ctx.slideEl.dataset.sumScale ?? '2');
+        const curO = Number(ctx.slideEl.dataset.sumOrder ?? '1');
+        renderS18SummaryShowdown(ctx.slideEl, curS, ctx.getReducedMotion(), curO, true);
+        return;
+      }
       selectOp(curOp);
     });
   },
@@ -1031,17 +1047,18 @@ const slide18: SlideDef = {
     const bestCells = ctx.slideEl.querySelectorAll<HTMLElement>('[data-col="best"]');
     const goto19 = ctx.slideEl.querySelector<HTMLElement>('[data-role="goto-19"]')!;
 
+    const { opIdx, tick } = resolveS18Step(step);
+
     rows.forEach((tr) => {
       const r = Number(tr.dataset.row);
-      tr.classList.toggle('is-hidden-row', step > 0 && step < r);
-      tr.classList.toggle('is-active-row', step === r);
+      tr.classList.toggle('is-hidden-row', opIdx < 4 && r > opIdx);
+      tr.classList.toggle('is-active-row', r === opIdx);
     });
-    worstCells.forEach((c) => c.classList.toggle('is-worst-hl', step >= 4));
-    bestCells.forEach((c) => c.classList.toggle('is-best-hl', step >= 4));
-    goto19.classList.toggle('is-lit', step >= 4);
+    worstCells.forEach((c) => c.classList.toggle('is-worst-hl', opIdx >= 4));
+    bestCells.forEach((c) => c.classList.toggle('is-best-hl', opIdx >= 4));
+    goto19.classList.toggle('is-lit', opIdx >= 4);
 
-    const activeOp = step === 2 ? 2 : step === 3 ? 3 : step >= 4 ? 4 : 1;
-    startS18CompareLoop(ctx.slideEl, activeOp, ctx.getReducedMotion());
+    renderS18CompareAtPhase(ctx.slideEl, opIdx, tick, ctx.getReducedMotion());
   },
   cancelAnimations(slideEl) {
     stopS18Loop(slideEl);
@@ -1054,6 +1071,7 @@ function renderS18SummaryShowdown(
   scaleIdx: number,
   reducedMotion: boolean,
   orderIdx = 1,
+  autoAnimate = false,
 ): void {
   // Cancel any prior summary race/micro-sim timers cleanly
   const prevTimers = s18SumTimers.get(slideEl);
@@ -1133,7 +1151,7 @@ function renderS18SummaryShowdown(
           <span>M:</span>
           ${orders.map((o, i) => `<button type="button" class="s18-scale-btn s18-scale-btn--m${i === oIdx ? ' is-on' : ''}" data-s18-order="${i}">${o.m}</button>`).join('')}
         </div>
-        <button type="button" class="s18-race-go" data-s18-go>▶ Đua lại</button>
+        <button type="button" class="s18-race-go" data-s18-go>▶ Chạy đua</button>
       </div>
 
       <div class="s18-live-lanes">
@@ -1253,7 +1271,7 @@ function renderS18SummaryShowdown(
 
   bestTree.querySelector<HTMLButtonElement>('[data-s18-go]')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, oIdx);
+    renderS18SummaryShowdown(slideEl, sIdx, reducedMotion, oIdx, true);
   });
 
   // Animate Left Race + Right Micro-Simulator
@@ -1302,7 +1320,7 @@ function renderS18SummaryShowdown(
     if (latHdd) latHdd.style.width = '100%';
   };
 
-  if (reducedMotion) {
+  if (reducedMotion || !autoAnimate) {
     paintFinalState();
     return;
   }
@@ -1405,7 +1423,12 @@ function renderS18SummaryShowdown(
   }, 260);
 }
 
-function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion: boolean): void {
+function renderS18CompareAtPhase(
+  slideEl: HTMLElement,
+  opIdx: number,
+  tick: number,
+  reducedMotion: boolean,
+): void {
   stopS18Loop(slideEl);
   slideEl.dataset.activeOp = String(opIdx);
 
@@ -1414,12 +1437,14 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
   });
 
   if (opIdx === 4) {
+    delete slideEl.dataset.s18BestKey;
+    delete slideEl.dataset.s18WorstKey;
     slideEl.querySelectorAll<HTMLElement>('.complexity-table tbody tr').forEach((tr) => {
       tr.classList.remove('is-active-row');
     });
     const curS = Number(slideEl.dataset.sumScale ?? '2');
     const curO = Number(slideEl.dataset.sumOrder ?? '1');
-    renderS18SummaryShowdown(slideEl, curS, reducedMotion, curO);
+    renderS18SummaryShowdown(slideEl, curS, reducedMotion, curO, false);
     return;
   }
 
@@ -1442,58 +1467,32 @@ function startS18CompareLoop(slideEl: HTMLElement, opIdx: number, reducedMotion:
 
   const bestLast = spec.bestPhases.length - 1;
   const worstLast = spec.worstPhases.length - 1;
-  const maxLast = Math.max(bestLast, worstLast);
+  const bestIdx = Math.max(0, Math.min(tick, bestLast));
+  const worstIdx = Math.max(0, Math.min(tick, worstLast));
 
-  const renderBest = (idx: number) => {
-    const f = spec.bestPhases[idx];
-    bestPhaseEl.textContent = f.label;
-    if (bestBar) bestBar.style.width = `${(((idx + 1) / spec.bestPhases.length) * 100).toFixed(1)}%`;
-    renderTreeScene(bestTree, f.scene, { reducedMotion, durationMs: 320 });
-  };
-  const renderWorst = (idx: number) => {
-    const f = spec.worstPhases[idx];
-    worstPhaseEl.textContent = f.label;
-    worstPhaseEl.classList.toggle('is-done-ok', idx === worstLast);
-    if (worstBar) {
-      worstBar.style.width = `${(((idx + 1) / spec.worstPhases.length) * 100).toFixed(1)}%`;
-      worstBar.classList.toggle('is-done-ok', idx === worstLast);
-    }
-    renderTreeScene(worstTree, f.scene, { reducedMotion, durationMs: 320 });
-  };
+  const bf = spec.bestPhases[bestIdx];
+  bestPhaseEl.textContent = bf.label;
+  if (bestBar) bestBar.style.width = `${(((bestIdx + 1) / spec.bestPhases.length) * 100).toFixed(1)}%`;
 
-  if (reducedMotion) {
-    renderBest(bestLast);
-    renderWorst(worstLast);
-    return;
+  const wf = spec.worstPhases[worstIdx];
+  worstPhaseEl.textContent = wf.label;
+  worstPhaseEl.classList.toggle('is-done-ok', worstIdx === worstLast);
+  if (worstBar) {
+    worstBar.style.width = `${(((worstIdx + 1) / spec.worstPhases.length) * 100).toFixed(1)}%`;
+    worstBar.classList.toggle('is-done-ok', worstIdx === worstLast);
   }
 
-  let tick = 0;
-  renderBest(0);
-  renderWorst(0);
-  const scheduleNext = () => {
-    if (tick >= maxLast) {
-      stopS18Loop(slideEl);
-      return;
-    }
-    s18LoopTimers.set(
-      slideEl,
-      window.setTimeout(() => {
-        if (slideEl.dataset.activeOp !== String(opIdx)) {
-          return;
-        }
-        const s = slideEl.closest('section.slide-section');
-        if (s && !s.classList.contains('present') && !s.classList.contains('is-entering-slide')) {
-          stopS18Loop(slideEl);
-          return;
-        }
-        tick += 1;
-        if (tick <= bestLast) renderBest(tick);
-        if (tick <= worstLast) renderWorst(tick);
-        scheduleNext();
-      }, 920),
-    );
-  };
-  scheduleNext();
+  const bestKey = `${opIdx}:${bestIdx}`;
+  if (slideEl.dataset.s18BestKey !== bestKey) {
+    slideEl.dataset.s18BestKey = bestKey;
+    renderTreeScene(bestTree, bf.scene, { reducedMotion, durationMs: 320 });
+  }
+
+  const worstKey = `${opIdx}:${worstIdx}`;
+  if (slideEl.dataset.s18WorstKey !== worstKey) {
+    slideEl.dataset.s18WorstKey = worstKey;
+    renderTreeScene(worstTree, wf.scene, { reducedMotion, durationMs: 320 });
+  }
 }
 
 // ============================================================================
