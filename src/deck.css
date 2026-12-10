@@ -6259,16 +6259,16 @@ button.stack-frame:hover {
 }
 
 .s29-index-box {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 14px;
-  padding: 18px 20px !important;
+  gap: 10px;
+  padding: 14px 16px !important;
+  flex-shrink: 0;
 }
 
-.s29-index-box h3 {
-  font-size: 18px;
+.s29-index-box h3,
+.s29-history-card h3 {
+  font-size: 16.5px;
   margin-bottom: 2px;
 }
 
@@ -6279,23 +6279,23 @@ button.stack-frame:hover {
   background: var(--panel-bg);
   border: 1.5px solid #bfdbfe;
   border-radius: 8px;
-  padding: 14px 14px;
+  padding: 10px 12px;
   margin-bottom: 0;
 }
 
 .idx-name strong {
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .idx-name small {
   display: block;
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .idx-val {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--title-blue);
   white-space: nowrap;
@@ -6306,9 +6306,87 @@ button.stack-frame:hover {
 }
 
 .idx-note {
-  font-size: 14.5px !important;
-  line-height: 1.45;
+  font-size: 13.5px !important;
+  line-height: 1.4;
   color: var(--ink-muted) !important;
+}
+
+.s29-history-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px !important;
+  min-height: 0;
+}
+
+.s29-hist-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  flex: 1;
+}
+
+.s29-hist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fbff;
+  border: 1.4px solid #cbd5e1;
+  transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.s29-hist-item.is-dim {
+  opacity: 0.42;
+}
+
+.s29-hist-item.is-done {
+  opacity: 0.92;
+  background: #f8fafc;
+  border-color: #93c5fd;
+}
+
+.s29-hist-item.is-now {
+  opacity: 1;
+  background: #eff6ff;
+  border-color: var(--title-blue);
+  transform: translateX(2px);
+}
+
+.s29-hist-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.8px;
+  color: var(--ink);
+}
+
+.s29-hist-title span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--title-blue);
+}
+
+.s29-hist-vals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s29-hist-vals code {
+  font-size: 12.2px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  color: #0f1d3a;
 }
 
 .s29-qa {

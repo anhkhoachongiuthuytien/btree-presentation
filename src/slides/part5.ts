@@ -2526,6 +2526,24 @@ const slide29: SlideDef = {
               </div>
               <p class="idx-note">Cả <code>bnobt</code> và <code>cntbt</code> đều cập nhật đồng bộ theo đúng thứ tự trường.</p>
             </div>
+
+            <div class="canva-card s29-history-card">
+              <h3>Đối chiếu 3 mốc cập nhật</h3>
+              <div class="s29-hist-list">
+                <div class="s29-hist-item" data-s29-hist="1">
+                  <div class="s29-hist-title"><strong>1. Ban đầu</strong><span>400–411 trống</span></div>
+                  <div class="s29-hist-vals"><code>bnobt (400, 12)</code><code>cntbt (12, 400)</code></div>
+                </div>
+                <div class="s29-hist-item" data-s29-hist="2">
+                  <div class="s29-hist-title"><strong>2. Cấp 10 block</strong><span>dư 410–411</span></div>
+                  <div class="s29-hist-vals"><code>bnobt (410, 2)</code><code>cntbt (2, 410)</code></div>
+                </div>
+                <div class="s29-hist-item" data-s29-hist="3">
+                  <div class="s29-hist-title"><strong>3. Thu hồi &amp; gộp</strong><span>400 + 10 = 410</span></div>
+                  <div class="s29-hist-vals"><code>bnobt (400, 12)</code><code>cntbt (12, 400)</code></div>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
 
@@ -2588,6 +2606,14 @@ function renderSlide29State(step: number, slideEl: HTMLElement, reducedMotion: b
   r2.classList.toggle('is-active-card', step === 2);
   r3.classList.toggle('is-dim', step < 3);
   r3.classList.toggle('is-active-card', step >= 3);
+
+  const histStage = step <= 1 ? 1 : step === 2 ? 2 : 3;
+  slideEl.querySelectorAll<HTMLElement>('[data-s29-hist]').forEach((item) => {
+    const hIdx = Number(item.dataset.s29Hist);
+    item.classList.toggle('is-now', hIdx === histStage);
+    item.classList.toggle('is-done', hIdx < histStage);
+    item.classList.toggle('is-dim', hIdx > histStage);
+  });
 
   if (step === 0) {
     reqTag.textContent = 'Toàn bộ đoạn 400–411 đang trống (12 block)';
