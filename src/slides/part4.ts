@@ -216,7 +216,7 @@ const slide17: SlideDef = {
           <div class="s17-ineq">
             ${texBlock('\\log_M(N + 1) - 1 \\;\\le\\; h \\;\\le\\; \\log_t\\!\\left((N + 1)/2\\right)')}
           </div>
-          <div class="s17-big-pill">h = O(log<sub>M</sub> N)</div>
+          <div class="s17-big-pill">h = O(log<sub>t</sub> N) = O(log<sub>M</sub> N)</div>
         </div>
       </div>
     `;
@@ -273,9 +273,9 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
     return {
       opName: 'Insert',
       bestTitle: 'Thuận lợi · Chèn cuối lá còn chỗ (M = 3)',
-      bestCost: 'O(log N)',
+      bestCost: 'O(log₂ N)',
       worstTitle: 'Xấu nhất · Split dây chuyền lên gốc (M = 3)',
-      worstCost: 'O(M(h + 1))',
+      worstCost: 'O(M log_M N)',
       bestPhases: [
         {
           label: '1/3 · Search tìm lá [25 | _] · khóa 35 chờ chèn',
@@ -328,7 +328,7 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
           },
         },
         {
-          label: '3/3 · Cây hợp lệ ngay · 0 split · O(log N)',
+          label: '3/3 · Cây hợp lệ ngay · 0 split · O(log₂ N)',
           scene: {
             viewBox: [0, 0, 520, 212],
             nodes: [
@@ -536,9 +536,9 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
     return {
       opName: 'Delete',
       bestTitle: 'Thuận lợi · Xóa cuối lá còn đủ khóa (M = 3)',
-      bestCost: 'O(log N)',
+      bestCost: 'O(log₂ N)',
       worstTitle: 'Xấu nhất · Tiền nhiệm + Merge lan lên gốc (M = 3)',
-      worstCost: 'O(M(h + 1))',
+      worstCost: 'O(M log_M N)',
       bestPhases: [
         {
           label: '1/3 · Search khóa 30 từ gốc xuống lá [25|30]',
@@ -587,7 +587,7 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
           },
         },
         {
-          label: '3/3 · Cây hợp lệ ngay · 0 mượn/gộp · O(log N)',
+          label: '3/3 · Cây hợp lệ ngay · 0 mượn/gộp · O(log₂ N)',
           scene: {
             viewBox: [0, 0, 520, 206],
             nodes: [
@@ -728,7 +728,7 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
     bestTitle: 'Thuận lợi · Gặp ngay tại gốc (M = 3)',
     bestCost: 'O(1)',
     worstTitle: 'Xấu nhất · Đi trọn h + 1 mức xuống lá (M = 3)',
-    worstCost: 'O(log N)',
+    worstCost: 'O(log₂ N)',
     bestPhases: [
       {
         label: '1/2 · So sánh k = 40 tại gốc',
@@ -825,7 +825,7 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
         },
       },
       {
-        label: '3/3 · Mức 2 (lá): Thấy 30 · O(log N)',
+        label: '3/3 · Mức 2 (lá): Thấy 30 · O(log₂ N)',
         scene: {
           viewBox: [0, 0, 520, 206],
           nodes: [
@@ -833,7 +833,7 @@ function buildS18Compare(opIdx: number): S18CompareSpec {
             { id: 'sw-i0', x: 145, y: 94, cellW: 38, cellH: 25, state: 'active', keys: [{ id: 'sw-20', label: '20' }] },
             { id: 'sw-i1', x: 375, y: 94, cellW: 38, cellH: 25, state: 'muted', keys: [{ id: 'sw-70', label: '70', tone: 'muted' }] },
             { id: 'sw-l0', x: 74, y: 154, cellW: 34, cellH: 24, state: 'muted', keys: [{ id: 'sw-10', label: '10', tone: 'muted' }] },
-            { id: 'sw-l1', x: 195, y: 154, cellW: 36, cellH: 25, state: 'success', tag: 'Mức h · (h+1) log M', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'sw-25', label: '25' }, { id: 'sw-30', label: '30', tone: 'success' }] },
+            { id: 'sw-l1', x: 195, y: 154, cellW: 36, cellH: 25, state: 'success', tag: 'Mức h · (h+1) log₂ M', tagPos: 'bottom', tagTone: 'success', keys: [{ id: 'sw-25', label: '25' }, { id: 'sw-30', label: '30', tone: 'success' }] },
             { id: 'sw-l2', x: 325, y: 154, cellW: 34, cellH: 24, state: 'muted', keys: [{ id: 'sw-55', label: '55', tone: 'muted' }] },
             { id: 'sw-l3', x: 440, y: 154, cellW: 34, cellH: 24, state: 'muted', keys: [{ id: 'sw-80', label: '80', tone: 'muted' }, { id: 'sw-90', label: '90', tone: 'muted' }] },
           ],
@@ -933,24 +933,24 @@ const slide18: SlideDef = {
           <tbody>
             <tr data-row="1" class="s18-click-row">
               <td><strong>Search</strong></td>
-              <td>tối đa ${texInline('h+1')} nút · bisect ${texInline('O(\\log M)')}</td>
-              <td>${texInline('O(\\log M)')}</td>
+              <td>tối đa ${texInline('h+1')} nút · bisect ${texInline('O(\\log_2 M)')}</td>
+              <td>${texInline('O(\\log_2 M)')}</td>
               <td data-col="best"><strong>${texInline('O(1)')}</strong> <small>gặp ở gốc</small></td>
-              <td data-col="worst"><strong>${texInline('O(\\log N)')}</strong></td>
+              <td data-col="worst"><strong>${texInline('O(\\log_2 N) = O(\\log N)')}</strong></td>
             </tr>
             <tr data-row="2" class="s18-click-row">
               <td><strong>Insert</strong></td>
-              <td>${texInline('O(\\log N)')} <small>gồm kiểm tra trùng</small></td>
+              <td>${texInline('O(\\log_2 N)')} <small>gồm kiểm tra trùng</small></td>
               <td>${texInline('O(M)')} <small>dịch / tách list</small></td>
-              <td data-col="best"><strong>${texInline('O(\\log N)')}</strong> <small>cuối lá còn chỗ</small></td>
-              <td data-col="worst"><strong>${texInline('O(M(h+1))')}</strong> <small>split lan tới gốc</small></td>
+              <td data-col="best"><strong>${texInline('O(\\log_2 N)')}</strong> <small>cuối lá còn chỗ</small></td>
+              <td data-col="worst"><strong>${texInline('O(M\\log_M N)')}</strong> <small>split lan tới gốc</small></td>
             </tr>
             <tr data-row="3" class="s18-click-row">
               <td><strong>Delete</strong></td>
-              <td>${texInline('O(\\log N)')} <small>kể cả tiền nhiệm</small></td>
+              <td>${texInline('O(\\log_2 N)')} <small>kể cả tiền nhiệm</small></td>
               <td>${texInline('O(M)')} <small>dịch / mượn / gộp</small></td>
-              <td data-col="best"><strong>${texInline('O(\\log N)')}</strong> <small>cuối lá đủ khóa</small></td>
-              <td data-col="worst"><strong>${texInline('O(M(h+1))')}</strong> <small>merge lan tới gốc</small></td>
+              <td data-col="best"><strong>${texInline('O(\\log_2 N)')}</strong> <small>cuối lá đủ khóa</small></td>
+              <td data-col="worst"><strong>${texInline('O(M\\log_M N)')}</strong> <small>merge lan tới gốc</small></td>
             </tr>
           </tbody>
         </table>
@@ -982,7 +982,7 @@ const slide18: SlideDef = {
         </div>
 
         <div class="s18-foot-bar">
-          <span class="s18-foot-note">Giả thiết nền: so sánh khóa ${texInline('O(1)')}, ${texInline('h = O(\\log_M N)')} ⇒ ${texInline('(h+1)\\log M = O(\\log N)')}.</span>
+          <span class="s18-foot-note">Cơ số: ${texInline('h = O(\\log_M N)')} ⇒ ${texInline('(h+1)\\log_2 M = O(\\log_M N \\cdot \\log_2 M) = O(\\log_2 N) = O(\\log N)')}.</span>
           <button type="button" class="s18-avg-btn" data-role="goto-19">Xem chứng minh trung bình · Trang 24 →</button>
         </div>
       </div>
@@ -1098,7 +1098,7 @@ function renderS18SummaryShowdown(
   slideEl.querySelector<HTMLElement>('[data-role="worst-title"]')!.textContent = 'Chi phí trong 1 nút: RAM so với Đĩa';
   worstPhaseEl.textContent = `M = ${ord.m}: tối đa ${ord.bisect} bước bisect · dịch tối đa ${ord.maxShift} khóa`;
   worstPhaseEl.classList.remove('is-done-ok');
-  slideEl.querySelector<HTMLElement>('[data-role="worst-cost"]')!.textContent = 'O(M(h + 1))';
+  slideEl.querySelector<HTMLElement>('[data-role="worst-cost"]')!.textContent = 'O(M log_M N)';
 
   const bestBar = slideEl.querySelector<HTMLElement>('[data-role="best-bar"]');
   const worstBar = slideEl.querySelector<HTMLElement>('[data-role="worst-bar"]');
@@ -1701,8 +1701,8 @@ const slide19: SlideDef = {
             <div class="s19-svg-stage" data-role="tree-dec"></div>
             <div class="s19-proof-steps" data-role="s19-m1">
               <div class="proof-row"><span class="proof-tag">B1</span><div>Mỗi phép so sánh rẽ tối đa <strong>3 hướng</strong> (<code>&lt;</code>, <code>=</code>, <code>&gt;</code>) ⇒ mức ${texInline('d')} có tối đa ${texInline('3^d')} kết quả.</div></div>
-              <div class="proof-row"><span class="proof-tag">B2</span><div>Với ${texInline('N')} khóa đồng xác suất ${texInline('1/N')}: kỳ vọng số phép so sánh ${texInline('E[C] \\ge \\log_3 N = \\Omega(\\log N)')}.</div></div>
-              <div class="s19-res-badge"><strong>B3 · Kết luận:</strong> Ghép cận trên ${texInline('O(\\log N)')} ⇒ <strong>${texInline('E[T_{\\text{tìm kiếm}}] = \\Theta(\\log N)')}</strong></div>
+              <div class="proof-row"><span class="proof-tag">B2</span><div>Với ${texInline('N')} khóa đồng xác suất ${texInline('1/N')}: kỳ vọng số phép so sánh ${texInline('E[C] \\ge \\log_3 N = \\Omega(\\log_2 N) = \\Omega(\\log N)')}.</div></div>
+              <div class="s19-res-badge"><strong>B3 · Kết luận:</strong> Ghép cận trên ${texInline('O(\\log_2 N)')} ⇒ <strong>${texInline('E[T_{\\text{tìm kiếm}}] = \\Theta(\\log_2 N) = \\Theta(\\log N)')}</strong></div>
             </div>
           </article>
 
@@ -1710,7 +1710,7 @@ const slide19: SlideDef = {
             <h3>2. Chèn và xóa — Số mức leo sửa ${texInline('R')}</h3>
             <div class="s19-svg-stage" data-role="tree-climb"></div>
             <div class="s19-proof-steps" data-role="s19-m2">
-              <div class="proof-row"><span class="proof-tag">B1</span><div>Gọi ${texInline('R \\in [0, h+1]')} là số mức sửa (${texInline('O(M)')}/mức) ⇒ ${texInline('E[T] = O(\\log N + M(1 + E[R]))')}.</div></div>
+              <div class="proof-row"><span class="proof-tag">B1</span><div>Gọi ${texInline('R \\in [0, h+1]')} là số mức sửa (${texInline('O(M)')}/mức) ⇒ ${texInline('E[T] = O(\\log_2 N + M(1 + E[R]))')}.</div></div>
               <div class="s19-tail" data-role="s19-tail">
                 <div class="proof-row" data-role="tail-b2"></div>
                 <div data-role="tail-formula"></div>
@@ -1720,7 +1720,7 @@ const slide19: SlideDef = {
         </div>
 
         <div class="s19-bottom-strip" data-role="bottom">
-          ${texInline('O(\\log N + M)')} là <strong>kết luận có điều kiện</strong>; khi chưa biết phân bố thì dùng cận xấu nhất <strong>${texInline('O(M(h + 1))')}</strong>.
+          ${texInline('O(\\log_2 N + M) = O(\\log N + M)')} là <strong>kết luận có điều kiện</strong>; chưa biết phân bố dùng cận xấu nhất <strong>${texInline('O(M(h + 1)) = O(M\\log_M N)')}</strong>.
         </div>
       </div>
     `;
@@ -1770,10 +1770,10 @@ function updateS19Tail(slideEl: HTMLElement, assumptionOn: boolean, revealed: bo
 
   if (assumptionOn) {
     b2.innerHTML = `<span class="proof-tag">B2</span><div>Từ ${texInline('\\Pr(R \\ge j) \\le p^{j-1}')} (${texInline('0 \\le p < 1')}): ${texInline('E[R] = \\sum_{j=1}^{h+1} \\Pr(R \\ge j) \\le \\frac{1}{1-p} = O(1)')}.</div>`;
-    formula.innerHTML = `<div class="s19-res-badge is-ok"><strong>B3 · Kết luận:</strong> Thay ${texInline('E[R] = O(1)')} ⇒ <strong>${texInline('E[T_{\\text{chèn}}],\\; E[T_{\\text{xóa}}] = O(\\log N + M)')}</strong></div>`;
+    formula.innerHTML = `<div class="s19-res-badge is-ok"><strong>B3 · Kết luận:</strong> Thay ${texInline('E[R] = O(1)')} ⇒ <strong>${texInline('E[T_{\\text{chèn}}],\\; E[T_{\\text{xóa}}] = O(\\log_2 N + M) = O(\\log N + M)')}</strong></div>`;
   } else {
     b2.innerHTML = `<span class="proof-tag proof-tag--warn">B2</span><div><em>Tắt giả thiết đuôi (${texInline('p')}):</em> không có cận hằng cho ${texInline('E[R]')}, phép sửa có thể leo trọn ${texInline('h + 1')} tầng!</div>`;
-    formula.innerHTML = `<div class="s19-res-badge is-warn"><strong>B3 · Cận an toàn:</strong> Quay về cận xấu nhất <strong>${texInline('O(M(h + 1))')}</strong></div>`;
+    formula.innerHTML = `<div class="s19-res-badge is-warn"><strong>B3 · Cận an toàn:</strong> Quay về cận xấu nhất <strong>${texInline('O(M(h + 1)) = O(M\\log_M N)')}</strong></div>`;
   }
 }
 
@@ -1830,7 +1830,7 @@ const slide20: SlideDef = {
           <div class="s20-right">
             <div class="canva-card s20-box s20-box--bisect" data-box="bisect">
               <h3>RAM · Tìm trong nút bằng <code>bisect</code></h3>
-              <div class="arr-meta"><span>Tìm <strong>65</strong> trong mảng đã sắp xếp</span><span class="arr-tag">O(log M)</span></div>
+              <div class="arr-meta"><span>Tìm <strong>65</strong> trong mảng đã sắp xếp</span><span class="arr-tag">O(log₂ M)</span></div>
               <div class="arr-row arr-row--bisect">
                 <span class="bs-cell" style="--bsi:0">10</span>
                 <span class="bs-cell" style="--bsi:1">20</span>
@@ -1840,7 +1840,7 @@ const slide20: SlideDef = {
                 <span class="bs-cell is-target" style="--bsi:5">65</span>
                 <span class="bs-cell is-hi" style="--bsi:6">70</span>
               </div>
-              <p>${texInline('O(\\log M)')} mỗi nút × ${texInline('(h+1)')} mức ⇒ <strong>${texInline('O((h+1)\\log M) = O(\\log N)')}</strong></p>
+              <p>${texInline('O(\\log_2 M)')} × ${texInline('O(\\log_M N)')} mức ⇒ <strong>${texInline('O(\\log_M N \\cdot \\log_2 M) = O(\\log_2 N) = O(\\log N)')}</strong></p>
             </div>
 
             <div class="canva-card s20-box s20-box--shift" data-box="shift">
@@ -1849,13 +1849,13 @@ const slide20: SlideDef = {
               <div class="arr-row arr-row--shift" data-role="shift-arr">
                 <span>10</span><span>20</span><span class="is-ins">25 ↓</span><span class="is-moved">30 →</span><span class="is-moved">40 →</span>
               </div>
-              <p>${texInline('O(M)')} mỗi mức; sửa lan đến gốc: <strong>${texInline('O(M(h+1))')}</strong></p>
+              <p>${texInline('O(M)')} mỗi mức; sửa lan đến gốc: <strong>${texInline('O(M(h+1)) = O(M\\log_M N)')}</strong></p>
             </div>
           </div>
         </div>
 
         <div class="s20-conclusion">
-          <strong>Mỗi nút vừa 1 trang đĩa ⇒ tìm kiếm / chèn / xóa tốn ${texInline('O(h + 1)')} I/O</strong>
+          <strong>Mỗi nút vừa 1 trang đĩa ⇒ tìm kiếm / chèn / xóa tốn ${texInline('O(h + 1) = O(\\log_M N)')} I/O</strong>
           <span>${texInline('N')}: số khóa · ${texInline('M')}: số con tối đa · ${texInline('h')}: số cạnh gốc→lá (so sánh &amp; kích thước khóa ${texInline('O(1)')}).</span>
         </div>
       </div>
@@ -1875,7 +1875,7 @@ const slide20: SlideDef = {
 
     ioMeter.textContent = step === 0 ? '0 trang' : '3 trang (h + 1)';
     ramMeter.textContent =
-      step === 0 ? '0 phép' : step === 1 ? 'Đọc 3 trang xong' : step === 2 ? 'bisect O(log M)' : 'dịch mảng O(M)';
+      step === 0 ? '0 phép' : step === 1 ? 'Đọc 3 trang xong' : step === 2 ? 'bisect O(log₂ M)' : 'dịch mảng O(M)';
     if (!ctx.getReducedMotion()) {
       const mIo = ctx.slideEl.querySelector<HTMLElement>('[data-role="io-meter"]')!;
       const mRam = ctx.slideEl.querySelector<HTMLElement>('[data-role="ram-meter"]')!;
@@ -1895,7 +1895,7 @@ const slide20: SlideDef = {
           cellW: 48,
           cellH: 36,
           state: step === 2 ? 'highlight-box' : lit ? 'active' : 'normal',
-          tag: step === 2 ? 'RAM: bisect O(log M) →' : lit ? 'Trang #2' : undefined,
+          tag: step === 2 ? 'RAM: bisect O(log₂ M) →' : lit ? 'Trang #2' : undefined,
           tagPos: step === 2 ? 'right' : 'left',
           tagTone: step === 2 ? 'warn' : 'cobalt',
           keys: [{ id: 'v40', label: '40' }, { id: 'v70', label: '70', tone: lit ? 'active' : 'default' }],

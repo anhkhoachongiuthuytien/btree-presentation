@@ -1336,7 +1336,7 @@ const S26_DETAILS: Record<number, S26AppDetail> = {
     specs: [
       { k: 'Độ trễ truy xuất', big: '~8 µs', v: '0 TCP hop · 0 JSON parse' },
       { k: 'Thông lượng RAM', big: '1,2M ops/s', v: 'Nhúng thẳng vào App' },
-      { k: 'Quét khoảng Cursor', big: 'O(log N + k)', v: 'Point · Prefix · Range' },
+      { k: 'Quét khoảng Cursor', big: 'O(log_M N + k)', v: 'Point · Prefix · Range' },
       { k: 'Độ tin cậy ACID', big: 'WAL + Lock', v: 'Đa luồng an toàn tuyệt đối' },
     ],
     phases: [
@@ -1612,7 +1612,7 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
       <text x="28" y="429" fill="#4338CA" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">HFS+ CATALOG B-TREE</text>
       <rect x="198" y="418" width="474" height="13" rx="6.5" fill="#E2E8F0"/>
       <rect x="198" y="418" width="16" height="13" rx="6.5" fill="#4338CA"/>
-      <text x="224" y="429" fill="#312E81" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">3 lần đọc node (O(log N) trên 50.000 tệp)</text>
+      <text x="224" y="429" fill="#312E81" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">3 lần đọc node (O(log_M N) trên 50.000 tệp)</text>
 
       <text x="28" y="454" fill="#B91C1C" font-size="10.5" font-weight="800" font-family="'IBM Plex Mono', monospace">DUYỆT TUYẾN TÍNH</text>
       <rect x="198" y="443" width="474" height="13" rx="6.5" fill="#E2E8F0"/>
@@ -1724,7 +1724,7 @@ function buildS26DeepSvg(id: number, phase: number, reducedMotion: boolean): str
           : p2
             ? '[(101,"An"), (102,"Bình"), ...]   → cursor.next() O(1)'
             : p1
-              ? '[(101,"An"), ...]   ← seek(101) O(log N)'
+              ? '[(101,"An"), ...]   ← seek(101) O(log_M N)'
               : 'Đang khởi tạo cursor.set_range(101)...'
       }
     </text>
