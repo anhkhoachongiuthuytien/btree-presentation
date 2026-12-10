@@ -1877,22 +1877,20 @@ const slide26: SlideDef = {
       });
     };
 
-    const closeSpotlight = () => {
-      stopS26Timers(ctx.slideEl);
-      spotlight.hidden = true;
-      spotlight.classList.remove('is-open');
-      ctx.slideEl.dataset.expandedApp = '';
-    };
-
     const openSpotlight = (id: number) => {
       const d = S26_DETAILS[id];
       if (!d) return;
+      const wasHidden = spotlight.hidden;
       ctx.slideEl.dataset.expandedApp = String(id);
       spotlight.dataset.spTheme = d.theme;
       spotlight.hidden = false;
-      spotlight.classList.remove('is-open');
-      void spotlight.offsetWidth;
-      spotlight.classList.add('is-open');
+      if (wasHidden) {
+        spotlight.classList.remove('is-open');
+        void spotlight.offsetWidth;
+        spotlight.classList.add('is-open');
+      } else {
+        spotlight.classList.add('is-open');
+      }
 
       ctx.slideEl.querySelectorAll<HTMLElement>('[data-sp-open]').forEach((btn) => {
         btn.classList.toggle('is-on', Number(btn.dataset.spOpen) === id);
@@ -1988,9 +1986,12 @@ const slide26: SlideDef = {
     const cards = ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card');
     const q = ctx.slideEl.querySelector<HTMLElement>('[data-role="q-xfs"]')!;
 
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-1"]')!.innerHTML = s26InnoDbSvg(true);
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-2"]')!.innerHTML = s26HfsSvg(true);
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-3"]')!.innerHTML = s26BdbSvg(true);
+    if (!ctx.slideEl.dataset.s26IllusReady) {
+      ctx.slideEl.dataset.s26IllusReady = '1';
+      ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-1"]')!.innerHTML = s26InnoDbSvg(true);
+      ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-2"]')!.innerHTML = s26HfsSvg(true);
+      ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-3"]')!.innerHTML = s26BdbSvg(true);
+    }
 
     if (step >= 1 && step <= 12) {
       const appId = Math.floor((step - 1) / 4) + 1;
@@ -2012,12 +2013,6 @@ const slide26: SlideDef = {
   },
   cancelAnimations(slideEl) {
     stopS26Timers(slideEl);
-    const spotlight = slideEl.querySelector<HTMLElement>('[data-role="spotlight"]');
-    if (spotlight) {
-      spotlight.hidden = true;
-      spotlight.classList.remove('is-open');
-    }
-    slideEl.dataset.expandedApp = '';
   },
 };
 
