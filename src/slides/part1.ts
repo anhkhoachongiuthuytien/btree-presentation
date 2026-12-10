@@ -315,7 +315,7 @@ const slide01: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('.cov-pill').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        renderCoverStep(ctx.slideEl, Number(btn.dataset.cstep), ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.cstep));
       });
     });
   },
@@ -1187,8 +1187,7 @@ const slide05: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('.prop-item').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const targetStep = Number(btn.dataset.s05Step || '1');
-        renderS05View(ctx.slideEl, targetStep, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.s05Step || '1'));
       });
     });
   },

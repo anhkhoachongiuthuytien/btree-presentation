@@ -1288,10 +1288,10 @@ const S26_DETAILS: Record<number, S26AppDetail> = {
       { k: 'Cấu trúc lá', big: 'Clustered', v: 'Giữ trọn dữ liệu dòng' },
     ],
     phases: [
-      { step: '1. Tra Root Page #01 trong Buffer Pool', detail: 'Bisect 20 < 45 ngay trên RAM → rẽ nhánh trái không tốn disk seek.' },
-      { step: '2. Hạ Internal #04 → chạm Leaf #13', detail: 'Định tuyến 3 bước chạm đúng trang lá chứa bản ghi id = 20.' },
-      { step: '3. Trượt con trỏ ngang (next_page →)', detail: 'Đọc liền 20 → 25 → 30 sang Leaf #14 (35 → 40); dữ liệu dòng nằm sẵn ở lá!' },
-      { step: '4. Chạm tường id = 48 > 40 → Dừng tức thì!', detail: 'Bỏ qua 99,99% bảng còn lại — triệt tiêu hoàn toàn Full Table Scan.' },
+      { step: 'Tra Root Page #01 trong Buffer Pool', detail: '' },
+      { step: 'Đi qua Internal #04 xuống Leaf #13', detail: '' },
+      { step: 'Duyệt ngang qua con trỏ next_page', detail: '' },
+      { step: 'Gặp id = 48 > 40 → dừng truy vấn', detail: '' },
     ],
     versus: {
       bad: 'Hash Index / Full Scan: Bó tay với BETWEEN & ORDER BY; quét 10⁷ dòng phải đọc ~62.500 trang (~620 ms).',
@@ -1314,10 +1314,10 @@ const S26_DETAILS: Record<number, S26AppDetail> = {
       { k: 'Cây song hành', big: 'Extents B+', v: 'Khi phân mảnh > 8 mảnh' },
     ],
     phases: [
-      { step: '1. Chuẩn hóa đường dẫn thành khóa kép', detail: 'Tách "/docs/report.pdf" thành khóa có thứ tự (parentID=42, "report.pdf").' },
-      { step: '2. Định tuyến trên Catalog Root', detail: 'So sánh thứ tự từ điển ở Root Node → lao thẳng xuống lá thư mục CNID = 42.' },
-      { step: '3. Đọc Catalog Record & danh sách Extent', detail: 'Nhận ngay metadata CNID=918 (48 KB) và 2 cụm extent [(400,8), (620,4)].' },
-      { step: '4. Kích hoạt đầu đọc tới Sector vật lý', detail: 'Đọc thẳng 12 block đĩa; nếu tệp vỡ > 8 mảnh thì tra tiếp Extents Overflow B-tree.' },
+      { step: 'Chuẩn hóa đường dẫn thành khóa kép', detail: '' },
+      { step: 'Định tuyến từ Catalog Root xuống lá', detail: '' },
+      { step: 'Đọc Catalog Record & danh sách Extent', detail: '' },
+      { step: 'Truy xuất các block dữ liệu vật lý', detail: '' },
     ],
     versus: {
       bad: 'Danh bạ tuyến tính (FAT cũ): Thư mục 50.000 tệp phải quét trung bình ~25.000 mục để tìm 1 tệp.',
@@ -1340,10 +1340,10 @@ const S26_DETAILS: Record<number, S26AppDetail> = {
       { k: 'Độ tin cậy ACID', big: 'WAL + Lock', v: 'Đa luồng an toàn tuyệt đối' },
     ],
     phases: [
-      { step: '1. Gọi trực tiếp trong RAM tiến trình', detail: 'Không qua socket mạng hay SQL parser — app gọi thẳng B-tree API vào Page Cache.' },
-      { step: '2. Định vị cursor.set_range(101)', detail: 'Nhảy từ Root [100 | 200] xuống đúng Leaf Page #07 tại khóa đầu tiên ≥ 101.' },
-      { step: '3. Trượt con trỏ Laser 101 → 102 → 103', detail: 'Mỗi lệnh cursor.next() chỉ nhích 1 ô kề trong RAM — chi phí O(1) mỗi bản ghi.' },
-      { step: '4. Đẩy luồng kết quả đúng thứ tự', detail: 'Xuất ngay [(101,"An"), (102,"Bình"), (103,"Chi")] không cần sort; WAL bảo vệ ACID.' },
+      { step: 'Gọi trực tiếp B-tree API trong tiến trình', detail: '' },
+      { step: 'Định vị con trỏ cursor.set_range(101)', detail: '' },
+      { step: 'Duyệt tuần tự 101 → 102 → 103', detail: '' },
+      { step: 'Trả kết quả đã sắp xếp (kèm WAL)', detail: '' },
     ],
     versus: {
       bad: 'Hash Key–Value Store: Chỉ tra được 1 khóa đơn get(101); bó tay với range scan (101..103) hay prefix search.',
@@ -1748,7 +1748,7 @@ const slide26: SlideDef = {
   title: 'Ba ứng dụng của các khóa có thứ tự',
   chapter: '5. Các biến thể và ứng dụng',
   theme: 'white',
-  stepCount: 3,
+  stepCount: 13,
   leadIn: '“Ở cả ba ví dụ, dữ liệu được sắp thứ tự. Ứng dụng quyết định khóa nào giúp trả lời câu hỏi thường gặp.”',
   fullScript:
     'Với ưu thế về I/O và duyệt khoảng, B-tree cùng các biến thể trở thành xương sống của ba nhóm hệ thống lớn: Thứ nhất, Cơ sở dữ liệu như MySQL InnoDB dùng chỉ mục có thứ tự để tìm bản ghi và lọc khoảng thay vì quét toàn bảng. Thứ hai, Hệ thống tệp như HFS+ (Catalog B-tree) hay XFS quản lý thông tin tệp, thư mục và vùng nhớ trống trên đĩa. Thứ ba, Kho khóa–giá trị như Berkeley DB (Btree) duy trì các cặp khóa–giá trị có thứ tự để tìm một khóa và dịch con trỏ đọc tuần tự. Câu hỏi dẫn sang phần XFS: nếu dữ liệu là các vùng trống trên đĩa, ta sẽ sắp xếp khóa theo tiêu chí gì?',
@@ -1775,7 +1775,7 @@ const slide26: SlideDef = {
               <h1 class="s26-canva-title">Ứng dụng cơ bản của <span>B-tree</span></h1>
               <p class="s26-canva-sub">B-tree và các biến thể giúp tra cứu dữ liệu có thứ tự trên bộ nhớ ngoài.</p>
             </div>
-            <span class="s26-click-hint">Nhấn vào từng ô để phóng to tràn sân khấu &amp; chạy mô phỏng 4 pha</span>
+            <span class="s26-click-hint">Bấm Next để đi lần lượt qua 3 ứng dụng (4 bước / ứng dụng)</span>
           </div>
         </header>
 
@@ -1914,10 +1914,7 @@ const slide26: SlideDef = {
           (ph, i) => `
         <button type="button" class="s26-trace-step" data-jump-phase="${i}">
           <span class="s26-trace-dot">${i + 1}</span>
-          <div>
-            <strong>${ph.step}</strong>
-            <p>${ph.detail}</p>
-          </div>
+          <strong>${ph.step}</strong>
         </button>`,
         )
         .join('');
@@ -1925,9 +1922,8 @@ const slide26: SlideDef = {
       spTimeline.querySelectorAll<HTMLButtonElement>('[data-jump-phase]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          stopS26Timers(ctx.slideEl);
           const ph = Number(btn.dataset.jumpPhase);
-          renderPhase(id, ph);
+          ctx.goToStep((id - 1) * 4 + 1 + ph);
         });
       });
 
@@ -1935,96 +1931,84 @@ const slide26: SlideDef = {
       renderPhase(id, 0);
     };
 
+    const showSpotlightAt = (id: number, phase: number) => {
+      if (ctx.slideEl.dataset.expandedApp !== String(id) || spotlight.hidden) {
+        openSpotlight(id);
+      }
+      renderPhase(id, phase);
+    };
+
     cards.forEach((card) => {
       const id = Number(card.dataset.app);
       card.addEventListener('click', (e) => {
         e.stopPropagation();
-        openSpotlight(id);
+        ctx.goToStep((id - 1) * 4 + 1);
       });
-    });
-
-    spotlight.addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
-
-    spotlight.addEventListener('contextmenu', (e) => {
-      if (e.shiftKey) return;
-      e.preventDefault();
-      e.stopPropagation();
-      stopS26Timers(ctx.slideEl);
-      const id = Number(ctx.slideEl.dataset.expandedApp || '1');
-      const cur = Number(ctx.slideEl.dataset.spPhase || '0');
-      const prev = cur > 0 ? cur - 1 : 0;
-      renderPhase(id, prev);
     });
 
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-sp-open]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openSpotlight(Number(btn.dataset.spOpen));
+        const id = Number(btn.dataset.spOpen);
+        ctx.goToStep((id - 1) * 4 + 1);
       });
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-next]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      stopS26Timers(ctx.slideEl);
-      const id = Number(ctx.slideEl.dataset.expandedApp || '1');
-      const cur = Number(ctx.slideEl.dataset.spPhase || '0');
-      const next = (cur + 1) % 4;
-      renderPhase(id, next);
-    });
-
-    spSvg.addEventListener('click', (e) => {
-      e.stopPropagation();
-      stopS26Timers(ctx.slideEl);
-      const id = Number(ctx.slideEl.dataset.expandedApp || '1');
-      const cur = Number(ctx.slideEl.dataset.spPhase || '0');
-      const next = (cur + 1) % 4;
-      renderPhase(id, next);
+      const curGlobal = Number(ctx.slideEl.dataset.s26Step || '1');
+      ctx.goToStep(Math.min(13, curGlobal + 1));
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-replay]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      stopS26Timers(ctx.slideEl);
       const id = Number(ctx.slideEl.dataset.expandedApp || '1');
-      renderPhase(id, 0);
+      ctx.goToStep((id - 1) * 4 + 1);
     });
 
     ctx.slideEl.querySelector<HTMLButtonElement>('[data-sp-close]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      closeSpotlight();
+      ctx.goToStep(13);
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !spotlight.hidden) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        closeSpotlight();
+        ctx.goToStep(13);
       }
     });
+
+    (ctx.slideEl as HTMLElement & { __showS26?: (id: number, ph: number) => void }).__showS26 = showSpotlightAt;
   },
   renderStep(step, _prev, ctx) {
     stopS26Timers(ctx.slideEl);
+    ctx.slideEl.dataset.s26Step = String(step);
     const spotlight = ctx.slideEl.querySelector<HTMLElement>('[data-role="spotlight"]');
+    const cards = ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card');
+    const q = ctx.slideEl.querySelector<HTMLElement>('[data-role="q-xfs"]')!;
+
+    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-1"]')!.innerHTML = s26InnoDbSvg(true);
+    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-2"]')!.innerHTML = s26HfsSvg(true);
+    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-3"]')!.innerHTML = s26BdbSvg(true);
+
+    if (step >= 1 && step <= 12) {
+      const appId = Math.floor((step - 1) / 4) + 1;
+      const phase = (step - 1) % 4;
+      (ctx.slideEl as HTMLElement & { __showS26?: (id: number, ph: number) => void }).__showS26?.(appId, phase);
+      return;
+    }
+
     if (spotlight) {
       spotlight.hidden = true;
       spotlight.classList.remove('is-open');
     }
     ctx.slideEl.dataset.expandedApp = '';
 
-    const cards = ctx.slideEl.querySelectorAll<HTMLElement>('.s26-card');
-    const q = ctx.slideEl.querySelector<HTMLElement>('[data-role="q-xfs"]')!;
-
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-1"]')!.innerHTML = s26InnoDbSvg(step >= 1);
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-2"]')!.innerHTML = s26HfsSvg(step >= 2);
-    ctx.slideEl.querySelector<HTMLElement>('[data-role="illus-3"]')!.innerHTML = s26BdbSvg(step >= 3);
-
     cards.forEach((c) => {
-      const idx = Number(c.dataset.app);
-      c.classList.toggle('is-dim', step < idx);
-      c.classList.toggle('is-lit-card', step === idx);
+      c.classList.remove('is-dim', 'is-lit-card');
     });
-    q.classList.toggle('is-visible', step >= 3);
+    q.classList.toggle('is-visible', step >= 13);
   },
   cancelAnimations(slideEl) {
     stopS26Timers(slideEl);
@@ -2054,7 +2038,7 @@ const slide27: SlideDef = {
   title: 'XFS cần 10 block liền nhau',
   chapter: '5. Các biến thể và ứng dụng · XFS',
   theme: 'xfs-blue',
-  stepCount: 3,
+  stepCount: 4,
   leadIn: '“Ta biết tổng là 66. Con số nào trong sáu bản ghi mới cho biết một yêu cầu dài 10 có được đáp ứng?”',
   fullScript:
     'Xét bài toán thực tế trong hệ thống tệp XFS trên Linux: một tệp cần xin cấp phát thêm 10 block trống liền nhau trong một nhóm cấp phát (Allocation Group — AG). Nếu trên đĩa có 10 block trống nhưng chia cắt thành 6 block và 4 block rời rạc thì dải dài nhất chỉ là 6 — không đủ; hệ thống bắt buộc cần một dải liên tục dài ít nhất 10 block. Ví dụ thực tế đang xét có 66 block trống chia thành 6 vùng (block đầu, độ dài): (100, 8), (200, 20), (300, 6), (400, 12), (500, 4), (600, 16). Ba vùng có độ dài 12, 16, 20 đều đủ chỗ. Làm sao XFS tìm ngay vùng dài ít nhất 10 block mà không phải duyệt tuần tự?',
@@ -2157,7 +2141,22 @@ const slide27: SlideDef = {
     rowB.classList.toggle('is-dim', step < 2);
     rowB.classList.toggle('is-active-card', step === 2);
     ext.classList.toggle('is-dim', step < 3);
-    ext.classList.toggle('is-active-card', step === 3);
+    ext.classList.toggle('is-active-card', step >= 3);
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('.ext-card').forEach((card) => {
+      const len = Number(card.dataset.extLen);
+      const ok = len >= 10;
+      const revealed = step >= 4;
+      card.classList.toggle('is-ok', revealed && ok);
+      card.classList.toggle('is-no', revealed && !ok);
+      card.querySelector<HTMLElement>('[data-role="eb"]')!.textContent = revealed
+        ? ok
+          ? 'Đủ chỗ (≥ 10)'
+          : 'Chưa đủ (< 10)'
+        : ok
+          ? '≥ 10 · Nhấn Next'
+          : '< 10 · Nhấn Next';
+    });
   },
 };
 
@@ -2237,13 +2236,7 @@ const slide28: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-replay]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (btn.dataset.replay === 'cntbt') {
-          renderCntbt(ctx.slideEl, 2, ctx.getReducedMotion());
-          updateS28DiskMap(ctx.slideEl, 2);
-        } else {
-          renderBnobt(ctx.slideEl, 4, ctx.getReducedMotion());
-          updateS28DiskMap(ctx.slideEl, 4);
-        }
+        ctx.goToStep(btn.dataset.replay === 'cntbt' ? 2 : 4);
       });
     });
   },
@@ -2760,7 +2753,7 @@ const slide30: SlideDef = {
   title: 'Bài toán CoW B-tree: Sao kê 00:00 & giao dịch trực tuyến',
   chapter: '5. Các biến thể và ứng dụng · Copy-on-Write',
   theme: 'white',
-  stepCount: 3,
+  stepCount: 4,
   leadIn:
     '“Ví điện tử dùng B-tree lưu 100 triệu tài khoản. Đúng 00:00, sao kê cần đọc nguyên trạng #42 = 10tr trong khi giao dịch mới ghi ngay #42 = 15tr. Ghi đè tại chỗ sẽ gặp vấn đề gì?”',
   fullScript:
@@ -2899,7 +2892,21 @@ const slide30: SlideDef = {
     rowB.classList.toggle('is-dim', step < 2);
     rowB.classList.toggle('is-active-card', step === 2);
     accs.classList.toggle('is-dim', step < 3);
-    accs.classList.toggle('is-active-card', step === 3);
+    accs.classList.toggle('is-active-card', step >= 3);
+
+    ctx.slideEl.querySelectorAll<HTMLButtonElement>('.cow-acc-card').forEach((card) => {
+      const isChanged = card.dataset.changed === '1';
+      const revealed = step >= 4;
+      card.classList.toggle('is-no', revealed && isChanged);
+      card.classList.toggle('is-ok', revealed && !isChanged);
+      card.querySelector<HTMLElement>('[data-role="ab"]')!.textContent = revealed
+        ? isChanged
+          ? 'Cấp mới đường đi (h+1)'
+          : 'Dùng chung 0 copy'
+        : isChanged
+          ? 'Thay đổi · Nhấn Next'
+          : 'Không đổi · Nhấn Next';
+    });
   },
 };
 

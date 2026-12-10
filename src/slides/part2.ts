@@ -639,7 +639,7 @@ const slide08: SlideDef = {
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('.ms-pill').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        renderSlide08State(Number(btn.dataset.ms), ctx.slideEl, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.ms));
       });
     });
   },
@@ -1428,11 +1428,11 @@ const slide11: SlideDef = {
     // Click Borrow or Merge card to jump straight to that scenario
     ctx.slideEl.querySelector<HTMLElement>('[data-def="borrow"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      renderSlide11State(1, ctx.slideEl, ctx.getReducedMotion());
+      ctx.goToStep(1);
     });
     ctx.slideEl.querySelector<HTMLElement>('[data-def="merge"]')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      renderSlide11State(3, ctx.slideEl, ctx.getReducedMotion());
+      ctx.goToStep(3);
     });
   },
   renderStep(step, _prev, ctx) {
@@ -1613,12 +1613,11 @@ const slide12: SlideDef = {
       </div>
     `;
 
-    // Clickable milestone replay chips (optional exploration without advancing slide)
+    // Clickable milestone replay chips synced with step navigation
     ctx.slideEl.querySelectorAll<HTMLButtonElement>('[data-s12]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const s = Number(btn.dataset.s12);
-        renderSlide12State(s, ctx.slideEl, ctx.getReducedMotion());
+        ctx.goToStep(Number(btn.dataset.s12));
       });
     });
   },
